@@ -7,8 +7,12 @@ both drivers touch; for the blocks neither drives (cursor, capture, 10-bit gamma
 layout, and the GBE page's field tables are the best available description of them, untested on Cobalt. Linux calls
 the block DBE and the NT miniport prefixes its routines with `as`. Back to the [overview](README.md). The registers below are also defined, with offsets, widths, fields and grades, in [the Arsenic register definitions](../arsenic/registers.md), from which the generated C, Rust and Python outputs are built. A scan of the NT miniport's and display driver's disassembly for displacements into the block found no access outside the registers on this page.
 
-All accesses are 32 bits wide and uncached (Linux `sgivwfb.h`: "all loads and stores must be 32 bits"). Offsets below
-are from `0xd0000000`.
+Every store is a 32-bit store, and the block is mapped uncached (Linux `sgivwfb.h`: "all loads and stores must be 32 bits"). **Loads are not all 32 bits wide:** four
+live-copy bits are tested with byte loads in shipped code, one byte at the register's own address or the byte that holds the bit: bit 0 of `frm_inhwctrl` (`+0x30008`),
+bit 0 of `ovr_inhwctrl` (`+0x20004`), bit 0 of the byte at `+0x40002` (bit 16 of `did_inhwctrl`) and bit 7 of the byte at `+0x10003` (`FREEZE`, bit 31 of `vt_xy`). They are in the NT miniport
+(`asStopNormal@0x1bb14`, `asStopOverlay@0x1bb4e`, `asStopDID@0x1bb8b`), PROM 1.1005 (`0x1131678`, `0x11316d3`, `0x11316dc`, `0x11316e5`, `0x1131ccf`) and the NT 4.0 HAL (`halborg.dll@0x80014f17`). Established.
+A block that answers a byte load by returning the byte of the 32-bit register at that address (little-endian) satisfies all of them; whether it also answers halfword loads, or byte stores,
+is not shown by any code and unknown. Offsets below are from `0xd0000000`.
 
 Evidence per row: **L** = Linux `sgivwfb.c` and `sgivw.h` (public); **N** = the routine in NT `sgcomp.sys` v5.2.4 that
 writes it (read in full); both agree where both are named. Grades are the overview's. No reset value is established for
@@ -33,6 +37,26 @@ the timing registers below, write the real value without `RUN`, wait 40 ms, set 
 read. What the driver does; the purpose of the one-second dance is unknown. Linux writes the real value
 with `RUN` and waits 11 ms.
 
+**`ctrlstat`, `dotclock` and `sysclk` across every writer (rows V-48 and V-50; established as writes, the readings are inferred).**
+
+- `ctrlstat` is written whole, never by read-modify-write. PROM 1.1005 writes `0x20000000` first (`1.1005@0x1131547`); then, after the whole mode set, writes `0x30000000` only if bit 25 reads set
+  and no panel was found (`@0x1131d0a` to `0x1131d40`), and with a panel sets bit 26 (`|= 0x04000000`, `@0x1131d2f`) and leaves bits 29:28 at 2. Linux writes `0x20000000` first and `0x30000000` last only if bit 25 reads set (`sgivwfb.c`, `activate_par`,
+  Linux 2.4.37.11 lines 255 and 481 to 486; the comment on the last block is "What's this section for??", so its author did not know either). The NT 4.0 miniport (`asSetConfigAndTiming@0x1bbcc`) and the Windows 2000 frame buffer miniport (`sglfb.sys@0x10de6`) write `0x30000000` unconditionally as their last step, with or without a panel, which drops bit 26;
+  the Windows 2000 boot video driver (`sgibvid.dll@0x800109b6`) writes it unconditionally as its first step, before it touches the PLL, and never again. **Only the firmware and Linux ever read bit 25, and both
+  use it as a gate for selecting the internal clock; the three Windows writers never read it.** So no shipped software shows what the bit reports; the one reading that fits all five writers is a "dot clock PLL ready" flag that the PROM and Linux wait for
+  and the Windows drivers cover with fixed delays. Inferred, not shown.
+- The PROM's and Linux's stop routine tests `(ctrlstat & 0x30000000) == 0x30000000` (PROM, `1.1005@0x1131669` to `0x1131672`) or `PCLKSEL >= 2` (Linux, `dbe_TurnOffDma`) after the same code wrote `0x20000000`. If bits 29:28 read back as written the PROM's test can never pass
+  and its stop code is dead; the PROM and Linux run it only when it passes, so either the bits are not plain read-write latches (the PLL select could read back as the clock actually in use) or that code is unreachable. Inferred; no software tells which.
+- A sibling note on the O2's display chip (the crime repository, `devices/gbe/gbe.md` at `357380d`; it names the O2's registers from the GBE 1.1 specification) lays out its `ctrlstat` as a sense bit at 4, ten I/O pin pairs in bits 25:6, half-phase at 26, composite-sync polarity at 27 and the clock select at 29:28. That
+  cannot be this chip's bit 25: the firmware tests bit 25 straight after writing `0x20000000`, which would have cleared a pin-pair bit, and every Windows writer sets bits 29:28 without it. The same note reports that an O2 diagnostic sets the half-phase bit for the 1600SW panel (message "Altered the half-phase bit for Flat Panel 1600SW"), which agrees with the Cobalt PROM setting bit 26 only with a panel;
+  it is a note, not evidence here, and bit 26's function stays unknown, with that note named as the lead.
+- `dotclock`: every writer clears `RUN` (and everything above bit 15) before it changes `M`, `N` and `P`: the PROM (`1.1005@0x1131956`, step 1 of the timing routine in [prom-init.md](prom-init.md)), Linux (`dotclock & 0xffff`, line 357), NT (`asSetConfigAndTiming`) and both Windows 2000 drivers. They then set the new value in one of two ways. PROM and Linux write the value with `RUN` set in one store and wait 11 milliseconds; `sglfb.sys` writes it with `RUN` set once early (20 ms wait, `0x10de6`) and again after the frame set-up (11 ms, as the PROM does); `sgibvid.dll` writes it once with `RUN` set and waits 20 ms. The NT 4.0 HAL (`halborg.dll@0x80015158` clears, `@0x800153a3` writes) also writes it with `RUN` set in one store and returns with no wait at all. Only the NT 4.0 miniport writes it without `RUN`, waits 40 ms, sets `RUN` and waits 200 ms.
+  Five shipped programs ran on the real machine with the single store, so the hardware does not need `RUN` written separately and does not need 200 ms; nothing says what `RUN` clear does to the output (stops it, parks it low, or only holds the PLL at a known setting) and nothing in the software reads the
+  output while it is clear. The sibling note names `dotclock` bits 22 ("out of range") and 23 ("out of lock") as read-only status in the O2 chip; no Cobalt software reads those bits, so whether this chip has them is unknown.
+- `sysclk` (`+0x0c`): no shipped writer or reader touches it, in the NT 4.0 miniport and HAL, the Windows 2000 pair, the firmware or Linux (named only in `sgivwfb.h`). With nothing to read, its reset behaviour is whatever the board needs, and a model need not implement it.
+- The NT mode set's first step (clear everything above bit 15, wait 40 ms, write `0x4101`, wait 40 ms, add `RUN`, wait a full second, write `0x4101` again, wait 100 ms) runs the PLL through
+  `M = 2`, `N = 2`, `P = 1` (a 13.5 MHz output from a 27 MHz base by the formula above) with `RUN` set for one second before the real value is programmed. Neither the firmware nor Linux does it. The shipped source of the 5.2.4 pack explains none of it (no comment, no read), so the purpose is unknown; the two readings that fit are "start the PLL from a locked, known setting so the next change never starts from an unknown state" and "give a monitor's mode detector a stable known signal first". Only the second would matter to a guest.
+
 **Config register (`0x018`).** Bits from Linux names: `0x01` video DAC enable, `0x02` sync on green, `0x04` pixel
 blank, `0x08` flat-panel enable, `0x20` little-endian pixel memory, `0x40` tile history, `0x80` extended addressing.
 NT writes `0xe5` (all of `0x80`, `0x40`, `0x20`, `0x04`, `0x01`), adds `0x02` when the mode asks for sync on green or a
@@ -41,8 +65,8 @@ the "magic key" flag (`0x2000`). Linux defines a frame-buffer value of `0xa7` (`
 writes the register; the PROM writes that value ([prom-init.md](prom-init.md)). Inferred (driver behaviour); a model should accept any value. Windows 2000's `sglfb.sys` writes `0xa5` (`0xad` with a flat panel, adding bit 3 and keeping the DAC on) and its boot video driver `0xad` with a CRT and `0xac` with a panel, so a third and fourth value are seen; none writes bit 6 (tile history) or bit 1.
 
 **What the two Windows 2000 drivers add (`sgibvid.dll`, `sglfb.sys`; established as their code, inferred as hardware).** Both are described in
-[NT drivers](../../software/windows/w2k-display-drivers.md). They write the same timing, tile and PLL registers in the same order as the SGI
-5.2.4 miniport above, and both (and the earlier Linux driver) set the linear bit. Both find a flat panel by reading back what the firmware left in the panel drive registers:
+[NT drivers](../../software/windows/w2k-display-drivers.md). They write the same timing, tile and PLL registers as the SGI
+5.2.4 miniport above, in a similar but not the same order (re-read 2026-11-29: `sgibvid.dll` writes `ctrlstat` first, and both write `dotclock` with `RUN` set in one store, see [the clock writers](#general-block)), and both (and the earlier Linux driver) set the linear bit. Both find a flat panel by reading back what the firmware left in the panel drive registers:
 `fp_hdrv` low 12 bits `0x640` and `fp_vdrv` low 12 bits `0x401` (1600 columns, 1025 rows). That the firmware leaves those two registers set for the 1600 by 1024 panel before the OS starts is established: the PROM's mode set writes `0x640` and `0x1401` for panel id 5 ([prom-init.md](prom-init.md#flat-panel-registers)); the SGI miniport writes the row end as `H + 1`, 1025, and so leaves the same `0x401` in the low 12 bits that these drivers test for (an earlier version of this page had it write `H` and called the value different; the disassembly of `asSetConfigAndTiming` increments the row count before the mask). Both require `id` (`+0x14`) to read `0x666`. The boot video driver's own table has two timing records, 640 by 480 (800 by 525 total) and the 1600 by 1024 panel (1670 by 1080
 total), in the same record layout as `cobaltVTimings`; it is the only place a Windows driver programs the display with no SGI pack present, so a model that satisfies it
 satisfies the Windows 2000 setup display path.
@@ -117,6 +141,14 @@ and with the tile list alone to stop it.
 **Frame buffer memory.** Both the live and the shadow word are read by software; the engine takes the shadow at the
 start of vertical blank. This is how NT page-flips (`asFlipTiles`, `asFlipFrontBack`): it rewrites the tile list or the
 list pointer, writes `frm_control`, and relies on the copy. Inferred (driver behaviour).
+
+**How long the live copy may lag the shadow word (the bounds the shipped code tolerates).** Enabling: Linux polls `frm_inhwctrl` bit 0 up to 100,000 times a microsecond apart (100 ms) and
+prints a timeout message if it never sets (`sgivwfb.c`, `activate_par`); the firmware polls the same bit with no limit (`1.1005@0x1131ccf`, step 23 of [the start-up](prom-init.md)); the NT 4.0 miniport's flip waits on nothing. Stopping: NT waits
+up to 20,000 times 10 microseconds (200 ms) per plane for the live bit to clear (`asStopNormal@0x1bafa`, `asStopOverlay@0x1bb34`, `asStopDID@0x1bb6e`) and carries on if it does not; the firmware and Linux wait 100 ms or more
+([prom-init.md](prom-init.md), step 2). So a live copy that follows the shadow word within one frame (at most 20 ms at 50 Hz, the slowest shipped mode) satisfies every writer, and so would a
+copy that took up to 100 ms; none of them needs a shorter or a longer delay, and none depends on the copy being taken at a particular line. That the copy is taken at the start of vertical blank is the O2's rule and is
+inferred here. The line rate is not a register: it follows from the dot clock and the horizontal total, and nothing reads it back except through the vertical counter. Unknown: the real delay, and whether
+a write to the shadow word during blanking is taken at once. Nothing shipped depends on either.
 
 **Frame width, line pitch and the visible rectangle.** Three separate things, and the shipped writers set them in different
 ways.
@@ -214,8 +246,11 @@ for a tile that is not contiguous is unknown but follows the GBE's.
 | `0x70000` to `0x78100` | hardware cursor: position (`crs_pos`), control (`crs_ctl`), 3 colours at `0x70008`, 64-dword glyph at `0x78000`; same offsets as the GBE's cursor. Programmed by the NT display driver, not the miniport (below) | L (names), N (display driver) | established (display driver writes), inferred (meaning, from the GBE layout) |
 | `0x80000` to `0x80020` | video capture control words (9 dwords, as in the GBE). Neither driver touches them. The video in and out ports raise Cobalt interrupt pins 16 to 19 | L (names), Linux `cobalt.h` | unknown |
 
-The NT miniport also claims exactly `0xd0000000` to `0xd008001f`, ending at the last video-capture word, which agrees with
-the block's extent. Inferred (driver behaviour). The miniport's program database declares the whole block as `gberegs`
+The NT miniport also claims exactly `0xd0000000` to `0xd008001f`, ending at the last video-capture word. The other two
+shipped mappers take whole pages: PROM 1.1005 puts the block in its table of mapped ranges with a length of `0x81` pages, `0x81000` bytes (`1.1005@0x1103878` and `0x11038ac`; the mapping routine is `0x11031b0`, which takes a physical address and a page count), the NT 4.0 HAL maps `0xa0` pages, `0xa0000` bytes, uncached
+(`halborg.dll@0x8002d38d`, `0x80019080`), and the Windows 2000 frame buffer miniport hands its display driver `0x80100` bytes (public access range, request `0x230460`, [Windows 2000 drivers](../../software/windows/w2k-display-drivers.md)). Everything any of them touches lies in `+0x000` to `+0x8001f`, which agrees with the block's extent. The three sizes are minimums of what each mapper wanted,
+not the decoded extent: how far the chip decodes past `+0x8001f`, and what a load from the gaps inside the block returns (`+0x20` to `+0xffff` between the registers, `+0x1004c` to `+0x1ffff`, and so on), are not shown by any
+shipped code. The firmware's register self-test (prom-init.md) reads and writes only the registers it lists. Inferred (driver behaviour); the decode extent is unknown. The miniport's program database declares the whole block as `gberegs`
 (`0x80024` bytes): a 6144-dword colour map, a 256-dword gamma map and a 1024-dword 10-bit gamma map, the cursor position,
 control and three colour words with a 64-dword glyph, and nine capture words `vc_0` to `vc_8`, under the Linux names. That fixes
 the array sizes (declared by the vendor); what the registers do stays as above. Established (declaration), the rest as before.
