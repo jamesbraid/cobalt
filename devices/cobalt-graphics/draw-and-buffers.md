@@ -321,8 +321,103 @@ is enabled the primitive mode word's bits 14:13 get 01 for `GL_FRONT`, 10 for `G
 `GL_FRONT_AND_BACK` (so bit 13 culls front faces and bit 14 culls back faces); with culling off both are cleared; an unknown cull or front-face enum leaves the bits as they were, and `__glCoFillStippledTriangle@0x69025634` rewrites the cull bits (`0x69025947`) while it draws. Bit 12
 is set for `GL_CCW` (`0x901`) and cleared for `GL_CW` (`0x900`).
 
-**Polygon offset** (`__glCoPassPolygonOffset@0x69024398`): word 1 is the GL factor as a float, word 2 is the units times
-the depth buffer's minimum resolution (`gc+0x4244`).
+**Polygon offset** and **dither** have their own sections, [below](#polygon-offset) and [below](#dither).
+
+## Polygon offset
+
+What the OpenGL driver does with `glPolygonOffset`, read from `sgcoicd.dll` 5.2.4 for NT 4.0 (the Windows 2000 build's packet
+emitter is the same routine with the same context offsets, `@0x69024a29`). The engine's side is the unknown at the end. GL meaning:
+OpenGL 1.2.1 section 3.5.5 (offset `o = m * factor + r * units`, `m` the maximum depth slope of the polygon, `r` the smallest
+resolvable depth difference of the implementation, `o` added to window depth in the range 0 to 1, then clamped to that range).
+
+**The packet** (`0x932ac040`, register `0x499`, two payload words; `__glCoPassPolygonOffset@0x69024398`, read in full).
+Established.
+
+| Word | Content |
+|---|---|
+| 1 | the `factor` argument as an IEEE single, unscaled (context `+0x177c`) |
+| 2 | the `units` argument (context `+0x1780`) times `r`, as an IEEE single (the product is formed in the routine, `r` at context `+0x4244`) |
+
+`r` is the depth buffer record's `minResolution`, set once by `__glCoInitDepth@0x6902cfbe` as `1 / pow(2, bits)` (the disassembly
+loads 2.0, converts the depth bit count `gc+0x2498` and calls the C library's `_CIpow`, then divides 1.0 by it,
+`@0x6902d05c`..`@0x6902d06a`). So `r` is 2^-16 for a 16-bit depth buffer and 2^-24 for a 24-bit one, in units of window depth in
+0 to 1. The 16-bit depth word is a floating-point code ([opengl-depth-stencil-fog.md](../../software/windows/opengl-depth-stencil-fog.md)),
+so one step of it is not 2^-16 everywhere; the driver uses that one constant regardless. Established for the driver; the
+reading that the constant is a deliberate stand-in is inferred.
+`glPolygonOffsetEXT` (`__glcoim_PolygonOffsetEXT@0x6902a8fa`) stores its bias divided by `r` as the units, so the packet's word 2
+is the bias again. `glPolygonOffset` (`__glcoim_PolygonOffset@0x6902a8a2`) stores both arguments as given. Both then send the packet
+at once, as do `__glCoUpdateHardwareState@0x6901918a` (called from `MakeCurrentRead@0x69019f84`) and
+`__glcoim_PopAttrib@0x6902ab1a`, so the packet appears in every run, not only in those that call `glPolygonOffset`. In a default context both words are the GL initial values, zero; inferred (the
+initial store was not traced).
+
+**When the mode word's bit 28 (the vendor's `enDepthOffset`) is set.** Established (`__glCoPickPhase1Procs@0x6903572a`,
+`@0x6903594c`..`@0x690359e5`; `__glCoPickTriangleProcs@0x69034f4e`, `@0x6903517b`..`@0x690351a2`), all of these together:
+
+1. depth test is enabled and the context has a hardware depth buffer (`+0x245d`);
+2. at least one of `GL_POLYGON_OFFSET_POINT`, `_LINE`, `_FILL` is enabled (enable-word bits 18, 19, 20,
+   from enables `0x2a01`, `0x2a02`, `0x8037` in `__glcoim_Enable@0x6902b31a`) and the factor or the units is not zero. Without
+   a nonzero value the three offset flags in the triangle-state word `+0x3d80` stay clear;
+3. the polygon mode of every face that can be drawn is `GL_FILL` (`0x1b02`): front and back both, or the one that is
+   not culled.
+
+Any of the three enables is enough for the bit. The driver does not pick the enable that matches the fill mode, so with only
+`GL_POLYGON_OFFSET_LINE` on and `GL_FILL` polygons, the engine offsets filled triangles, which OpenGL does not. The pick clears
+bit 28 first (`and byte [gc+0x2db9f], 0xef` at `@0x6903517b`), so the bit follows the state at the last pick. A zero factor and
+zero units, or no enable, never sets it, which agrees with logs that show the packet and never the bit.
+
+**When the host applies the offset instead.** If an offset enable is on but the polygon mode is not fill, the triangle goes to
+`__glCoRenderGenericTriangle@0x69024d04` and bit 28 stays clear. That routine reads which of the three offset flags applies to the
+face's polygon mode, computes `m` as the larger of `|dz/dx|` and `|dz/dy|` from the three window vertices (GL's equation 3.6),
+and adds `m * factor + r * units` to the window depth of all three vertices (the float at vertex `+0x48`), draws, and restores the
+vertices (`@0x690250b8`..`@0x69025112`, disassembly-read). Established. The offset is in window depth floats before any encoding.
+
+**What the engine does with the packet and the bit: inferred and unknown.**
+
+| Item | Rating |
+|---|---|
+| Bit 28 on makes the engine add `m * word 1 + word 2` to the depth of each fragment of the triangle, with `m` per triangle | inferred: the driver pre-multiplies `r` into word 2 and passes the factor raw, which is exactly what equation 3.7 needs; the host path does the same sum |
+| The slope measure (maximum of the two partial derivatives, or the square-root form, 3.5) and per-triangle versus per-fragment evaluation | unknown |
+| The number format of the sum (window depth float, 24-bit integer, or the 16-bit code), rounding, and the clamp to the depth range | unknown |
+| The sign convention when the viewport's depth scale is mirrored (the context's depth-reversal byte `gc+0x423e`, whose setter was not found; see [the viewport section](#viewport-and-coordinate-conventions)) | unknown: neither the packet nor the host path compensates the sign |
+| Whether bit 28 changes lines and points the engine draws | unknown: only the triangle pick clears the bit, so it can still be set when a line or point is drawn after an offset triangle (inferred from the single clear site) |
+
+No shipped routine, document or published capture settles these; they would need a depth-buffer read-back from real hardware
+with a known offset, which this project cannot take. An emulator may implement equation 3.7 with the maximum-slope form in window
+depth floats, clamped, before the depth encode, and say so.
+
+## Dither
+
+What the OpenGL driver sends for `GL_DITHER`, read from `sgcoicd.dll` 5.2.4 for NT 4.0 (same routine in the Windows 2000 build,
+`@0x6902d012`). The engine's behaviour is unknown beyond one published sentence. GL meaning: OpenGL 1.2.1 section 4.1.7 (dither
+selects, per colour component, one of the two framebuffer values next to the incoming value, as a function of the value and the
+pixel's x and y only; disabled means truncation; initially enabled; appendix A.4 item 20 lets alpha be dithered differently or not at all).
+
+| Fact | Rating |
+|---|---|
+| Pixel-pipe mode word bit 25 is `GL_DITHER` and nothing else: `__glCoEnableDither@0x6902c9ba` sets it (`or byte [gc+0x2db9f], 2` at `@0x6902c9c6`) or clears it (`and ... 0xfd` at `@0x6902c9cf`) from enable-word bit 3 (enable `0xbd0` in `__glcoim_Enable@0x6902b31a` and `__glcoim_Disable@0x6902bc64`), reads no colour format, depth, blend or alpha state, and sends the word only if it differs from the last one sent | established (read in full) |
+| No other emitted packet carries a dither pattern, seed, matrix or rounding control; the 52 header values the driver emits were classified and none is dither state | established for the driver |
+| The driver sets the bit the same way for every colour buffer kind it lists: 8:8:8:8 (32 bits), 5:5:5 (the 15-bit kind, no alpha), 4:4:4:4 (12 bits) and 8-bit colour index, and for every primitive type | established ([formats](../../software/windows/opengl-swap-points-formats-faces.md#the-display-drivers-pixel-format-list-escape-0x5d-and-the-accumulation-buffer)) |
+| The word's other stages are independent bits. Blend is bit 23, logic operation 24, alpha test 22, colour write mask 26 and 27, fog 21; none of those setters touches bit 25, so a draw can carry dither together with any of them | established |
+| Pixel transfers and copies that draw through the texture path keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)) | established |
+| The driver's own span stores (points drawn pixel by pixel) set the mode word to `word & 0x4000000`, which turns bit 25 off, and dither on the host with a generic 4 by 4 ordered table ([opengl-swap-points-formats-faces.md](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern)) | established; the table is generic code and says nothing of the engine |
+| SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)): the engine dithers colour components that are 5 bits wide, so the 15-bit format | established for the document (recorded earlier; the paper is not in the document store used for this check and was not re-read) |
+| The engine leaves a 32-bit (8-bit component) buffer undithered | inferred only from the wording above, which names 5-bit components and nothing wider; no shipped software separates the formats (the driver sets the bit at 32 bits too) |
+| Whether the 4-bit components of the 12-bit format are dithered, and whether alpha is | unknown: the paper names RGB and 5 bits only |
+| Matrix size, entries, which low bits of each channel are added or dropped, whether the pattern depends on x and y only, any seed or per-frame change, and rounding when dither is off | unknown |
+| Position in the pipe relative to blend, logic operation and the colour mask | unknown. GL orders blend, then dither, then logic operation (section 4.1); nothing shows the engine's order |
+
+Routes tried: the 52 packet headers; every store to the mode word in the OpenGL driver (only `__glCoEnableDither` sets or clears
+bit 25 from state; the others copy the word, keep bits 31:21 for transfers or mask bit 25 away for host spans); the display
+driver's mode-word immediates (none has bit 25, [nt-display-driver-video.md](../../software/windows/nt-display-driver-video.md));
+the display back end's register set (no dither field); the white paper and the datasheet's feature list (both name dithering and
+say no more); the pages here on the PROM's display set-up and the Linux frame buffer (no mention). The display driver's 8 by 8
+dither is GDI's 8-bit palette brush (`DrvDitherColor`), computed on the host. A dithered pixel from the engine was never
+published; settling the pattern needs a read-back of a dithered gradient into a 15-bit buffer on real hardware, which this
+project cannot take.
+
+**Emulator choice, until then:** at 32 bits leave pixels undithered; for the 15-bit format apply any ordered pattern that
+depends on x and y and moves each component by at most one step, as section 4.1.7 allows; leave the 12-bit and index formats
+alone or truncate; document the choice as an approximation.
 
 ## Viewport and coordinate conventions
 

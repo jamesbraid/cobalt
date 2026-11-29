@@ -1,7 +1,7 @@
 // @generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 4
-// input sha256 57c73fb1978e411ba258c32ec3b211f0028f60a68d0c90ec503126f00f295acd
+// input sha256 4735f182921c8e25404431782af229f7481bb9881a2a88f3e7e645a3ad01ddb7
 // Rendering engine register window
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]

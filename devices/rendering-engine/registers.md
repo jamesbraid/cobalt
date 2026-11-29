@@ -1,7 +1,7 @@
 <!-- generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 4 -->
-<!-- input sha256 57c73fb1978e411ba258c32ec3b211f0028f60a68d0c90ec503126f00f295acd -->
+<!-- input sha256 4735f182921c8e25404431782af229f7481bb9881a2a88f3e7e645a3ad01ddb7 -->
 
 # Rendering engine register window
 
@@ -207,10 +207,10 @@ Pixel-pipe mode word.
 | 31 | `en_stencil_test` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
 | 30 | `en_depth_mask` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
 | 29 | `en_depth_test` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
-| 28 | `en_depth_offset` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver | set when polygon offset is enabled for the primitive and the factor or units is non-zero |
+| 28 | `en_depth_offset` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver | set by the driver for a fill-mode triangle when depth test is on and any polygon offset enable is on with a non-zero factor or units; the engine adds the offset from the polygon offset packet (the number format is unknown) |
 | 27 | `en_color_discard` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver | the colour write mask is all zero |
 | 26 | `en_color_mask` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
-| 25 | `en_dither` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
+| 25 | `en_dither` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver | the GL dither enable, sent at every colour depth; the engine's pattern is unknown, and the white paper names 5-bit RGB components |
 | 24 | `en_logic_op` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
 | 23 | `en_blend` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
 | 22 | `en_color_test` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 type CoDrawModeReg, pixel-pipe mode-word writers in the OpenGL driver |  |
