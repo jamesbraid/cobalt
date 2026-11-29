@@ -83,7 +83,7 @@ last. The scanline-interrupt registers are written only through `asSetInterrupt(
 **Blanking and power (DPMS).** NT's `asSetPowerState` takes states 1 to 6 and edits bits `[3]` and `[1]` of `vt_flags`:
 state 1 (on) clears both, 2 (standby) sets `[1]`, 3 (suspend) sets `[3]`, 4 to 6 set both. Which signal each bit
 gates is inferred (bit `[1]` horizontal, bit `[3]` vertical, from the VESA states). With a flat panel present NT
-instead sets the panel's power-save bit over I2C.
+instead clears bit 2 of the panel's status byte over I2C for states 2 to 6 and sets it for state 1 ([the status byte](#the-panels-four-devices)).
 
 ## Overlay, normal plane, DID
 
@@ -222,19 +222,121 @@ the array sizes (declared by the vendor); what the registers do stays as above. 
 
 ## I2C and the flat panel
 
-Flat-panel presence and type are read over I2C through `i2cfp` (`+0x10`): `mli2cFlatPanelStatus` reads one byte from
-device `0x71` (read address). The panel ID is bits `[7:5]` of that byte. `5` is the SGI 1600SW digital panel (1600 by
-1024), which Linux uses as `FLATPANEL_SGI_1600SW`. Bit 2 of the status byte is power-save: NT's
-`mli2cFlatPanelPowerSave` sets it when the panel is to sleep. The routines drive SCL and SDA by write-ahead masks held
-in a context record that the callers fill in, which is where the bit positions come from. Established (`sgcomp.sys` 5.2.4,
-the bit-bang routines `i2cHWSetSCL`, `i2cHWSetSDA`, `i2cHWGetSCL`, `i2cHWGetSDA` at `0x1cae6` to `0x1cb7a` and their two
-context builders `mli2cFlatPanelStatus` and `CoDDC_GetEDID`, read in full): in both I2C registers, `+0x08` for the monitor
-and `+0x10` for the flat panel, **bit 0 is SDA and bit 1 is SCL**; writing a bit as 1 pulls its line low and writing 0 lets
-it float high, and reading a bit gives 1 when the line is low (inverted sense, open-drain). The same register is both the
-write and the read-back location. The DDC reader (`CoDDC_GetEDID`, `0x1d182`) tries the three device write addresses
-`0xa2`, `0xa6` and `0xa0` in that order (reading `0x100`, `0x100` and `0x80` bytes), each up to three times, so an EDID of
-one or two blocks is accepted; the flat-panel status device is at write address `0x70` and read address `0x71`
-(`mli2cFlatPanelSetStatus`, `mli2cFlatPanelStatus`). Reset values stay unknown.
+Two bit-banged buses, one per register: `i2c` (`+0x08`) is the CRT's DDC bus and `i2cfp` (`+0x10`) is the flat-panel
+connector's. Bit 0 is SDA and bit 1 is SCL on both; writing a bit as 1 pulls its line low and writing 0 lets it float high,
+and a read returns 1 while the line is low (open drain, inverted sense). The same register is both the write and the read-back
+location. Established (`sgcomp.sys` 5.2.4: `i2cHWSetSCL@0x1cae6`, `i2cHWSetSDA@0x1cb1e`, `i2cHWGetSCL@0x1cb56`,
+`i2cHWGetSDA@0x1cb7a`, and the two context builders `mli2cFlatPanelStatus@0x1cff0` and `CoDDC_GetEDID@0x1d182`, read in full).
+The panel's 36-pin connector carries the bus: pin 23 is the clock, pin 25 the data, pin 24 the bus supply and pin 26 its
+ground (540 Owner's Guide, Table B-14, PDF page 187, printed page 171; the 320 Owner's Guide Table B-14 has the same names with
+the digit one misprinted as a letter, PDF page 130). Reset values stay unknown.
+
+### The transfer routine
+
+Every transaction in the miniport goes through one routine, `i2cTransfer@0x1cf50` (arguments: bus context, device address
+byte, count, buffer, stop flag, flags, optional sub-address). It first clears a stuck bus (up to ten stop conditions while a line
+reads low), sends a start condition, the device address byte exactly as given (the caller supplies the read bit),
+the sub-address byte if it is not minus one, then the data bytes, then a stop condition only if the stop flag is set. A transaction with the stop
+flag clear leaves the bus open, so the next call's start is a repeated start. The flags: bit 0 forces a read, bit 1 forces a write
+(both set does nothing and succeeds), bit 2 acknowledges every byte read including the last (otherwise the last byte is not
+acknowledged). A read happens when bit 1 is clear and either bit 0 or the address's low bit is set. Each line change is a full
+dword store to the register, every step waits 40 microseconds, and a line that does not rise in 10,000 polls is a timeout.
+The result is an OR of one bit per failure: 1 clock never rose, 2 a byte was not acknowledged, 4 the data line was low at the
+start. Established (`i2cTransfer`, `i2cSendStart@0x1cd9c`, `i2cSendByte@0x1ccfc`, `i2cReadByte@0x1cc4c`, `i2cReadBlock@0x1ced2`,
+`i2cSendBlock@0x1cf24`, `i2cSyncClock@0x1ce08`, `i2cErrorRecovery@0x1ce9e`, `i2cSendStop@0x1ce4e`, all read in full).
+A model that implements an I2C slave on each bus needs exactly this bus behaviour and nothing finer: no routine measures a
+bit time or tests a lower bound.
+
+User programs reach the routine through the private video request `0x232088` (`CobaltStartIO@0x13546` is its call into the transfer routine; the display driver's escape passes it straight through, [escapes](../../software/windows/opengl-escapes.md#what-an-emulator-author-can-leave-out)).
+The request and the reply are both `0x11c` bytes: dword 0 is the reply's status (the OR above, 0 for success; the reply starts
+as minus one); dword 1 the bus (0 the CRT register, 1 the panel register, anything else rejected); dword 2 the device address
+byte; dword 3 the byte count (at most `0x100`); dword 4 the stop flag; dword 5 the flags above; dword 6 the sub-address (minus
+one for none); the data starts at byte `0x1c` in both directions. The request is also refused when the device is `0x70` and the
+count is two or more, so the status device only ever takes one byte. Established (the handler, the library's builders of
+the request, `sgiFP.dll@0x600010e8` and the other routines below, read in full in all three builds).
+
+### The panel's four devices
+
+`sgiFP.dll` (7,440 bytes in the 5.2.4 pack; the 11,536-byte April 1999 build and the Supplemental Software Kit's build have the
+same thirteen exports and the same device codes) is a thin library over that request. It talks only to bus 1, the panel,
+except that `edidAPI_GetEDID` takes the bus as an argument (0 or 1) and `edidAPI_SetEDID` accepts only 1. The programs that load it are
+the control panel's ColorLock application (`ColorLock.exe`), its detector (`CLDetect.exe`) and the flat-panel power-saver
+screen saver (`PwrSave.exe` with `PwrSave.sgi`); `sgcotab.cpl` names the EDID-information call and the two gamma calls, and `PwrSave.exe` and `PwrSave.sgi` name the power-save call (all
+looked up by name). Established (import tables and strings; the first three read at their call sites).
+
+| 8-bit address | What | Evidence | Grade |
+|---|---|---|---|
+| `0x70` write, `0x71` read | the status byte (below) | `mli2cFlatPanelStatus`, `mli2cFlatPanelSetStatus@0x1d062`, `sgiFP.dll@0x600010e8`, `@0x60001178`; PROM 1.1005 `0x113175c`; NT 4.0 HAL `halborg.dll@0x80016060` | established |
+| `0x50` | two adjustable 6-bit levels, called brightness by the library and "the intensity of the backlight" by the ColorLock User's Guide (007-3939-001, Chapter 1, "Setting the Brightness"); two channels, 1 and 0 | `sgiFP.dll@0x600011f4` (`getPot`), `@0x60001288` (`setPot`), `@0x60001384`, `@0x60001416`, `@0x60001490` | established for what is sent; the chip and what each channel dims unknown |
+| `0xa2`, `0xa6`, `0xa0` | the panel's or monitor's EDID store; the miniport tries them in that order | `pCoDDC_GetEDID@0x1d0ea`, `CoDDC_GetEDID@0x1d182`; `sgiFP.dll@0x60001758`, `@0x600018c8`, `@0x60001a72` | established for the reads, inferred for the write path |
+| `0x30` write, `0x31` read | the ColorLock colour sensor | `ColorLock.exe@0x416470` (measurement), `@0x4080e3` (presence test) | established for the exchange; the device unknown |
+
+**Brightness device (`0x50`).** To read a channel `c` (1 or 0), the library writes the device address, then the command byte
+`(c | 0x24) << 2` (so `0x94` or `0x90`) as the sub-address, and then clocks one byte back without a repeated start, with the
+byte acknowledged (flags 5). To set a channel it writes address, command `(c | 0x28) << 2` (`0xa4` or `0xa0`) and the data byte, which
+is 0 to `0x3f`; then it writes a second, one-byte transaction containing `(c | 0xf8) << 2` truncated to a byte (`0xe4` or `0xe0`;
+`(c | 0x38) << 2` in the April 1999 build, the same byte). The library's brightness is `0x3f` minus the byte, so a higher
+brightness is a lower device value, and it retries each channel three times with a 10 millisecond sleep after a success.
+`sgiFP_AddBrightness` adds signed steps to both and, when asked to, refuses a result outside 0 to `0x3f`. Established for all of that.
+What the second write does is not shown (the User's Guide says the monitor keeps the colour space it was locked to until another
+is chosen, which would fit a store command; inferred, not shown by any code). The chip's identity and whether the two channels are two lamp
+banks or a coarse and a fine control are unknown.
+
+**Status device (`0x70` and `0x71`).** One byte. Read-modify-write by every caller. Bits as the software uses them:
+
+| Bits | Use | Grade |
+|---|---|---|
+| 7:5 | the panel id, read by `mli2cFlatPanelID@0x1d03a`, the PROM (`1.1005@0x113175c`), the NT 4.0 HAL and the Windows 2000 pair (which test fixed register contents instead) | established |
+| 2 | **set means normal operation, clear means power save.** `mli2cFlatPanelPowerSave@0x1d0a8` sets it when its flag argument is 0, and `asSetPowerState@0x1ca7e` passes 0 for the normal state and 2, 8 or 10 for standby, suspend and off; `sgiFP_PowerSave@0x6000165c` also sets it for an argument of 0 (and `PwrSave.sgi` calls it with 1 at `0x100165d` and with 0 at `0x1001667`; which message each serves was not traced). An earlier version of this page, and the PROM page, called it a bit NT sets when the panel is to sleep: the arithmetic reads the other way round. The PROM sets it for panel id 5 at start-up (prom-init.md), which fits "on". What the panel does with the clear state (backlight off, lamps dimmed, signal blanking) is unknown | established (code), inferred (meaning) |
+| 0 | cleared by `sgiFP_SetEDID` before the first EDID byte is written and forced to 1 after the last, restoring nothing else (`sgiFP.dll@0x600018c8`, April 1999 build `0x60001b40`): the panel's EDID store is writable only while it is clear | established (code), inferred (meaning) |
+| 3 | the ColorLock application clears it for the whole of a calibration run and writes the saved byte back when it finishes (`ColorLock.exe@0x407c0c` to `0x407cb7`, restore `0x407de5`); what it gates is unknown | established (code), unknown (meaning) |
+| 4 and 1 | no shipped code changes them, so they pass through each read-modify-write unchanged | unknown |
+
+Which bits a panel latches, the byte's reset value and whether bit 2 survives a panel reset are not visible to any code. The
+PROM does read the byte before anything has written it, but it uses only bits 7:5 and then sets bit 2, and every other caller
+reads and writes the whole byte back. What would settle them: the 1600SW's own firmware or design description, or a first read from a real panel (a
+read-only transaction).
+
+**EDID.** The miniport reads it for the physical size of the screen and for nothing else: `CobaltStartIO@0x12877` keeps a 256-byte copy at device-extension `+0x1058` and fills each mode's width and height in millimetres from it, using
+the base-block size fields (version 1: bytes `0x15` and `0x16` in centimetres times ten; version 2: the 16-bit fields at `0x72` and
+`0x74`), and falls back to 320 by 240 millimetres when a value is 100 or less. No refresh, resolution or timing is taken from it, so
+the mode table is not filtered by the monitor. The read is the repeated-start pair from the transfer routine above: write the device
+address with one data byte holding the starting offset and no stop, then read `count` bytes with the read address and a stop; up to
+three tries; address `0xa2` for 256 bytes, then `0xa6` for 256, then `0xa0` for 128. The bus is the panel's when a panel id is
+non-zero, otherwise the CRT's, and the registry value `EnableDDCSupport` (under the Silicon Graphics display key) is re-read at each mode query: a change
+discards the stored copy, the read is made again (three attempts) whatever the value, and the value is echoed to the display driver in the reply. The version is the major and minor of the first byte of a version 2 block, or bytes `0x12` and `0x13` after the
+fixed 8-byte header of a version 1 block, and counts only if the 128 or 256 bytes sum to zero modulo 256
+(`CoDDC_EDIDGetVersion@0x1d20e`, `CoDDC_EDIDChecksum@0x1d2a4`). The information request `0x23209c` returns the panel-present flag, the id, the
+device address that answered, the version, the width, height, gamma (the byte plus 100) and, from the feature byte (`0x18` in version 1,
+`0x51` in version 2), the power-management bits, followed by the raw bytes at offset `0x20` of the `0x120`-byte reply
+(`CobaltStartIO@0x13858`). ColorLock reads the second 128 bytes of the panel's store with `edidAPI_GetEDID(type, address, buffer, 0x80, 0x80)`, the type and address being the information request's panel-present flag and answering device
+and tries three times for a block whose checksum byte is right before it reports an error (`ColorLock.exe@0x407df9`). Established for all of the above. **The panel's actual EDID bytes are
+in no shipped file**, so the layout beyond the version, checksum and size fields (manufacturer, product, timing descriptors,
+whether the second block is an extension) is unknown for the 1600SW and for any other panel, and so is whether a DDC monitor on bus 0
+on a machine without the panel sits at `0xa0`; nothing in the software depends on it.
+
+**Colour sensor (`0x30`, `0x31`).** One byte written to `0x30` (a command: 0 in the presence test, `0x0a` in a measurement), a
+wait set by the application (150 milliseconds in the presence test), then four bytes read from `0x31`; each half is retried up to 400
+times with 10 millisecond sleeps. `sgiFP_TxSensor` and `sgiFP_RxSensor` pass the address, buffer and count (at most 128 bytes) straight through
+with a forced write or a forced read. The reading is a number that `ColorLock.exe@0x416470` divides into an application constant;
+the chip, the command's meaning and the unit are unknown. The sensor clips onto the monitor and plugs into a port on the monitor's back
+(ColorLock User's Guide, Chapter 1, "Running the Calibration Process"), and `SipCal32d.dll`, the third-party calibration
+library `ColorLock.exe` also loads, exports a USB open call, so the bus is not the only route to a sensor. Established for the exchange.
+
+### Panel ids
+
+The id is bits 7:5 of the status byte. Three programs read it and they do not agree on what to do with it:
+
+- The PROM (prom-init.md, [panel probe](prom-init.md#the-panel-probe)) knows 3 (1024 by 768), 4 (1280 by 1024) and 5 (1600 by 1024). Any other id, or no answer, means no panel.
+- The NT 4.0 miniport treats **zero as no panel and any non-zero id as the same panel**: `CobaltInitialize@0x11828` reads the id (three tries; a failed read counts as 0) into the device extension `+0x1050`, and every later use tests it for non-zero only (`EnumModes@0x1af6c`,
+  `asSetPowerState@0x1ca7e`, `asSetConfigAndTiming@0x1bbcc`, the `0x23209c` request). With a panel, only records flagged `0x1000` and not `0x2000` (the 1600 by 1024 60 Hz row) are offered; without one the rows flagged `0x1000` or `0x2000` are hidden.
+- The NT 4.0 HAL does the same (`halborg.dll@0x8002d3b7` to `0x8002d3cc`: any non-zero id selects the 1600 by 1024 record at `0x800209b8`, zero or no answer the 1024 by 768 at 75 Hz record at `0x800207d8`; its two records have the PROM's layout and the PROM's rows 16 and 6).
+  The Windows 2000 HALs contain no code that reads the panel or the display back end (no store or load of `0xd0000000`).
+  Windows 2000's boot video and frame buffer drivers do not use the id either; they test the two drive registers for the 1600 by 1024 contents (`sgibvid.dll@0x80010cfe`, `sglfb.sys@0x11240`).
+
+So ids 3 and 4 are acted on by the PROM alone and would put the 1600 by 1024 timing onto a smaller panel under NT's HAL and miniport; ids 1, 2, 6 and 7 are
+invisible to the PROM and look like the 1600SW to NT. No board, panel, document or software names a panel with any id other than 5 (the guides and the
+ColorLock guide know only the 1600SW), so what 3 and 4 were (a prototype, a different supplier) is unknown. Established for the three programs' behaviour; inferred for the consequence above.
 
 ## Mode table
 

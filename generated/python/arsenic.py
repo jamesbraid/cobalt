@@ -1,7 +1,7 @@
 """generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 4
-input sha256 6a6ff837a722247dd94ab84400570bf53dcba2b234084ffb348234e5129e919d
+input sha256 c37a92cf6edaccaa6bd07c36f7ade1a9de830d9af37c9d2d1418ee75cc0dff58
 Arsenic display back end register block"""
 
 UNIT = 'arsenic'

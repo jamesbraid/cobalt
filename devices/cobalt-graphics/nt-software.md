@@ -20,7 +20,7 @@ Windows 2000 display driver's OpenGL escape table was read and matches it. Infer
 | `sgcodd.dll` (299 696) | GDI display driver (`WIN32K.SYS` imports: `EngBitBlt`, `EngCopyBits`, `EngStretchBlt`, `EngCreateDeviceSurface`, `WNDOBJ_*`, `EngDeviceIoControl`, ...). Names the commands it sends to the kernel driver: see below | established |
 | `sgcoicd.dll` (1 069 328) | OpenGL 1.1 installable client driver. Exports the standard `Drv*` ICD entry points (`DrvCreateContext`, `DrvSetContext`, `DrvSwapLayerBuffers`, `DrvDescribeLayerPlane`, layer palette calls, `DrvShareLists`, `DrvGetProcAddress`, `DrvValidateVersion`). Advertises the WGL extensions `make_current_read`, `pbuffer`, `pixel_format` and `swap_interval`, plus the SGIX pbuffer and instruments extensions (`glStartInstrumentsSGIX`, `glReadInstrumentsSGIX`, ...) | established |
 | `sgcotab.cpl` (94 992) | the extra Display Properties tabs (colour, graphics, stereo, power) | established (existence) |
-| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`) | established |
+| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`); every call is an escape to the miniport's I2C request, read in full in three builds ([display-engine.md](display-engine.md#i2c-and-the-flat-panel)) | established |
 | `sssgipwr.scr` | screen saver that powers the display down | established |
 
 The driver ships with its symbol files (`.dbg` and `.pdb`, built with Microsoft C 12.00), so the function and variable

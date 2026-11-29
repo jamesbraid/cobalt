@@ -2,7 +2,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 4 -->
-<!-- input sha256 6a6ff837a722247dd94ab84400570bf53dcba2b234084ffb348234e5129e919d -->
+<!-- input sha256 c37a92cf6edaccaa6bd07c36f7ade1a9de830d9af37c9d2d1418ee75cc0dff58 -->
 <genxml unit="arsenic" prefix="ARS" block="ARS" title="Arsenic display back end register block" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)">
   <doc>The display back end of the graphics subsystem: the register block the NT 4.0 miniport and display driver, the Windows 2000 display drivers, the firmware and the Linux frame buffer driver program. Offsets are from the start of the block, which the display miniport maps; all accesses are 32 bits wide and uncached, with a few byte loads of live words noted per register. The retrace latch is a separate 32-bit window outside the block and sits in its own address space. Access records what the drivers do to the register. Reset values are unknown for every register: no shipped software reads one before writing it, and both drivers only ever see a post-firmware state. A register's grade is the grade of its hardware meaning; what the drivers write is recorded in its doc, and where a doc says the driver writes are established, that holds whatever the grade says. Register names are the ones the public Linux header uses, which the miniport symbol tables also carry; field names are the Linux header names where it defines one and our own plain description otherwise.</doc>
   <space name="retrace" unit="byte"/>
@@ -49,7 +49,7 @@
     <doc>System clock PLL. Neither driver, the firmware nor the HAL touches it; the Linux header names it as the system clock PLL control. Nothing shipped depends on its contents.</doc>
   </struct>
   <struct name="I2CFP" size="4" grade="established" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines" register="yes" offset="0x10" access="rw" reset="unknown">
-    <doc>Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is power-save. The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one.</doc>
+    <doc>Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is set for normal operation and cleared for power save (the miniport's power-state routine and `sgiFP_PowerSave` both set it for the on state; [display-engine.md](../cobalt-graphics/display-engine.md#the-panels-four-devices)). The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one.</doc>
     <field name="scl" start="1" size="1" type="uint" grade="established"/>
     <field name="sda" start="0" size="1" type="uint" grade="established"/>
   </struct>

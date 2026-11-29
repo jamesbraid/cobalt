@@ -1,7 +1,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 4 -->
-<!-- input sha256 6a6ff837a722247dd94ab84400570bf53dcba2b234084ffb348234e5129e919d -->
+<!-- input sha256 c37a92cf6edaccaa6bd07c36f7ade1a9de830d9af37c9d2d1418ee75cc0dff58 -->
 
 # Arsenic display back end register block
 
@@ -117,7 +117,7 @@ System clock PLL. Neither driver, the firmware nor the HAL touches it; the Linux
 
 ### Register `i2cfp`
 
-Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is power-save. The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one.
+Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is set for normal operation and cleared for power save (the miniport's power-state routine and `sgiFP_PowerSave` both set it for the on state; [display-engine.md](../cobalt-graphics/display-engine.md#the-panels-four-devices)). The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|

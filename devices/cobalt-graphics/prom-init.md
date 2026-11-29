@@ -135,7 +135,7 @@ the answer:
 |---|---|---|
 | 3 | 1024 x 768, 60 Hz (index 5) | 1 |
 | 4 | 1280 x 1024, 60 Hz (index 10) | 1 |
-| 5 (the 1600SW) | 1600 x 1024, 60 Hz, flags `0x1000` (1.0006 index 14, 1.1005 index 16) | 1; the status byte is also written back with bit 2 set (`0xf4e4f0`; NT calls this bit power-save, so the sense is unknown) |
+| 5 (the 1600SW) | 1600 x 1024, 60 Hz, flags `0x1000` (1.0006 index 14, 1.1005 index 16) | 1; the status byte is also written back with bit 2 set (`0xf4e4f0`; bit 2 set is the normal state in NT's code, [display-engine.md](display-engine.md#the-panels-four-devices)) |
 | anything else, or no answer | 1024 x 768, 75 Hz (index 6) | 0 |
 
 Established. That id 5 is the 1600SW agrees with [display-engine.md](display-engine.md). The timing routine also has branches for ids `0x82` and `0x83` (next section); the id is stored only by this probe, so values above 7 cannot occur and
