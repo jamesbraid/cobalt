@@ -53,13 +53,24 @@ the registry values `GraphicsMemory` and `GraphicsMemorySize` plus the bank list
 `BankSizeNN`) under `SGICtrl\Memory` that the HAL writes, the CPU block revision read at `0xc2000008`, the display back end
 at `0xd0000000` and the engine window at `0xc8000000`. None is operating-system specific.
 
+## Windows XP SP1 `win32k` and video port, read for the loader tests (2026-11-29)
+
+The Windows XP Professional SP1 install CD (5.1.2600.1106; `win32k.sys` and `videoprt.sys` dated 29 August 2002) was unpacked and the two files disassembled (no symbols; linear sweep for the constants).
+
+- **`win32k` display driver loader. Established for the test.** The routine at `0xbf804726` (image base `0xbf800000`) loads the driver image and calls its `DrvEnableDriver` with the engine version `0x30101` (the
+  Windows XP SP1 DDI version), a size of 12 bytes and a three-dword local structure (`0xbf804787`..`0xbf804793`). It then fails the load when the first dword, the driver's `iDriverVersion`, is above
+  `0x30101` (`0xbf80479d`) or below `0x20000` (`0xbf8047a6`). `0x20000` is the NT 4.0 DDI version and the lowest value XP accepts, and the 5.2.4 display drivers of both packs report exactly `0x20000`
+  ([the table above](#the-files)); so XP's loader takes them at the boundary. What XP does with the hooks past the version test, notably the four Windows 2000 additions, was not followed.
+- **Video port. Inferred (comparison constants only).** XP's `videoprt.sys` compares the `HwInitializationData` size field against `0x28` (`0x1cfd2`), `0x44`, `0x4c` and `0x50` (`0x1cd4d`, `0x1d576`) in
+  `VideoPortInitialize` and its helpers, so it knows the NT 4.0 (`0x28`) and Windows 2000 (`0x50`) layouts; the routines were not followed to their rejections.
+- Still open: whether the legacy resource claim through `IoAssignResources` and the miniport's fixed `0xc8000000` and `0xd0000000` ranges survive XP's PnP resource arbitration, and XP's `opengl32`.
+  Evidence: a boot of the pack under XP, which is a model run and would not be hardware evidence.
+
 ## What is not known
 
-- Whether XP's `win32k` accepts the NT 4.0 DDI version `0x20000` from a display driver, and whether it honours the four
-  Windows 2000 hooks the driver reports under that version. Route: a copy of the XP `win32k.sys` and a read of its
-  `DrvEnableDriver` handling; none is held. Emulator choice, until then: assume yes and observe.
+- Whether XP's `win32k` honours the four Windows 2000 hooks the driver reports under the `0x20000` version. (The acceptance of the version itself is read above.) Route: follow the hook-count and index handling after the version test in the XP SP1 `win32k.sys`, then compare with XP SP3's.
 - Whether XP's video port starts a legacy (no PnP) miniport that claims `0xc8000000` and `0xd0000000` through
-  `IoAssignResources` on a machine with our HAL. Same route and same choice.
+  `IoAssignResources` on a machine with our HAL. Route: read `VideoPortInitialize`'s tail in XP's `videoprt.sys`. Emulator choice, until then: assume yes and observe.
 - Whether XP's `opengl32` accepts the Windows 2000 ICD (it exports the three extra pixel-format and swap entries a later
   `opengl32` asks for, [comparison](w2k-opengl-driver-comparison.md)). Established that those exports exist; not that XP's
   loader finds them sufficient.

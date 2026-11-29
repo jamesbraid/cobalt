@@ -175,7 +175,13 @@ position in texels, unnormalised, floats made by the integer table. Established.
   rewritten (two orderings per case, chosen by comparing `width * dy` with `height * dx`) so the diagonal split falls on the side that
   reads before it writes. A model that copies through a temporary gets the same pixels; a model that streams texel reads and
   pixel writes in raster order must honour the direction bits or it will corrupt overlapped copies. Established (what is
-  written); the direction bits' meaning is inferred from the field names and the case table.
+  written); the direction bits' meaning is inferred from the field names and the case table. **The decode fits every case (inferred, by
+  reproducing the safe scan order of an overlapping move):** with `dx = src.x - dst.left` and `dy = src.y - dst.top`, bit 8 is the direction
+  select (set in all four overlap cases, clear for a non-overlapping copy), bit 9 is set exactly when `dx < 0` (the source lies left of the
+  destination, so the scan must run right to left) and bit 10 exactly when `dy >= 0` (the source lies at or below the destination, so the
+  scan runs top to bottom). The four words are then `0x500` (left to right, top to bottom), `0x100` (left to right, bottom to top), `0x300` (right
+  to left, bottom to top) and `0x700` (right to left, top to bottom). A model that scans in these orders never reads a destination pixel it has already written.
+  Bit 3 of the render node's flags and the colour matrix's clamp words stay unknown (no read of the drivers sets or uses them).
 - **Raster ops on a copy** are the 16 ROP2 codes of §5 applied between the source texel and the destination pixel, with the
   source on the GL "source" side. Whether the destination read in `D` is the pixel before this primitive or one the
   same primitive already wrote is what the direction bits above guard. Inferred.
@@ -284,6 +290,53 @@ stores the same pair (`movl $0x30100000` at image `0x35f8e` followed by `shl $8`
 route read in full in 5.2.4, the store pair in the April build's disassembly); that the engine writes bits 15:8 for a type 6 draw is
 inferred, from the shift alone. An engine that takes bits 7:0 for every 8-bit draw writes 0 for every non-zero index: white
 text black, black text unchanged. The fixed-pitch routines `vTextOutFW_P2C..P5C` were not read for a format change.
+
+### Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns
+
+These were summarised by packet sequence before; the readings below are from the decompile of the NT 4.0 5.2.4 display driver, with the
+Windows 2000 build compared by routine name ([the comparison](../../software/windows/w2k-opengl-driver-comparison.md)).
+
+- **`vSolidTrapezoid@0x221e4`, `vStipTrapezoid@0x2268e`, `vPatTrapezoid@0x21be6`.** Each draws a convex polygon one scan line at a time from an edge walker
+  (a Bresenham-style pair of edges with a numerator and a denominator, stepping the left and right x). Per scan line the solid routine sends two `0x18a33060`
+  vertices, the left x and the right x minus one (inclusive span ends, the y word from the driver's table of per-line y words), and after `0xa4` scan lines it
+  dispatches the node and starts a new one with the window-parameter packet `0x98250160`, the window origin `0x9845b020`, the mode word `0x18002020` and the colour register `0x18e84020`. A fast path
+  runs when both edge slopes' remainders are zero (vertical edges, a plain rectangle). The stipple routine is the same with the right end exclusive
+  (it uses the table entry at the end index rather than end minus one). The pattern routine sends `0x18a33068` vertices instead, which carry texture
+  coordinates, and takes them from a second table (`s, t` per pixel column, with a sign-handling for negative columns), so the brush is an 8 by 8 texture
+  sampled per span. Established for the solid routine (read in full); the stipple and pattern routines were compared against it line by line and differ only as stated: inferred.
+- **`bFillSetup@0x22b32`, `bFastFill@0x231be`.** `bFastFill` removes a repeated closing vertex, requires at least three vertices, and tests with 28.4 fixed-point
+  cross products that the outline is convex and monotone in y, returning failure otherwise (GDI's `EngFillPath` then draws it). It then calls `bFillSetup`,
+  which sends (after a flush marker) the logic-operation packet `0x92ca9020` from `_lHWLogicOp` unless the ROP is the plain copy, the stipple or
+  colour words (`0x91ca1020`, `0x91ea2040` and the pattern descriptor), and chooses the span routine: a polygon with more edges than a driver
+  limit gets `vStipTrapezoid` with the primitive mode word `0xc0008000`, a smaller one `vTriFanPoly` (or `vTriFanPatPoly` for a brush pattern) with `0xa0000000`.
+  The 16-bit colour is first spread to 32 bits (red 31:27, green 23:19, blue 15:11) for the colour register. Established for the call and
+  packet structure; the numeric limit and the convexity test read in part: inferred.
+- **`DrvFillPath@0x23612`.** A path is first tried with `bFastFill` (convex, one subpath, a solid or realised-pattern brush); otherwise it
+  scan-converts itself: `PATHOBJ_vEnumStart`/`bEnum`, `ConstructGET` (global edge table), `MoveNewEdges`, `XSortAETEdges` and `AdvanceAETEdges` (active edge table), one
+  span run per scan line, clipped through `CLIPOBJ_cEnumStart`/`bEnum`, and falls to `EngFillPath` (two sites) when the brush needs the
+  engine or the path is too complex. Packets sent: flush `0x98804000`, `0x91aa0020`, `0x91ca1020`, `0x91ea2040`, `0x92ca9020`, `0x93cc0080`. Inferred (call structure read).
+- **`vTextOutFW_P2C`, `P3C`, `P4C`, `P5C` (`@0x2b372`, `0x2bbea`, `0x2c516`, `0x2ce58`).** The four fixed-pitch glyph-run routines have the same shape: `STROBJ_vEnumStart`/`bEnum` for
+  the glyphs, `CLIPOBJ_cEnumStart`/`bEnum` for the clip, five packet-dispatch sites each. They differ in the cell width they handle (the suffix is read as the
+  glyph cell width in bytes of the cached bitmap, inferred from the name and the shifts of the size field). Each glyph row goes to the engine as a stippled
+  span from the glyph cache ([text](#text)). Inferred (call structure and loop shape).
+- **`vXferDMA_BS@0x13722`, `vXferDMA_SB@0x148d0`, `vXferDMA_SB_Buf@0x14442`.** All three map the pinned host bitmap into the engine's linear
+  space (`CoGrmMapLinearBuffer`), set up the pixel DMA once (`vSetupPixelDma@0x135ac`), send the textured-quad packet group of
+  [the host-buffer transfers](#host-buffer-transfers-span-mode-and-the-and-and-xor-passes), call `DrvSynchronize` for the fence and unbind and free the buffer
+  (`CoGrmUnbindBufferFromDescid`, `CoGrmFreeBuffer`). When the ppdev alpha-blend word is set they add the blend packet `0x928a7040` (see the alpha-blend note below). Established for the call sequence.
+  The tail 2D questions that depend on what the engine does with these packets stay in
+  [the open questions](../../questions/open-questions.md).
+
+### Alpha blend in 2D: only the Windows 2000 display driver turns it on
+
+The NT 4.0 display driver's four copy routines (`vCopyBlt`, `vXferDMA_BS`, `vXferDMA_SB`, `vXferDMA_SB_Buf`) send the blend packet `0x928a7040` when a ppdev word
+(offset `0x7e0`) is non-zero, with the two payload words at `0x7e8` and `0x7e4`. **No instruction of the NT 4.0 binary stores to those three fields** (every operand with
+displacement `0x7e0`, `0x7e4` or `0x7e8` in all 313 named routines was listed: 12 reads, no write), so the packet is never sent on NT 4.0. Established. The Windows 2000 display driver (fields moved to `0x7e4`, `0x7e8` and `0x7ec`)
+has a new `DrvAlphaBlend` hook (`@0x31918`) that, when the two rectangles are the same size, one surface is a device surface and a device field is above 1,
+calls `vAlphaBlend@0x319ac` (otherwise `EngAlphaBlend`, which is also taken for a per-pixel alpha source, `AlphaFormat` equal to 1). `vAlphaBlend` stores the flag 1, the
+`SourceConstantAlpha` byte of the blend function and the constant `0xba000000` into the three fields, then calls the host-bitmap-to-screen routine (`vXferDMA_BS`)
+or the copy routine with the ROP `0xcccc`, and clears the flag. `0xba000000` is destination factor `0xb` (`GL_ONE_MINUS_CONSTANT_ALPHA`), source factor `0xa` (`GL_CONSTANT_ALPHA`), equation 0 (add)
+([blend codes](draw-and-buffers.md)); the second word is the constant, whose low byte is the alpha. **So in 2D the engine's blend is on, with constant alpha, for a Windows 2000 host-bitmap-to-screen or screen-to-screen alpha blend, and never on NT 4.0.** Established (both routines
+read in full). A model must therefore honour the blend packet in the 2D packet stream of the Windows 2000 display driver. This corrects the earlier reading that both new routines are CPU paths.
 
 ## 5. The ROP2 table and the ROP3 reduction
 

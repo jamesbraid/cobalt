@@ -68,8 +68,19 @@ depth variants, overlay layers, stereo).
 | 1 | 8-bit colour index (`PFD_TYPE_COLORINDEX`, red bits 8, palette needed) | 0 | none |
 
 For each kind the extended list has nine entries: depth 24 with stencil 8, depth 16 with no stencil, and depth 0, each as double buffered,
-double buffered with `PFD_SWAP_COPY`, and single buffered. No format has auxiliary buffers. The `dwFlags` composition (OpenGL, window, GDI and swap bits) was not decoded bit by bit. Unverified. That is 36 entries; the loop nest was hand-decoded from the typed decompile, so the
-counts are inferred.
+double buffered with `PFD_SWAP_COPY`, and single buffered. No format has auxiliary buffers. That is 36 entries.
+
+**The entry's flag word and the per-mode count. Established** (`CreatePixFmt@0x2f5b4`, `DrvOpenGLBpp@0x2f8c4`, `DrvOpenGLBppEXT@0x2f98e`, `DescribeValidMode@0x1aba0` in the miniport, each read in full).
+`CreatePixFmt` takes a list-flag word and writes each 52-byte entry (a `PIXELFORMATDESCRIPTOR` of size 40, version 1, after an index and the kind). `dwFlags` is
+built from the list word `L`: `0x20` (`PFD_SUPPORT_OPENGL`) always; `0x34` (adding `PFD_DRAW_TO_WINDOW` and `PFD_SUPPORT_GDI`) when `L` bit 26 is clear
+(the extended list sets it, so its entries carry `0x20`, not the window and GDI bits); `PFD_DOUBLEBUFFER` (1) on every double-buffered entry; `PFD_STEREO` (2) on the stereo
+variant; `PFD_SWAP_COPY` (`0x400`) on one of the two double-buffered twins (the one with the loop index equal to `L` bit 30); `PFD_SWAP_LAYER_BUFFERS` (`0x800`) on the second overlay layer; and `PFD_NEED_SYSTEM_PALETTE` (`0x100`) on the colour-index kind. The list word's other bits select the loops:
+bit 0 double-buffered entries (each such format appears as the plain, the swap-copy and, beside them, the single-buffered one: 3 entries, else 1), bit 1 a 16-bit-depth entry, bit 2 a 24-bit-depth entry with 8 stencil bits (an entry with depth 0 is always there, so
+the depth variants are `1 + bit1 + bit2`), bit 4 one overlay layer and bit 5 a second, bit 6 stereo (doubling the list). So the entry count of one kind is
+`(1 + bit6) x (1 + overlay layers) x (1 + bit1 + bit2) x (3 if bit0 else 1)`, and the plain list is that for the kind that matches the colour depth
+(8 bits colour index, 15 bits 5:5:5, 32 bits 8:8:8:8; the 12-bit and 16-bit-per-component kinds are not in the plain list) plus the one empty first entry. The miniport's
+`DescribeValidMode` builds `L` per mode: bit 0 for a double-buffered mode, bits 1 and 2 from the depth size in bytes (2 or 4), bit 4 and bit 5 for one and two overlay
+layers, bit 6 for stereo; it sets neither bit 26 nor bit 30, so plain-list entries carry `0x34` and the swap-copy flag sits on the twin whose loop index is 0. The extended list is `L = 0x4000007`: three depth variants times three buffering variants for each of four kinds, 36.
 
 **The accumulation buffer is the host's. Inferred (partial read).** The driver advertises 64 accumulation bits for every colour-format
 kind and implements them with SGI's generic software accumulation (`__glInitAccum64`, `__glCoInitAccum64@0x6904383d`): the cells live in

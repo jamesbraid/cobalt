@@ -216,10 +216,14 @@ each with instance 0, three or four dwords. So in the one mode where a single co
 the driver replaces the seven-dword block by a four-dword diffuse block with instance 1. Inferred: **instance 1 on the
 diffuse block means the colour also becomes the ambient colour of that side** (front for `0x06c6d081`, back for
 `0x07a74081`). The alternative, that it is a no-op flag, would leave the ambient stale after a `glColor` under
-colour-material `GL_AMBIENT_AND_DIFFUSE`, which the generic 7-dword form of the same mode does not. Not settled: what
-the context byte that selects between the two forms in the generator means (the routine's byte `[esp+0x26]` is not
-traced to its source here), and whether the engine's ambient takes the RGB only or the alpha as well (the block
-has no alpha for ambient).
+colour-material `GL_AMBIENT_AND_DIFFUSE`, which the generic 7-dword form of the same mode does not. **The selector is traced
+(established; `GenerateSetAttribs@0x6904e980` at `0x6904ea4b`..`0x6904ea5b`, `__glCoGenerateNoXformHandler@0x690486e2`, `___glcoim_LightModeliv@0x69029bfe`
+and `___glcoim_LightModelfv@0x69029a4a`).** The context byte is `gc+0x1abd`, set from `GL_LIGHT_MODEL_TWO_SIDE` (`0xb52`) by `glLightModel`, and the other test is
+the colour-material face `gc+0x1aa0` against `GL_FRONT_AND_BACK` (`0x408`). Instance 1 on the four-dword diffuse block is written
+when two-sided lighting is off **and** the colour-material face is `GL_FRONT` or `GL_BACK`; with two-sided lighting on, or with the face `GL_FRONT_AND_BACK`, the generator writes the
+seven-dword ambient-then-diffuse block `0x0666a0e0` instead. That fits the reading: one side's material receives one colour for both its terms through instance 1, and
+the seven-dword block covers the cases where both sides' materials must follow. The engine's meaning of instance 1 stays inferred, as does
+whether the engine's ambient takes the RGB only or the alpha as well (the block has no alpha for ambient).
 
 **Specular-only, separate specular and secondary colour.** Three bits and one packet interact, and the driver sets them
 together:

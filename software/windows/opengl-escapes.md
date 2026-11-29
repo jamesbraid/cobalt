@@ -77,7 +77,7 @@ but not range-checked by the display driver. Row text is what the display driver
 | `0x56` | UNBIND_BUFFERS | `0x6c` / 8 | `+0x14` `pktOffset`, `+0x18` `count`, `+0x1c` ids, `+0x44` descriptor ids | Drop type 8, the converse. |
 | `0x57` | CREATE_TEXTLBPKT | `0x44` / `0x18` | `+0x14` `descId` (above 10, with `descId + count` at most `0x40`), `+0x18` `count` (at most 9), `+0x1c` ids. Out: `tlbPktOffset`, `rtrnPktAddr`, `rtrnOffset`, `rtrnFlushOffset`, `nTlbSlots`, `texPktId` | Checks every id is in the context's shared-buffer table and asks the miniport (request `0x2320bc`, `0x38` bytes in, `0x18` out) to build a prebuilt table-load packet in a packet page and file it under a new id in the node's texture-packet table (`CoBuildUserTexTlbPacket@0x17a46`). The ICD chains this packet between its own nodes to bind a texture. |
 | `0x58` | FREE_TEXTLBPKT | `0x40` / none | `+0x14` `count`, `+0x18` ids | Miniport request `0x2320c0` per id. |
-| `0x59` | SET_READY_TEXTLBPKT | `0x40` / none | `+0x14` `count`, `+0x18` ids | For each id, copies a stored link field into the packet's own record in the display driver's table. No miniport call. What it arms is inferred to be the packet's chaining; not traced further. |
+| `0x59` | SET_READY_TEXTLBPKT | `0x40` / none | `+0x14` `count`, `+0x18` ids | For each id in the node's texture-packet table, stores the saved link word (the miniport's record `+0x1c`, the owner-only link with the sync flag, bit 2, added) at the address the record keeps in `+0x10`, which is the packet's link word: the node goes from link 1 to link 5. No miniport call. Established for the stores; see [the link-word note](../../devices/cobalt-graphics/graphics-engine.md). |
 | `0x5a` | CREATE_PBUFFER | `0x50` / 8 | `+0x14` `hWnd`, `+0x18` `width`, `+0x1c` `height`, `+0x20` `pageSize`, `+0x24` `pfdID`, `+0x28` a `PIXELFORMATDESCRIPTOR` (40 bytes). Out: `pbufID`, `status` | Creates the pixel-buffer record; its buffers are allocated at the first `SETCONTEXT` that uses it. |
 | `0x5b` | DELETE_PBUFFER | `0x1c` / 4 | `+0x14` `pbufID`, `+0x18` `hWnd`. Out: `status` | Frees the record and its buffers. |
 | `0x5d` | PIXELFORMATEXTDESCRIBE | `0x20` / `0x30` | `+0x14` `screenFormats`, `+0x18` `iPixelFormat`, `+0x1c` `nBytes`. Out: `status`, one `PIXELFORMATDESCRIPTOR`, `iNumPixelInfoEXT` | Builds the extended format list for the current screen formats (`DrvOpenGLBppEXT`) and describes entry `iPixelFormat`. The list itself is [question 12](../../questions/open-questions.md). |
@@ -159,9 +159,19 @@ suspended while it changes. Which of these the engine needs is in [the engine pa
 
 Unknowns are the author's to choose; none of these has a software dependency beyond what is stated.
 
-- `GET_GAMMA` and `SET_GAMMA`, `0xcace`, `0xcaca` and the `0x11` group: the OpenGL driver does not send them.
+- `GET_GAMMA` and `SET_GAMMA`, `0xcace`, `0xcaca` and the `0x11` group: the OpenGL driver does not send them. **Nothing else in the 5.2.4
+  packs sends `0xcace` or `0xcaca` either**: of the SGI executables in the NT 4.0, Windows 2000, digital media and Supplemental Software Kit packs,
+  the only ones that import `ExtEscape` are the OpenGL driver, `sgcotab.cpl`, `sgiFP.dll` and `sssgipwr.scr`, and the last three send only the miniport request codes
+  `0x232088`, `0x23208c`, `0x232090`, `0x232094`, `0x23209c`, `0x2320a0` and `0x2320c8` (read in full in the decompile), while a byte search
+  of every PE file in those packs finds `0xcace` and `0xcaca` as immediates only in the two display drivers' `DrvEscape`. So the callers are
+  third-party programs that are not in the packs (unknown). What `DrvEscape` (`@0x21854`, read in full) does with them: `0xcace` writes 0 to the first output
+  dword; `0xcaca` writes `0xe0` at `+4`; both return success. For `0x11` the first input dword selects a sub-request: 1 and `0xb` accept an input of
+  `0x601c` or `0xc` bytes and do nothing else; 3 stores the third dword in a driver global; 5 stores the third dword in another global, sets two flags from its top bit and, if bit 30 is set,
+  runs `vClearFreeNonPermanent` (frees the driver's non-permanent off-screen allocations); 6 (input `0x1c` bytes) calls `FixLineTo` with five of the dwords; 7 stores a global; 9 stores the dword at the device's `+0xd8`.
+  Established for the bodies; their purpose is inferred only from `vClearFreeNonPermanent` and `FixLineTo` (a line-drawing helper), the
+  reading being that this is a private interface for one application that draws lines and manages off-screen memory.
 - The drop types behind `CACHEOP`, `SETCONTEXT` and the pixel-buffer codes need no engine behaviour beyond the table and
   packets already recorded; the choice is whether a port keeps the kernel-side bookkeeping (descriptor slots, shared-buffer
   table, node queue) or replaces it with its own.
-- What `SET_READY_TEXTLBPKT` arms inside the display driver's packet record is unknown; see
-  [the open questions](../../questions/open-questions.md).
+- `SET_READY_TEXTLBPKT` arms the sync flag on the texture-table node's link word
+  ([graphics-engine.md](../../devices/cobalt-graphics/graphics-engine.md#command-interface-in-main-memory)); what the engine does on that flag is the open question of the sync flag.

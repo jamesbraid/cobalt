@@ -400,7 +400,18 @@ call sites (NT 4.0 5.2.4; the Windows 2000 OpenGL driver has the same request va
   (`gdiQueueFlags` bit 0) the node that ends each group of `ulPktChunkCount` packets is 3, or 7 when the caller asked for a fence, and
   the driver then asks the miniport for a chunk record (`AllocateChunk`, `SetChunk`).
 - **Miniport.** `CoSetGrmPktHeader@0x179e6` ends the node it builds for its own drops (clears, swaps) with link 3. Every other node the
-  miniport builds (the context-switch pages and the user-texture table node) is link 1 only.
+  miniport builds (the context-switch pages and the user-texture table node) is link 1 only, until the display driver's escape `0x59`
+  rewrites the table node's link with the sync flag added (below).
+
+**The user-texture table node and escape `0x59`.** `CoBuildUserTexTlbPacket@0x17a46` (miniport, read in full) fills a node of 32-byte
+units with the long chain-packet header `0x97000060`, the texture's buffer and descriptor ids, and the translation-table words, then stores
+into the record's link word the value `(next position & ~7) - 7 | (id << 12) | 1` (owner only) and keeps a second copy of it with bit 2 (the
+sync flag) added in the record's `+0x1c` field. Escape `0x59` (`SET_READY_TEXTLBPKT`, `DrvOpenGLEscape` case `0x59`, read in full) does
+nothing else than store that second copy over the link word, for each id it is given: the node goes from link 1 to link 5. So the escape
+**arms the sync flag on the link that leads into the texture-table load**, and the OpenGL driver (which chains the node between its own nodes) sends
+it once the packets that must precede the load are in place. That the two records are one structure rests on the field offsets agreeing in both
+routines. Established for the stores; the engine's reaction to the sync flag on a non-occlusion node is the open question of the sync flag
+below. Correction: the sync flag alone is therefore not only the occlusion closer of the instrument routines; the texture-table node carries it after this escape.
 
 **After an interrupt flag the engine has stopped, and the miniport or the OpenGL driver restarts it. Inferred (software expectation,
 four independent witnesses).**

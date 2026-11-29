@@ -184,10 +184,42 @@ Follow the NT 4.0 file for reading and the Windows 2000 file for the shape of th
   The NT 4.0 build's call-site hack would not survive a different `opengl32`.
 - For a reference run on XP only the Windows 2000 pack applies ([XP check](w2k-xp-compatibility.md)).
 
+## Routine by routine, by the vendor's own names. Established (2026-11-29)
+
+The Windows 2000 pack's program databases (PDB 2.00, debug stream 19960307) hold the vendor's procedure names with section and offset, and match the images by build
+time stamp (`sgcoicd` 2001-12-12 22:25:26 UTC, `sgcodd` and `sgcomp` 2001-12-13 01:42 UTC). Reading the procedure records (symbol types `0x100a` and `0x100b`:
+procedure, with a type index, a section offset and a section number, then the length-prefixed name) of every module stream names 3,922 routines of the OpenGL driver, 330
+of the display driver and 206 of the miniport; the NT 4.0 packs' own databases give 3,918, 313 and 219. Pairing by name, and comparing
+each pair's instruction stream (mnemonics and operands, with every immediate of three or more hex digits masked unless it has the shape of a packet header, `0x1xxxxxxx` or `0x9xxxxxxx`, which is compared exactly):
+
+| Binary | Named pairs | Identical | Differ | NT 4.0 only | Windows 2000 only |
+|---|---:|---:|---:|---|---|
+| `sgcoicd.dll` | 3,894 | 3,809 | 85 | `wglSwapBuffers`, `wglSwapLayerBuffers` | `GdiSwapBuffers`, `GdiDescribePixelFormat`, `GdiSetPixelFormat`, `DrvDescribePixelFormat`, `DrvSetPixelFormat`, `DrvSwapBuffers` |
+| `sgcodd.dll` | 308 | 270 | 38 | `DrvPaint` and its wrapper, `bCopyColorPointerIntoHardware` | `DrvGradientFill`, `bGradientRect_H_16bpp`, `_V_16bpp`, `_H_32bpp`, `_V_32bpp`, `vReplicateArea`, `DrvAlphaBlend`, `vAlphaBlend`, `bCopyAlphaPointer`, `vTearDownOvrCursor`, `vRestoreOvrCursor`, `vRefreshOvrCursor`, `DrvSynchronizeSurface`, `bSetGammaLUT`, `DrvIcmSetDeviceGammaRamp` |
+| `sgcomp.sys` | 206 | 183 | 23 | C run-time exception stubs only | none |
+
+- **No packet header constant differs** in any named pair of any of the three binaries: the exact-compared headers are identical wherever a routine exists in both builds. So the engine-facing packet set
+  is one set; the 85 OpenGL differences are, by their operands, the window-system glue named above (the format-modes helper, the context routines, the window procedure, the capture
+  helpers), the span-generator tables (one byte longer each), `Finish`, and a few code-size changes of one or two bytes in routines such as `glDoGet` and `emit_code` that differ only
+  in operands of three hex digits or fewer. This closes the earlier "about 270 runs do not align": with names they pair one to one, and the two NT 4.0 only OpenGL routines are the replaced swap entries.
+- **The extra 2D header sites of the Windows 2000 display driver are the new routines.** Counting packet-header immediates routine by routine, the totals are 740 (NT 4.0) and 785
+  (Windows 2000); the difference is `bGradientRect_H_32bpp` and `_V_32bpp` (each sends flush marker, draw-buffer, window parameters, window origin, mode word, colour register and a
+  point vertex: the 32-bit gradient fill is drawn by the engine) and `vReplicateArea` (flush marker, draw-buffer descriptor, logic-operation, stipple, pattern and texture-descriptor packets and `0x18a33068`
+  textured vertices: a screen-to-screen replicate of one area; its callers were not traced), plus the replaced pointer code. The 16-bit gradient routines have no engine packets
+  (CPU). `DrvAlphaBlend` and `vAlphaBlend` have no header constant of their own and reach the engine through the existing copy routines ([2D page](../../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
+  The correction to the earlier reading is that `vAlphaBlend` is not a CPU path.
+- **The 38 display-driver differences** are the C run-time pieces (`memmove`, `wcslen`, `wcscpy`, `except_handler3`, `local_unwind2`), the cursor and
+  pointer code (`ulSetPointerShape`, `vMovePointer`, `bCopyColorPointer`, `bCopyMonoSimPointer`, `ulCopyMonoPointer`, `bEnablePointer`, `DrvSetPointerShape`,
+  `vFixUpUnderBits`, `ulPtrRectSubtract`, `vGetBitsOvrLn`, `vPutBitsOvrLn`), the device-bitmap and DirectDraw bookkeeping (`DrvCreateDeviceBitmap`, `DrvDeleteDeviceBitmap`, `bMoveDibToOffscreenDfbIfRoom`,
+  `pohMoveOffscreenDfbToDib`, `DdCreateSurface`, `DrvGetDirectDrawInfo`) and a re-laid-out device structure: in `DrvBitBlt` and `DrvCopyBits` the fields at `+0x14`
+  and `+0x18` of the node record sit at `+0x1c` and `+0x20`, and the three alpha-blend words moved from `+0x7e0` to `+0x7e4`. Three immediates differ in otherwise identical routines:
+  `DrvSetPixelFormat` pushes `0x42` where NT 4.0 pushes 2, `DrvEnablePDEV` pushes `0x3b` for `0x37`, and `DrvStretchBlt` tests flag bit `0x40` where NT 4.0 tests `0x80`.
+  `bFastFill` differs by one `nop`. Established for the lists; the meaning of the three immediates is not decoded.
+- **The miniport** differs in the 23 routines of the queue, the interrupt and the pool allocator (`CobaltStartIO` `0x19e5` to `0x19d9` bytes, `CoMoveQueue`, `CoInterruptHandler`, `CoProcessCobaltEvent`,
+  `pCoAllocateRnPackets`, `CobaltInitialize`, among others), one to a dozen instructions each; the two allocator mappings differ as described in [the pool mapping](nt-opengl-icd.md#command-dma-in-one-place); the
+  engine register reads and writes of the stop path remain at the same offsets.
+
 ## Not compared
 
-- The Windows 2000 display driver's routine bodies and the miniport's, beyond the tables, escape cases and register reads
-  above; the 45 near-identical pairs' exact operands; the alpha-blend routine at `0x319ac` beyond its lack of packet constants; whether the 270 unaligned runs hide
-  other engine-facing changes. The next routes are an own reader for the Windows 2000 program database (the format is the
-  PDB 2.00 public stream), which would name every routine, and the same size-alignment applied to the display driver and
-  miniport once they are named.
+- The exact operands of the 85 OpenGL and 38 display-driver pairs that differ, beyond the categories above, and the 23 miniport pairs line by line; the meaning of the three display-driver immediates that differ.
+  Immediates of three or four hex digits (flag masks, table sizes) were masked in the comparison, so a changed flag value would not show; the next route is the same comparison with only the packet-shaped immediates masked.

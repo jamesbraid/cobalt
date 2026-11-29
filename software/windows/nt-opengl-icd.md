@@ -165,8 +165,13 @@ step cites the page that holds the evidence.
    goes back in the reply, so the ICD writes a packet through one view and stores the link word with its owner bit through the
    other. This settles what [the engine page](../../devices/cobalt-graphics/graphics-engine.md#command-interface-in-main-memory)
    left unverified: the first-context reply's flush offset is that distance. The Windows 2000 miniport holds the same section
-   name twice, as the NT 4.0 file does; its allocator was not read. Established for NT 4.0, inferred for Windows 2000. Why there
-   are two views, and whether either bypasses a cache, is unknown.
+   name twice, as the NT 4.0 file does. Its allocator (`pCoAllocateRnPackets`, names from the Windows 2000 program database) is the same routine with
+   the same page allocator (`pCoAllocatePacketPages`: the two windows are `0x80000000 + page * 0x1000` and `0xc0000000 + page * 0x1000`), the same
+   limits (at most 24 pools of at most 16 MiB, type `0x10` or `0x20`) and the same section name, with one difference: the **node view
+   is mapped with protection `0x404` (read-write plus write-combine), the flush view with `4` (read-write)**, where the NT 4.0 build maps both with `4`. The type-`0x10`
+   path uses `MmMapIoSpace` with caching off in both builds. Established for both builds (the routines read in full). So on Windows 2000 the packet words are written
+   through a write-combined mapping of the `0x80000000` window and the link word through a cached mapping of the `0xc0000000` window. Whether the two windows differ in
+   the chip set beyond which mapping software gives them is unknown (the same question as in [the engine page](../../devices/cobalt-graphics/graphics-engine.md#command-interface-in-main-memory)).
 3. **Submission.** The ICD closes a node with a chain packet and a link word with the owner bit set, then sends `KICKSCHEDULER`
    (`0x4d`) with the node's position, or one of the job escapes (`0x48` swap, `0x4e` clear, `0x4f` pixel transfer, `0x52` copy), which
    all carry the position of a closed node. The display driver rejects a position outside that context's own pool and queues a drop;

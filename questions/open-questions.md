@@ -40,7 +40,7 @@ Status: **unknown** for everything below. What is established and what software 
   The driver's expectation of `0x18800` is read (a save of the outgoing context into the saved-state node, then a wait on bit 31
   of `0x10018`). Open: which registers the engine writes at the dump offset and how much of the 208-dword image it covers; whether
   the engine follows the link word, the chain packet's position or both; whether the two address windows that reach the packet pages
-  (`+0x80000000`, `+0xc0000000`) differ in anything but caching; what separates the two causes in
+  (`+0x80000000`, `+0xc0000000`) differ in anything but caching (the miniport's mappings are read: NT 4.0 maps both views read-write and cached, Windows 2000 maps the `0x80000000` view write-combined and the `0xc0000000` view cached, so the chip's own difference, if any, is not visible in software); what separates the two causes in
   hardware; the idle count's effect; contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`.
 - **Second interrupt register.** The 32-bit register at `0xca000000` that the retrace handler reads and complements (the
   miniport names the pointer `CAI_InterruptReg`), and the register at `0xc0000020`. Route: the Linux Cobalt interrupt code (`visws_quirks.c` and the Lithium and PIIX4
@@ -139,14 +139,16 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
 - **Texture type codes.** Answered for what the drivers write: the full table of GL formats to type codes, the filter, wrap
   and level-of-detail codes and the environment word are in [textures.md](../devices/cobalt-graphics/textures.md); what is left
   is under [the texture and pixel pipeline](#texture-and-pixel-pipeline-what-the-shipped-software-does-not-settle).
-- **Windows 2000 display driver 2D routines.** The 2D header immediates occur 5 to 10 percent more often in the Windows 2000 build
-  (draw-buffer sets 38 against 35, flush markers 100 against 89, window parameters 125 against 116); the routines were not
-  matched one by one, so whether the extra sites are new operations is unknown. Next: export the build with the vendor's
-  function names of the NT 4.0 program database mapped by constants.
-- **Trapezoid and path fills, glyph fast paths.** `vSolidTrapezoid`, `vStipTrapezoid`, `vPatTrapezoid`, `bFillSetup`, `bFastFill`,
-  `DrvFillPath`, `vTextOutFW_P2C` to `P5C` and `vXferDMA_*` were summarised by their packet sequence and not read in full.
-- **Alpha blend in 2D.** `ulAlphaBlend`, its mode and value are tested by the copy routines but no routine read sets them; whether any
-  DirectDraw or GDI path ever turns blending on is unknown.
+- **Windows 2000 display driver 2D routines.** Answered 2026-11-29: the extra header sites are the new gradient-fill and replicate routines, and the alpha-blend hook reaches the engine through the existing copy routines
+  ([the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29), [alpha blend in 2D](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
+  Left: the engine's side of the new packets' use in the gradient routines (what the 32-bit gradient columns look like on screen), a model run's job.
+- **Trapezoid and path fills, glyph fast paths.** Read 2026-11-29 ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns)):
+  the trapezoid routines (solid read in full), the fill set-up and fast-fill structure, the path fill's call structure, the glyph-run routines' shape and the host-transfer routines' call sequence.
+  Left, each with the route: the numeric edge-count limit `DAT_000340b8` of `bFillSetup`, the convexity test's last lines, the glyph routines' per-width row
+  arithmetic, and `DrvFillPath`'s complex-path loop were read in part only. Next: finish those four reads from the decompile in the same way.
+- **Alpha blend in 2D.** Answered 2026-11-29: no routine of the NT 4.0 display driver writes the alpha-blend fields (every operand with the three displacements listed), and the Windows 2000
+  display driver's `vAlphaBlend` turns it on with constant alpha for same-size blends that have a device surface ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
+  Left: whether DirectDraw or GDI on NT 4.0 reaches it by another route (none found in the binary), and the engine's blend rounding.
 
 ## Texture and pixel pipeline: what the shipped software does not settle
 
@@ -213,29 +215,18 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   end vertex of a line that is not horizontal is exclusive. Routes tried: every transfer, fill and triangle routine of the OpenGL
   and display drivers and the miniport's window packet builders. Emulator choices: no window clip on flat destinations and mask 0
   unclipped; draw nothing for a degenerate fan and log it; a horizontal line with integer ends covers `x0` to `x1 - 1`.
-- **The display driver's pixel-format list** (escape `0x5d`): sizes read ([page](../software/windows/opengl-swap-points-formats-faces.md#the-display-drivers-pixel-format-list-escape-0x5d-and-the-accumulation-buffer)); open: the `dwFlags` bits per entry, and the per-mode list's exact count.
-- **Windows 2000 builds, routine by routine.** The OpenGL driver is compared ([comparison](../software/windows/w2k-opengl-driver-comparison.md)):
-  2,592 of 2,637 size-aligned routines are instruction-identical and the packet headers, escape sites and extension strings
-  are the same. Not done: the display driver and miniport routine by routine, the roughly 270 unaligned ICD runs, and the
-  engine path of the added alpha-blend hook. Next route: an own reader for the Windows 2000 program database (PDB 2.00,
-  debug-info stream 19960307, which Ghidra 12.1.3 refuses) to name every routine, then the same alignment.
-- **What `SET_READY_TEXTLBPKT` (escape `0x59`) arms.** The display driver copies a stored link field in its own record of the
-  texture packet; the miniport is not called and no packet word is written. Unknown: no shipped path shows what reads the
-  field afterwards. An emulator author keeps the bookkeeping or drops the escape.
-- **How NT 4.0's `opengl32.dll` reads the driver registration, and the command-memory mapping on Windows 2000.** The NT 4.0 and
-  Windows 2000 patches both write one `OpenGLDrivers` value (`SGI` = `sgcoicd.dll`); only the Windows 2000 `opengl32.dll` is read
-  here, so what NT 4.0's does with that layout (and whether it has any `Flags` notion) is inferred
-  ([registration](../software/windows/nt-opengl-icd.md#registration-and-the-version-handshake)). The Windows 2000 miniport holds
-  the `\Device\PhysicalMemory` name the NT 4.0 packet-pool mapping uses, but its allocator was not read, so the two-view mapping
-  of the pool is established for NT 4.0 only. Routes tried: the NT 4.0 files with the vendor's names, the installers' tables, the Windows
-  2000 `opengl32.dll` and the Windows 2000 SGI files by constants. Next: the Windows 2000 program-database reader (see the entry
-  on Windows 2000 builds) to name `sgcomp.sys`, then read its pool allocator; an NT 4.0 `opengl32.dll` or a setup log from an
-  NT 4.0 machine would settle the first, and none is held.
-- **Escapes `0xcace`, `0xcaca` and the `0x11` group of the display driver.** Reachable only by a caller that is not the OpenGL
-  driver; the OpenGL driver sends none, so no OpenGL path depends on them. The control-panel applet was not read for them.
-- **Whether Windows XP's graphics stack accepts the Windows 2000 pack.** Settled only as far as the imports and headers
-  go ([the XP page](../software/windows/w2k-xp-compatibility.md)); `win32k` and the video port of XP are not held. An emulator
-  author assumes it loads and observes.
+- **Windows 2000 builds, routine by routine.** Answered 2026-11-29 for all three binaries by vendor name from the Windows 2000 program databases (PDB 2.00 procedure records read with an own
+  reader): [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29). Left: the operands of the 85 OpenGL and 38 display-driver pairs that differ,
+  and a comparison that keeps three- and four-digit immediates.
+- **How NT 4.0's `opengl32.dll` reads the driver registration.** The NT 4.0 and Windows 2000 patches both write one `OpenGLDrivers` value (`SGI` = `sgcoicd.dll`); only the Windows 2000
+  `opengl32.dll` is read here, so what NT 4.0's does with that layout (and whether it has any `Flags` notion) is inferred
+  ([registration](../software/windows/nt-opengl-icd.md#registration-and-the-version-handshake)). The Windows 2000 command-memory mapping is answered
+  ([pool mapping](../software/windows/nt-opengl-icd.md#command-dma-in-one-place)): same allocator, node view write-combined. Left: an NT 4.0 `opengl32.dll` or a setup log from an NT 4.0 machine
+  (none held; the NT 4.0 Server image held here is not a readable ISO 9660 volume to the tools tried).
+- **Escapes `0xcace`, `0xcaca` and the `0x11` group of the display driver.** Bodies read in full 2026-11-29 ([escapes](../software/windows/opengl-escapes.md)); no caller exists in any SGI executable of the NT 4.0,
+  Windows 2000, digital media or Supplemental Software Kit packs (the control-panel applet, the flat-panel library and the screen saver send only miniport request codes). Left: the third-party program that calls them.
+- **Whether Windows XP's graphics stack accepts the Windows 2000 pack.** Narrowed 2026-11-29 ([the XP page](../software/windows/w2k-xp-compatibility.md#windows-xp-sp1-win32k-and-video-port-read-for-the-loader-tests-2026-11-29)):
+  XP SP1's `win32k` loader accepts display drivers reporting `0x20000` to `0x30101`, which includes ours. Left: the hooks past the version test, the video port's rejections and resource arbitration. An emulator author assumes it loads and observes.
 - **Why the NT 4.0 display driver at 8 bits per pixel can draw only black, teal and grey for colour icons.** A model run of the
   installed April 1999 driver at 640 by 480 shows every opaque icon pixel, the Display Properties monitor picture and the Internet
   Explorer start page background written through CPU aperture window 2 with the values 0, 6 and 7 only, while a Start button
@@ -271,5 +262,5 @@ Next: the Windows 2000 build of the OpenGL driver, by header constants, only rep
   switch-in patch for a 3D context is unknown.
 - **Host colour with lit vertices.** Added before or after the engine's clamp; whether ambient is scaled by the light
   scalar; the lighting-word specular-only bit (never set by the driver).
-- **Diffuse block instance 1.** Inferred to mean "also set the ambient colour"; the byte that selects it in the code
-  generator is not traced.
+- **Diffuse block instance 1.** The generator's selector is traced (two-sided lighting off and a front or back colour-material face; [triangle path](../software/windows/opengl-triangle-path.md)); what the
+  engine does with instance 1 stays inferred (also sets the ambient colour of that side). Settles it: the engine description.
