@@ -14,6 +14,18 @@ Public documents this workspace reads, by title and public URL only. Nothing her
 - "The Silicon Graphics 320 and Silicon Graphics 540 Visual Workstation Graphics Subsystem", Silicon Graphics white paper, form J10043 (2351 6/99), five pages: https://sgi320.wordpress.com/wp-content/uploads/2013/01/320_gfx_subsystem.pdf
 - "Contents of the HKLM\HARDWARE registry key", a registry export of a running SGI 320, linked from the ReactOS wiki page "SGI 320/540": https://pastebin.com/raw/dnE1xn5q and https://reactos.org/wiki/SGI_320/540
 
+## Patents
+
+Silicon Graphics patents of the same period, read as family context only: none names Cobalt, the Visual Workstation or any
+product, so a statement in one never raises a grade here ([family-comparison.md](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period)).
+Column and line cites follow the printed line numbers and are good to about two lines; for the publications, paragraph or page and line.
+
+- US 6,104,417, "Unified memory computer architecture with dynamic graphics memory allocation" (filed 13 September 1996, granted 15 August 2000), and its same-description counterparts US 2001/0019331 A1, "Unified memory architecture for use in computer system" (continuation filed 20 August 1998, published 6 September 2001), and EP 0 829 820 A2, "A unified memory architecture with dynamic graphics memory allocation" (filed 5 September 1997, published 18 March 1998): https://patents.google.com/patent/US6104417A/en, https://patents.google.com/patent/US20010019331A1/en, https://patents.google.com/patent/EP0829820A2/en. Memory controller and rendering engine on one chip, tiled pixel buffers behind translation tables; its signal tables name the O2's memory controller.
+- US 6,075,546, "Packetized command interface to graphics processor" (filed 10 November 1997, granted 13 June 2000): https://patents.google.com/patent/US6075546A/en. Packet descriptors with ready and interrupt bits, queues, context save through the same interface.
+- US 6,513,099, "Enhanced graphics cache memory" (filed 22 December 1998, granted 28 January 2003): https://patents.google.com/patent/US6513099B1/en. A graphics cache in an AGP memory bridge.
+- US 6,233,647, "Hashed direct-mapped texture cache" (filed 7 July 1998, granted 15 May 2001): https://patents.google.com/patent/US6233647B1/en. Address hashing of a texture cache.
+- US 6,104,415, "Method for accelerating minified textured cache access" (filed 26 March 1998, granted 15 August 2000): https://patents.google.com/patent/US6104415A/en. Strided sampling for minified non-mipmapped textures in a crossbar-attached single-chip engine.
+
 ## Software
 
 - SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0 and for Windows 2000: Library cache `drivers/visws/SGICoGraphics524nt4.exe` (SHA-256 `5097ff4e911a73b892e3072d0db439afb42e9e5db099c8937ee8d38ed810d5e6`) and file `SGICoGraphics524w2k.exe` (SHA-256 `c09ea6c6e059b0a887b48dd8ffa66703783d5ba7308efccf994dc7e7ef675363`).

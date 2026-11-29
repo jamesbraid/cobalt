@@ -446,6 +446,14 @@ either reading of "sync" satisfies it. Emulator choice, because nothing shipped 
 flag as a drain of earlier writes plus the bit-31 verdict, never as a stop, and stop only on the interrupt flag. What the hardware
 does is unknown.
 
+**A 1997 packet-interface patent (US 6,075,546), read 2026-11-29. Context only.** It describes a queue protocol with the same ownership bit and
+completion interrupt (the engine clears the ready bit when a packet is done, then raises an interrupt if the packet asks for one), a polling engine,
+a scheduler that starts the engine on a packet through a control register, and a context save written as commands into a packet in memory
+([cites and the differences](family-comparison.md#7-sgi-patents-of-the-period)). It corroborates those readings (inferred; five matches with the
+family, none naming Cobalt). It has no sync flag, second cause, chain packet, doorbell or idle count, so those stay unknown, and its engine does
+not stop at an interrupt-flagged packet: it goes on to the next pointer and waits there only if that packet is not ready. The stop after an
+interrupt flag therefore rests on the miniport's expectations alone, as above; the model keeps it.
+
 ## What is not known
 
 The engine's use of every header in [packet-set.md](packet-set.md) (the register-file rows are tied to registers only by three matches); the contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`; what `0x8000` entries

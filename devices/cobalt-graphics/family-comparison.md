@@ -19,6 +19,7 @@ where only one side is known it is **unknown**.
 | Any relation to IMPACT, VPro, InfiniteReality or the ATI parts? | IMPACT's pixel processor shares the state codes (below). VPro uses different equation and factor codes. InfiniteReality was not compared at code level. Otherwise only ideas in common (a table of page frames, a context save into host memory, a chained command list). | inferred (weak) |
 | Could one scan-out model serve both? | Yes for the GBE-shaped block, with the Cobalt-only items of section 3 added. | inferred |
 | Could one engine model serve both? | No. A CRIME engine model can supply the pixel pipeline's codes and arithmetic, but Cobalt needs its own front end (packet queue, translation table, geometry stage, context switch). | inferred |
+| Do SGI's patents of the period describe Cobalt? | None names it. One unified-memory patent describes the O2's architecture, which Cobalt matches on four points and departs from on three; one packet-interface patent matches the queue protocol on five points and departs on the stop at an interrupt flag (section 7). The cache patents say nothing about Cobalt. No row moves. | inferred for the queue protocol and the architecture family; no fact supplied |
 
 ## What was read
 
@@ -29,6 +30,8 @@ of [crime](https://github.com/jamesbraid/crime) (O2 CRIME, GBE and MTE), [gr4](h
 parts of the Onyx4), [psitech](https://github.com/jamesbraid/psitech) (the RAD4 board) and
 [chips](https://github.com/jamesbraid/chips) (the Cobalt memory controller and HAL pages). Only pages and register tables
 were used; the vendor-derived listings that some of those repositories also carry were not.
+
+Section 7 is separate: it reads seven SGI patent documents of 1996 to 1998, not these repositories.
 
 Not compared:
 
@@ -85,7 +88,7 @@ Findings:
 - **Doorbell and ownership.** Cobalt's start write (`0x10000`, position in 31:12) and doorbell (`0x10008`) have no equivalent
   elsewhere. The nearest are CRIME's start alias (commit by writing a register at an offset) and the R300's write-pointer
   update. No ownership bit cleared by the engine appears in the other families' pages that were read. Grade: unknown whether any
-  other SGI design used one.
+  other SGI design used one; a 1997 patent describes such a bit and a polling engine ([section 7](#7-sgi-patents-of-the-period)).
 - **Geometry in the engine.** Cobalt's engine can transform, light (up to four lights) and take vertex attributes on two
   vertex ports; the host does only what the driver's rules leave ([draw-and-buffers.md](draw-and-buffers.md#who-does-what)).
   CRIME has no geometry stage: the host transforms, lights and clips and sends window coordinates
@@ -315,5 +318,60 @@ Findings:
 
 Not settled by any family: the packet semantics, the fill rule and rasterisation, the packet pool's internal fetch order,
 what the doorbell does, and everything that is about the Cobalt engine's own chain registers. The biggest open item is the
-engine's behaviour: no family has a packet-fed design, so the packet queue, the chain registers, the two stop causes and the
+engine's behaviour: no family compared here has a packet-fed design (one patent describes the queue protocol, [section 7](#7-sgi-patents-of-the-period)), so the packet queue, the chain registers, the two stop causes and the
 dump offset can be settled only by the Cobalt software itself or by hardware documentation.
+
+## 7. SGI patents of the period
+
+Seven published SGI patent documents ([references](../../references/documents/INDEX.md#patents)) were read for the passages cited below. None names
+Cobalt, the Visual Workstation or any product, and they were filed between 1996 and 1998, so they are family context, read at the
+fourth rank of the [evidence order](../../AGENTS.md): they may confirm or contradict a reading, never supply a fact. The rule
+applied: several independent matches with facts already read from the drivers or the white paper support **inferred** for the
+matching point only; one generic description is context and changes no grade. Nothing here is **established**, and no row below
+moves. Column and line cites follow the printed line numbers and are good to about two lines.
+
+| Document | What it describes | Does it plausibly describe Cobalt? |
+|---|---|---|
+| US 6,104,417 (and the same description in US 2001/0019331 A1 and EP 0 829 820 A2) | A unified-memory system whose tables carry the O2 memory controller's pin names (col. 8, ll. 15-19; col. 9, ll. 27-30): memory controller and rendering engine on one chip, tiled pixel buffers behind translation tables | An architectural ancestor, not Cobalt: four matches and three differences (below) |
+| US 6,075,546 | A packet interface to a graphics engine in that same environment (col. 3, l. 65 to col. 4, l. 9; col. 4, ll. 45-55) | Plausibly the interface family Cobalt's engine uses: five matches and three differences (below). It is the only packet-fed design among the families compared here |
+| US 6,513,099 | A cache in an AGP memory bridge for graphics data the CPU stores (col. 3, ll. 12-61) | No. The white paper and the trade press put Cobalt's graphics in the core logic, not behind an AGP bridge. One generic mechanism |
+| US 6,233,647 | Address hashing of a texture cache with 16 by 16 texel tiles (col. 5, ll. 19-33) | Unknown. No page here says Cobalt has a texture cache; a cache organisation does not change results |
+| US 6,104,415 | Strided sampling of minified non-mipmapped textures in a single-chip engine behind a crossbar interface with its own SDRAM, Hilbert-curve rasterisation and a 16-bank texture cache (col. 8, l. 50 to col. 10, l. 28; col. 12, ll. 6-8) | No. It is a different machine; it contributes only a name clash (its "dithering" is of the level-of-detail fraction) |
+
+**Unified memory (US 6,104,417, EP 0 829 820 A2).** Matches with facts read for Cobalt, each independent of the others:
+
+- Rendering engine and memory controller on one chip (col. 2, ll. 22-28; col. 4, ll. 14-21; EP p. 4, ll. 5-8). Cobalt: the white paper's Cobalt chip holds the rendering pipelines and the memory controller ([board-data.md](board-data.md)).
+- Separate display back-end and I/O chips on their own buses; display fetch from memory and capture back to memory in 32-byte bursts; the display and I/O interrupts reach the CPU through the memory-controller chip (col. 4, l. 37 to col. 5, l. 15; EP p. 4, ll. 17-40). Cobalt: Arsenic fetches through a tile list and has capture words, and the retrace and engine lines are on Cobalt's own interrupt controller ([README](README.md#physical-map-graphics-related-windows-only)).
+- A 288-line SDRAM bus, 256 data lines and 32 ECC (col. 4, ll. 22-33; col. 7, ll. 52-65; US 2001/0019331 A1 [0028], [0041]). Cobalt: the white paper's 288-bit bus with 32 ECC bits. The clock and rate differ (66 MHz and 2.1 GB/s against 3.2 GB/s).
+- Frame, depth and texture buffers allocated on demand from the shared memory in tiles, named to the engine through a table the CPU loads (col. 6, ll. 1-10 and 36-48; [0034]-[0038]; EP p. 5, ll. 10-40). Cobalt: the white paper's dynamically allocated pool in tiled pages; the `0x8000` table and the descriptors.
+
+Differences: the tile is fixed at 64 KB with 16-bit table entries and groups of 256 (frame) and 112 (texture) entries (col. 6, ll. 11-22 and 43-48; Fig. 3C), where Cobalt's tiles are per buffer, 4 KB to 1 MB, with 24-bit frame numbers; the engine is fed by register writes, not packets; and the memory transfer engine (col. 5, ll. 62-65) has no counterpart in the Cobalt drivers, whose 2D goes through the rendering engine. The patent also says a request through an invalid table entry is flagged and the memory operation suppressed (col. 13, ll. 33-39; EP p. 10, ll. 41-46): a published source for the O2 side of [the invalid-entry row above](#cobalt-unknowns-another-family-can-settle-by-analogy-all-graded-inferred), and no evidence for Cobalt.
+
+**Packet interface (US 6,075,546).** Matches, each independent:
+
+- A 32-bit descriptor of a ready bit, an interrupt bit, a size and a next pointer, linked into queues (col. 5, ll. 10-35). Cobalt: the link word has the owner bit (0), the interrupt flag (1), a length (11:3) and a next position (31:12) ([graphics-engine.md](graphics-engine.md#command-interface-in-main-memory)). The widths differ (15 and 15 bits against 9 and 20) and Cobalt adds a sync flag.
+- The next pointer is added to a base register (col. 5, ll. 34-45). Cobalt: a position in 32-byte units from the pool base.
+- The host writes into a packet only while its ready bit is false and sets the bit last; the engine clears it after executing the packet; the host waits or sleeps for it to clear (col. 6, ll. 36-49; col. 7, ll. 7-11; col. 8, ll. 46-52). Cobalt: the driver spins until bit 0 reads clear.
+- An interrupt bit makes the engine interrupt the host once the packet is done, to wake a host that sleeps on the ready bit (col. 6, ll. 59-65; col. 8, ll. 53-59). Cobalt: interrupt-flagged nodes wake the miniport's waiters and the finish waits sleep on an event.
+- A scheduler gives the engine the first packet of the next context through a control register; the engine saves its own state by writing commands into a save packet that is replayed first on the next activation, so save and restore use the packet interface itself (col. 7, l. 61 to col. 8, l. 11; col. 9, ll. 23-60). Cobalt: the start word takes the next node's position, and the dump offset names a saved-state node of replayable packets ([graphics-engine.md](graphics-engine.md#command-interface-in-main-memory)).
+
+Differences: the patent's engine does not stop at an interrupt-flagged packet: it sends the interrupt, checks for a context switch and goes on to the next pointer (col. 8, l. 53 to col. 9, l. 8), where the Cobalt software expects a stop; there is no sync flag, second interrupt cause, chain packet, sequence number, doorbell or idle count; and the engine, not the driver, links the save packet in. The optional flow-control commands (branch, branch and link with a return stack, col. 10, ll. 13-57) have no counterpart among the Cobalt packets read.
+
+**What this changes, row by row.** "None" means the seven documents were searched for the mechanism (`offset`, `slope`, `decal`, `depth`, `dither`, `stencil`, `border`, `mipmap`; a hit on `stencil` and on `dither` shows the search finds words) and say nothing about it.
+
+| Open question | What the patents say | Effect |
+|---|---|---|
+| What the owner bit and the interrupt flag mean | Ready bit cleared by the engine when the packet is done, interrupt after that to wake sleepers (above) | Corroborates the existing **inferred** reading (five matches with the family). No model change |
+| Which cause bit each flag raises; what the sync flag does | One interrupt kind, no sync flag, and no stop at the flagged packet | **Unknown**, unchanged. The stop-after-interrupt reading rests on the miniport alone ([graphics-engine.md](graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine)); the patent's engine would go on to the next packet and wait there if its ready bit were clear; all four witnesses there fit an engine that goes on and waits at a node that is not ready; they separate the two readings only where a ready node already follows the flagged one, which the miniport would then restart under a running engine. Model keeps its documented choice |
+| Idle count, how often a waiting engine looks at its node, the doorbell | The engine polls the ready bit of its packet until it is true (col. 8, ll. 27-33); no period, count, doorbell or give-up rule | Polling corroborated (**inferred**); the count, period and doorbell **unknown**. No model change |
+| What a chain packet does besides loading the chain registers; what the engine does with each packet | Commands are opaque (col. 8, ll. 34-45); a branch command exists in the optional flow control (col. 10, ll. 13-24) | None for the packets; a chain packet reading as a branch is one generic description, context only. **Unknown** |
+| What the engine writes at the dump offset, and how far it reaches | The engine writes commands describing its internal state into a packet in memory (col. 9, ll. 39-60) and may save an offset into the packet buffer (col. 10, ll. 6-12) | The role (replayable packets) is corroborated, **inferred**. The coverage of the 208 dwords and whether it follows the link word or the chain position stay **unknown**; the patent has the engine do the linking, which Cobalt's driver does |
+| Polygon offset (slope, number format, clamp, reversed range) | None | **Unknown**, unchanged |
+| Depth: encode rounding, 16-bit depth with stencil, the equal range, bit 30 | Only that the O2 design keeps a stencil-depth buffer beside the colour buffer with its own table group (col. 6, ll. 36-48) | Context only. Cobalt's 24-bit depth and stencil in one word is already read from the drivers. **Unknown** |
+| Dither: matrix, channels, order | None for colour. The only "dithering" is of the level-of-detail fraction (US 6,104,415, col. 15, ll. 62-66; col. 17, ll. 33-41; claims 9, 17 and 22) | Not evidence. Separately, SGI's datasheet lists dithering for 4- and 5-bit components ([draw-and-buffers.md](draw-and-buffers.md#dither)) |
+| How the engine finds mip level k, and levels past the lod range | A cache tag table with one entry per mipmap level, each with its own address (US 6,104,415, col. 16, ll. 49-54); a level-of-detail index in a cache address (US 6,233,647, col. 7, ll. 6-14) | One generic description from other engines; no shared small-level tile, nothing past the range. Context only; **inferred** reading unchanged |
+| Texel order inside a tile, and tile order | A 64 KB tile is 128 rows of 128 four-byte pixels, or 256 or 512 pixels at 16 or 8 bits, for frame buffers and textures alike (US 6,104,417, col. 2, ll. 40-44; col. 6, ll. 11-22) | Row-major rows inside a tile for the O2, which is also Cobalt's display tile (512-byte rows by 128 lines, established for Arsenic in section 3). Cobalt's texture tiles are per buffer with 128- or 512-byte rows, so this is a document about the O2: context only. Model keeps row-major as an approximation |
+| Sampling arithmetic, `lodFracSize`, borders, perspective correction | The diagonal level-of-detail rule and a 4 by 4 footprint of another engine (US 6,104,415, col. 14, l. 61 to col. 15, l. 22); no precision or rounding anywhere | None for Cobalt. **Unknown** |
+| Which block decodes the CPU windows, and whether the two windows differ beyond caching | No CPU window. The one CPU-side mechanism is a bridge that catches graphics stores by a reserved area or by write-combining (US 6,513,099, col. 3, ll. 21-34); its read-once cache holds a copy of what memory also gets (col. 3, ll. 35-61), which would be invisible to software but for timing (inferred from the description) | Context only. **Unknown** |
+| What the link to the display chip carries | Display data and capture data in bursts, plus the display interrupt, through the memory-controller chip (above) | Corroborates the existing reading (three matches), **inferred**. Which chip decodes `0xd0000000`, `0xca000000` and `0xc0000020` stays **unknown** |
+| Linear surfaces (the 2048-byte rule) | Two linear tables of 32 entries of 32 bits (US 6,104,417, Fig. 3C, sheet 6); no address rule in the text | The O2 side of the family comparison only. **Unknown** for Cobalt |

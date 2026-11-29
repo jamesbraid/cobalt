@@ -243,3 +243,4 @@ white paper (features only). The level selection, the texel layout and the order
 meaning of `lodFracSize` are unknown.
 [questions/open-questions.md](../../questions/open-questions.md#texture-and-pixel-pipeline-what-the-shipped-software-does-not-settle)
 lists each with the next route.
+The SGI patents read for the texture caches and the minified-texture cache ([family-comparison.md](family-comparison.md#7-sgi-patents-of-the-period)) describe other engines and say nothing of `lodFracSize`, filter precision or rounding.

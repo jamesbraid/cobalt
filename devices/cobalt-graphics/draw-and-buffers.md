@@ -384,13 +384,13 @@ vertices (`@0x690250b8`..`@0x69025112`, disassembly-read). Established. The offs
 Unknown: no shipped software or published source depends on these. Routes tried: the packet emitter, the pick routines and the
 host triangle path in the NT 4.0 OpenGL driver, the Windows 2000 build's emitter, the display driver and the miniport (neither
 sets bit 28), and OpenGL 1.2.1 for the meaning. Next route: a published depth read-back or a screenshot of coplanar decals from a
-320 or 540 (review articles, forum posts, archived demos), none found so far. An emulator may implement equation 3.7 with the maximum-slope form in window
+320 or 540 (review articles, forum posts, archived demos), none found so far. The seven SGI patent documents read ([family-comparison.md](family-comparison.md#7-sgi-patents-of-the-period)) say nothing about depth offset. An emulator may implement equation 3.7 with the maximum-slope form in window
 depth floats, clamped, before the depth encode, and say so.
 
 ## Dither
 
 What the OpenGL driver sends for `GL_DITHER`, read from `sgcoicd.dll` 5.2.4 for NT 4.0 (same routine in the Windows 2000 build,
-`@0x6902d012`). The engine's behaviour is unknown beyond one published sentence. GL meaning: OpenGL 1.2.1 section 4.1.7 (dither
+`@0x6902d012`). The engine's behaviour is unknown beyond the published feature lists. GL meaning: OpenGL 1.2.1 section 4.1.7 (dither
 selects, per colour component, one of the two framebuffer values next to the incoming value, as a function of the value and the
 pixel's x and y only; disabled means truncation; initially enabled; appendix A.4 item 20 lets alpha be dithered differently or not at all).
 
@@ -402,25 +402,24 @@ pixel's x and y only; disabled means truncation; initially enabled; appendix A.4
 | The word's other stages are independent bits. Blend is bit 23, logic operation 24, alpha test 22, colour write mask 26 and 27, fog 21; none of those setters touches bit 25, so a draw can carry dither together with any of them | established |
 | Pixel transfers and copies that draw through the texture path keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)) | established |
 | The driver's own span stores (points drawn pixel by pixel) set the mode word to `word & 0x4000000`, which turns bit 25 off, and dither on the host with a generic 4 by 4 ordered table ([opengl-swap-points-formats-faces.md](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern)) | established; the table is generic code and says nothing of the engine |
-| SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)): the engine dithers colour components that are 5 bits wide, so the 15-bit format | inferred: the sentence was recorded from the paper earlier, but the paper is not in the Library and was not re-read for this page, so the wording is unchecked |
-| The engine leaves a 32-bit (8-bit component) buffer undithered | inferred only from the wording above, which names 5-bit components and nothing wider; no shipped software separates the formats (the driver sets the bit at 32 bits too) |
-| Whether the 4-bit components of the 12-bit format are dithered, and whether alpha is | unknown: the paper names RGB and 5 bits only |
+| SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)); the datasheet (page 2, rendering engine features) and the product guide (page 12, specifications) list "dithering for 4- and 5-bit RGB components" | established as the published statements (the white paper's wording re-read for this page): the engine dithers 4-bit and 5-bit colour components. That these are the 12-bit (4:4:4:4) and 15-bit (5:5:5) formats is inferred: they are the only colour formats the driver lists with components under 8 bits |
+| The engine leaves a 32-bit (8-bit component) buffer undithered | inferred only from the three feature lists above, which name 4- and 5-bit components and nothing wider; no shipped software separates the formats (the driver sets the bit at 32 bits too) |
+| Whether alpha is dithered | unknown: the feature lists name RGB components only |
 | Matrix size, entries, which low bits of each channel are added or dropped, whether the pattern depends on x and y only, any seed or per-frame change, and rounding when dither is off | unknown |
 | Position in the pipe relative to blend, logic operation and the colour mask | unknown. GL orders blend, then dither, then logic operation (section 4.1); nothing shows the engine's order |
-| The host span path's 4 by 4 table as evidence for the engine | **not evidence.** [The host path](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern) turns every engine stage off, bit 25 included, for the spans it stores and dithers on the CPU with SGI's generic ordered dither (the table is data of the generic span code, `@0x690f6168`); nothing in either driver ties its matrix, its 1/16 rounding or its channel set to what the engine does with bit 25. The Linux sources for this machine (the frame buffer driver and the platform code, 2.4.37 to 2.6.39) contain no engine code at all, and the SGI graphics patents acquired for this family (unified memory with dynamic graphics buffers, a graphics cache, hashed and minified texture caches, a packetized command interface) were not available to read when this was written; none names the Cobalt, so even read they would be family context at most (inferred). Unknown |
+| The host span path's 4 by 4 table as evidence for the engine | **not evidence.** [The host path](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern) turns every engine stage off, bit 25 included, for the spans it stores and dithers on the CPU with SGI's generic ordered dither (the table is data of the generic span code, `@0x690f6168`); nothing in either driver ties its matrix, its 1/16 rounding or its channel set to what the engine does with bit 25. The Linux sources for this machine (the frame buffer driver and the platform code, 2.4.37 to 2.6.39) contain no engine code at all, and the seven SGI patent documents read for this family ([family-comparison.md](family-comparison.md#7-sgi-patents-of-the-period)) contain no colour dither; the only "dithering" in them is of the level-of-detail fraction in a minified-texture cache (US 6,104,415, col. 15, ll. 62-66), a different thing. Unknown |
 
 Routes tried: the 52 packet headers; every store to the mode word in the OpenGL driver (only `__glCoEnableDither` sets or clears
 bit 25 from state; the others copy the word, keep bits 31:21 for transfers or mask bit 25 away for host spans); the display
 driver's mode-word immediates (none has bit 25, [nt-display-driver-video.md](../../software/windows/nt-display-driver-video.md));
-the display back end's register set (no dither field); the white paper and the datasheet's feature list (both name dithering and
-say no more); the pages here on the PROM's display set-up and the Linux frame buffer (no mention). The display driver's 8 by 8
+the display back end's register set (no dither field); the white paper, the datasheet and the product guide (feature lists: the component widths above, nothing else); the pages here on the PROM's display set-up and the Linux frame buffer (no mention). The display driver's 8 by 8
 dither is GDI's 8-bit palette brush (`DrvDitherColor`), computed on the host. A dithered pixel from the engine was never
 published. Unknown: no shipped software or published source depends on the pattern. Next route: a published screenshot of a
 gradient drawn into a 15-bit buffer on a 320 or 540 (review articles, forum posts, archived demos), none found so far.
 
-**Emulator choice, until then:** at 32 bits leave pixels undithered; for the 15-bit format apply any ordered pattern that
-depends on x and y and moves each component by at most one step, as section 4.1.7 allows; leave the 12-bit and index formats
-alone or truncate; document the choice as an approximation.
+**Emulator choice, until then:** at 32 bits leave pixels undithered; for the 15-bit and 12-bit formats apply any ordered pattern that
+depends on x and y and moves each component by at most one step, as section 4.1.7 allows; leave the index format alone or
+truncate; document the choice as an approximation.
 
 ## Viewport and coordinate conventions
 

@@ -20,13 +20,15 @@ Status: **unknown** for everything below. What is established and what software 
   Emulator choice: stop on the interrupt flag only, raise cause `0x40000000` for it and `0x20000000` when the ring runs dry, and
   treat the sync flag as a drain of earlier writes that posts the occlusion bit without stopping. Routes tried: the OpenGL driver in all three builds (every constant
   header and its routine), the display driver and miniport, the program databases of the OpenGL driver and the miniport, SGI's graphics
-  white paper (features only), a registry export (identity only). Next: nothing in the shipped software decides these; a
+  white paper (features only), a registry export (identity only), and the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) (read 2026-11-29; none names Cobalt): a 1997 packet-interface patent has the same
+  ready and interrupt bits, a polling engine and a context save written as packets, which corroborates the queue protocol, but it has no sync flag, second cause, chain packet or flush marker, and its engine
+  does not stop at an interrupt-flagged packet. Next: nothing in the shipped software or the patents decides these; a
   model chooses and documents a value.
 - **CPU aperture windows.** The NT 4.0 miniport maps physical `0x80000000 + (id << 24)` for ids 0, 2, 5 and 6 and returns the id 2 window as the
   frame buffer ([format](../devices/cobalt-graphics/graphics-engine.md#cpu-aperture-windows-at-0x80000000)). Open: which block decodes the
   range (no register of the memory controller or the CPU block is touched for it), whether the descriptor's tile geometry or 8 KiB steps
   index the table, what a line beyond the buffer's row length reads, and what a read does. Routes tried: the miniport, display driver and
-  both NT 4.0 HALs, the Windows 2000 HAL and the PROM (no other user of the range). Next: nothing in the shipped software decides
+  both NT 4.0 HALs, the Windows 2000 HAL and the PROM (no other user of the range), and the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) (no CPU window in any). Next: nothing in the shipped software decides
   these; a model chooses and documents a value, and the first text-mode screen shows whether the layout is right.
 - **Host setup versus engine setup.** Answered for the driver's side
   ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#who-does-what)): transform is the engine's only
@@ -41,14 +43,16 @@ Status: **unknown** for everything below. What is established and what software 
   of `0x10018`). Open: which registers the engine writes at the dump offset and how much of the 208-dword image it covers; whether
   the engine follows the link word, the chain packet's position or both; whether the two address windows that reach the packet pages
   (`+0x80000000`, `+0xc0000000`) differ in anything but caching (the miniport's mappings are read: NT 4.0 maps both views read-write and cached, Windows 2000 maps the `0x80000000` view write-combined and the `0xc0000000` view cached, so the chip's own difference, if any, is not visible in software); what separates the two causes in
-  hardware; the idle count's effect; contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`.
+  hardware; the idle count's effect; contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`. The packet-interface patent in the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) says a waiting engine polls its packet's ready bit and
+  that the engine writes its state as commands into a save packet (both corroborate, inferred); it gives no poll period, idle count, doorbell, dump size or give-up rule, so those stay unknown.
 - **Second interrupt register.** The 32-bit register at `0xca000000` that the retrace handler reads and complements (the
   miniport names the pointer `CAI_InterruptReg`), and the register at `0xc0000020`. Route: the Linux Cobalt interrupt code (`visws_quirks.c` and the Lithium and PIIX4
   paths) and the HAL image for the PROM's use.
 - **Which ASIC.** The kernel's notes name Cobalt, Lithium and Arsenic; the rendering engine is in Cobalt and the display
   back end is inferred to be Arsenic (NT's `as` routine prefix and `ArsenicPixelFormats`). Unconfirmed: which chip
   decodes `0xd0000000`, `0xca000000` and `0xc0000020`, and what the link between Cobalt and Arsenic carries. Route:
-  a board photograph with chip markings, the PROM's device tables, or a boot log naming the resources.
+  a board photograph with chip markings, the PROM's device tables, or a boot log naming the resources. The unified-memory patent in the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) has the display chip fed by the memory-controller chip with
+  display data, capture data and its interrupt (three matches, inferred); it names no register range.
 - **Reset values.** For every register. Neither driver reads one before writing, and the PROM reads only
   the revision nibble of `+0x000`, the ID and `bist` before it writes ([prom-init.md](../devices/cobalt-graphics/prom-init.md)). Route: a hardware read, which needs the repository owner's approval and a read-only plan.
 - **Cursor, gamma and video capture.** The NT miniport writes the `0x60000` and `0x68000` gamma maps and the NT display
@@ -162,11 +166,11 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   memory through an engine transfer, no routine of the OpenGL driver forms an address inside a tile (the texture store,
   transfer, small-tile and read-back routines were all read), and the CPU aperture window is the only CPU-visible view
   ([opengl-texture-levels.md](../software/windows/opengl-texture-levels.md#question-5-texel-order-inside-a-tile-and-tile-order-in-a-level)).
-  A model chooses row-major tiles and row-major rows inside a tile and documents it.
+  A model chooses row-major tiles and row-major rows inside a tile and documents it. The unified-memory patent describes the O2's tile as rows of pixels ([section 7](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period)), which agrees but is a document about the O2, not about Cobalt's texture tiles.
 - **How the engine finds mip level k.** Inferred, not read: descriptor `id + min(k, kc)` and the small-level rows of the shared
   tile, from the driver's consecutive descriptors and its offset table
   ([opengl-texture-levels.md](../software/windows/opengl-texture-levels.md#question-4-how-the-engine-finds-level-k)). Open: level
-  numbers beyond the lod word's range, bordered levels, and a texture with a missing level. A model chooses.
+  numbers beyond the lod word's range, bordered levels, and a texture with a missing level. A model chooses. The patents read describe other engines' caches and add nothing.
 - **The unused transfer type codes 1 and 11 to 13**, and what type 5's decoder does with the packed 16-bit types. The channel order
   of types 4 and 5 is answered in [opengl-pixel-transfers.md](../software/windows/opengl-pixel-transfers.md#channel-order-of-types-4-and-5).
 - **Linear surfaces.** The driver addresses a pinned host buffer as a surface 2048 bytes wide through `(s, t)` and gives the
@@ -179,28 +183,27 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   screen-to-screen escape's argument `0x18`, never read in the window packet builder). Read as a scan direction and an
   unknown; a model may ignore the first when source and destination do not overlap.
 - **Sampling arithmetic.** Filter precision, the rounding of level selection, the effect of `lodFracSize`, how a border is
-  filtered, and perspective correction. No shipped routine depends on them.
+  filtered, and perspective correction. No shipped routine depends on them, and the patents read add nothing.
 - **Rasterisation rules.** Coverage, fill convention, rounding of the 1/64 pixel position, attribute interpolation precision,
   line and point rules. The 0.492 and 0.508 viewport constants hint at a tie-break but do not state it.
 - **Blend and write-mask arithmetic.** Rounding of the blend products, behaviour of the 4-bit colour formats under blend. Nothing
   in the driver depends on them beyond the codes.
 - **Dither.** The driver side is read ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#dither)): bit 25 is
   `GL_DITHER` alone, sent at every colour depth, independent of blend and alpha, kept by pixel transfers. Unknown: the matrix size
-  and values, the bits of each channel it touches, whether it changes a 32-bit buffer, whether it covers the 4-bit components
-  and alpha, and its place against blend and the logic operation. The only published statement is the white paper's "dithering for
-  5-bit RGB components". Routes tried: all packet and mode-word writers in the three drivers, the register sets, the white paper,
-  the datasheet; next route: a published screenshot of a gradient in a 15-bit buffer from a 320 or 540, none found so
+  and values, the bits of each channel it touches, whether it changes a 32-bit buffer, whether it covers alpha, and its place against blend and the logic operation. The only published statements are the feature lists: the white paper's "dithering for
+  5-bit RGB components" and the datasheet's and product guide's "dithering for 4- and 5-bit RGB components" (so the 12-bit format is dithered too; established as their words). Routes tried: all packet and mode-word writers in the three drivers, the register sets, the white paper,
+  the datasheet, the product guide, and the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) (no colour dither; their only "dithering" is of the level-of-detail fraction); next route: a published screenshot of a gradient in a 15-bit buffer from a 320 or 540, none found so
   far. An emulator may leave 32-bit buffers undithered and apply an ordered pattern to the 15-bit format.
 - **Polygon offset in the engine.** The driver side is read ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#polygon-offset)):
   the packet is the factor and the units times 2^-16 or 2^-24, bit 28 follows the pick. Unknown: the slope measure the engine
   uses, the number format and rounding of the sum, the clamp, and the sign when the depth range is reversed. Routes tried: the NT 4.0
   OpenGL driver (the packet emitter, dither setter and bit 28 clear matched in the Windows 2000 build), the display driver
   (never sets bit 28), the miniport, OpenGL 1.2.1 for the meaning; next route: a published depth read-back or screenshot of
-  coplanar decals from a 320 or 540, none found so far. An emulator may add `max(|dz/dx|, |dz/dy|) * factor + units` (the packet's word 2) to window depth before the encode.
+  coplanar decals from a 320 or 540, none found so far; the patents read say nothing about depth offset. An emulator may add `max(|dz/dx|, |dz/dy|) * factor + units` (the packet's word 2) to window depth before the encode.
 - **Depth.** Answered for the driver's side in [opengl-depth-stencil-fog.md](../software/windows/opengl-depth-stencil-fog.md): the
   16-bit word is a three-bit-exponent code the driver decodes with a table, the 24-bit depth is fixed point in the low three bytes
   with stencil in the top byte, and the clears write raw values. Open: the engine's encode rounding, the 16-bit depth with stencil,
-  and the `equal_range` field of the depth word, never set. A model encodes on the depth path only and stores raw words as sent.
+  and the `equal_range` field of the depth word, never set; the patents read add only that the O2 design keeps depth and stencil in one buffer. A model encodes on the depth path only and stores raw words as sent.
 - **Fog arithmetic.** The driver sends `trunc(255 * f)` per vertex with OpenGL's `f` (1 is no fog); the engine's interpolation,
   rounding and treatment of alpha are unknown. A model blends `(F * C + (255 - F) * C_fog) / 255` per colour channel.
 - **The occlusion bit's writer and exact meaning.** The driver side is read ([read-backs](../software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword)):

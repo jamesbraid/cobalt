@@ -65,6 +65,8 @@ builds (they carry their own `tilesPerRow` and tile size), so that alternative i
 add; what it does with a bordered level (the equality tests that route a level to the shared tile use the level record's
 width and height, and whether those include the border was not traced).
 
+The SGI patents read ([family-comparison.md](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period)) add nothing: one describes a cache tag table with an entry per mipmap level for a different engine (US 6,104,415, col. 16, ll. 49-54), none a shared tile for small levels or a level past the range.
+
 ## The shared tile for small levels
 
 `coAllocCommonLevel` gives every texture one extra level record for the small levels: one 4 KB page, tile row 128 bytes
@@ -125,6 +127,8 @@ arrangement is the consistent reading for textures. Inferred.
 `r * tileRowBytes`, `tileRowBytes` 128 or 512), texel `x` at `x * bytesPerTexel`. Any other consistent order is
 unobservable to SGI's drivers. A guest that reads a texture's pages by CPU (none found) would be the first test.
 Approximation; the discriminating check is the screen path: a window drawn by the engine and read back through the aperture.
+
+The unified-memory patent (US 6,104,417, col. 2, ll. 40-44; col. 6, ll. 11-22) describes the O2's 64 KB tile as 128 rows of 128 four-byte pixels (256 or 512 at 16 or 8 bits) for frame buffers and textures alike. That agrees with row-major rows inside a tile, and with Cobalt's display tile (512-byte rows by 128 lines), but it is a document about the O2 and Cobalt's texture tiles differ (per buffer, 128- or 512-byte rows), so the grade does not move. The two texture-cache patents index 16 by 16 texel tiles in a cache and say nothing of memory order.
 
 ## What stays unknown
 
