@@ -113,6 +113,46 @@ sgilivid.sys
 
 `sgilivid.sys` is 17,648 bytes, built 2001-10-29. Its installed path is `Livid_Driver\System32\Drivers\`. The 2D, blit and video page reads its mappings and entry points only.
 
+## Panel programs and the Linux kernels
+
+From the SGI 320/540 Supplemental Software Kit v5.1 for Windows 2000 (`sgi_ssk.exe`), the ColorLock set and the flat-panel library:
+
+```files
+ColorLock/System32/ColorLock.exe
+ColorLock/System32/CLDetect.exe
+SgiFP_Library/System32/sgiFP.dll
+Graphics_Driver/System32/sssgipwr.scr
+```
+
+`sgiFP.dll` is read in four builds: the April 1999 OEM disc build (`ColorLock` directory of disc 2's `data1.cab`), the 5.2.4 NT 4.0 pack's, the 5.2.4 Windows 2000 pack's and the Supplemental Software Kit's. `PwrSave.exe` and `PwrSave.sgi` are not held in any copy: only `PwrSave.exe`'s symbol file (`Symbols\exe\PwrSave.dbg` of the OEM disc) and the Kit's screen saver `sssgipwr.scr` are, so the page's statements about their call sites are marked unverified.
+
+| File | Size | SHA-256 (first 16 digits) |
+|---|---:|---|
+| April 1999 OEM disc `sgiFP.dll` | 11,536 | `77f7ca2e215b2699` |
+| 5.2.4 NT 4.0 pack `sgiFP.dll` | 7,440 | `def54bbe8652d824` |
+| 5.2.4 Windows 2000 pack `sgiFP.dll` | 7,824 | `60d846a59e1eaa2d` |
+| Supplemental Software Kit `sgiFP.dll` | 7,824 | `ef28828c4e95ff05` |
+| Supplemental Software Kit `ColorLock.exe` | 1,286,238 | `9023cdf0ce4e941d` |
+| Supplemental Software Kit `CLDetect.exe` | 229,376 | `08ec86866bc3e5e0` |
+| Supplemental Software Kit `sssgipwr.scr` | 28912 | `7cb4dcbe82180dc8` |
+
+The public Linux kernels read for the frame buffer driver are listed in [the document index](documents/INDEX.md#panel-and-owner-documentation). The 2.2.10 kernel image is an ELF i386 static kernel (not stripped), SHA-256 `2084e3a5c4a6c52efa70a556ffd7ea5f159f6852bb1ece61358779c779903163`, with its configuration (`CONFIG_FB_SGIVW=y`, no VGA console).
+From the SGI Linux Environment 1.0 source disc: `kernel-2.2.5-15SGI_3.src.rpm` (`afe7ac937f80...`) and, in its `linux-2.2.5.tar.bz2`, `drivers/video/sgivwfb.c` (`5372ab83ed1e...`).
+
+From the IRIX 6.3 1600SW patch disc (part 812-0892-001, ISO SHA-256 `5a7d9d35d7f8f98a...`), the shipped files read by address (extracted from the patch subsystems with the archive record format described in the extraction tool; the paths are the installed paths):
+
+```files
+usr/cpu/firmware/ip32prom.image
+usr/lib/X11/dyDDX/crm.so
+usr/cpu/sysgen/IP32boot/crime.a
+```
+
+| File (patch) | Size | Notes |
+|---|---:|---|
+| `ip32prom.image` (SG0003106) | 429,312 | `8501e01709210833`; O2 PROM, read at file offsets |
+| `crm.so` (SG0003239) | 1,220,468 | `63cb0d3ab9582efd`; O2 X display driver, `.data` and `.rodata` addresses |
+| `crime.a` (SG0003443) | 206,116 | `74fdf3684f359760`; O2 kernel graphics objects, member `crime_i2c.o` at file offsets |
+
 ## Image identity: the NT 4.0 5.2.4 miniport
 
 The pages cite the miniport as `sgcomp.sys@ADDRESS`. The image behind those addresses is the NT 4.0 file of the 5.2.4 pack:

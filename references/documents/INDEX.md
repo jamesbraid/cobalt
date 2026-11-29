@@ -14,6 +14,18 @@ Public documents this workspace reads, by title and public URL only. Nothing her
 - "The Silicon Graphics 320 and Silicon Graphics 540 Visual Workstation Graphics Subsystem", Silicon Graphics white paper, form J10043 (2351 6/99), five pages: https://sgi320.wordpress.com/wp-content/uploads/2013/01/320_gfx_subsystem.pdf
 - "Contents of the HKLM\HARDWARE registry key", a registry export of a running SGI 320, linked from the ReactOS wiki page "SGI 320/540": https://pastebin.com/raw/dnE1xn5q and https://reactos.org/wiki/SGI_320/540
 
+## Panel and owner documentation
+
+- "Silicon Graphics 1600SW Flat Panel Monitor Owner's Guide", Silicon Graphics document 007-3869-001 (1998): electro-optical and power specifications (Tables 3-1 and 3-2), the monitor's state indicator, software-controlled brightness and white point. Library `visws/007-3869-001-techpubs.pdf`.
+- "Silicon Graphics 1600SW Flat Panel Monitor" datasheet, form 2348 (8/99): resolution, interface, supported platforms. Library `visws/1600sw-datasheet.pdf`.
+- "ColorLock User's Guide", Silicon Graphics document 007-3939-001: brightness ("the intensity of the backlight"), gamma and calibration chapters, by printed page.
+- "Silicon Graphics Visual Workstation 320 Owner's Guide" (007-3701-001) and "540 Owner's Guide" (007-3882-001): Table B-14, the flat-panel connector pinout (the I2C clock and data pins). Both at https://techpubs.sgi.com/ under their document numbers.
+- Third-party "SGI 1600SW CCFL lamp replacement" instructions (NIKTEC, revision A, five pages): the module's lamp sets, inverter, glue-logic and timing-controller boards. Library `visws/niktec-sgi-1600sw-ccfl-lamp-replace.pdf`.
+- Intersil/Renesas X9221A datasheet, FN8163 rev 2.00, 30 August 2006 (https://www.renesas.com/en/document/dst/x9221a-datasheet): the dual 64-tap potentiometer's slave address and instruction set, used only to match the brightness device's command bytes.
+- "SGI 1600SW Flat Panel Patches for IRIX 6.3", part 812-0892-001: the release notes of patches SG0003034, SG0003106, SG0003239, SG0003443, SG0003450 and SG0003507, and the shipped O2 PROM image, X server display driver and kernel objects they carry (shipped files read by address, nothing copied).
+- "SGI Linux Environment 1.0 Source CD": `SRPMS/kernel-2.2.5-15SGI_3.src.rpm` (SHA-256 `afe7ac937f800e3fcaf7cb2529709ac6966b005d352fc19496a285df1ce04747`), whose `linux-2.2.5.tar.bz2` holds `drivers/video/sgivwfb.c`.
+- Linux Visual Workstation project (SourceForge), the 2.2.10 kernel `linux-visws-sf-la2210.vw` and its `visws.2210.28jul99` patch of the same frame buffer driver.
+
 ## Patents
 
 Silicon Graphics patents of the same period, read as family context only: none names Cobalt, the Visual Workstation or any
