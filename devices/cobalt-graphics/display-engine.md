@@ -168,7 +168,7 @@ ways.
     `1.1005@0x1140295`). The register is built at `1.1005@0x11317f6` from the whole columns and the remainder floored to
     32-byte units. One copy path breaks the pattern (see the counter-witness below). `sglfb.sys` reports the same
     number as each mode's screen stride (`ceil(W / 512) * 512` at 8 bits and `ceil(W / 128) * 512` at 32: 1024 at 640 and 800,
-    1536 at 1280, 2048 at 1600), and `sglfb.dll` hands that stride unchanged to the engine as the bitmap's line delta. Established
+    1536 at 1280, 2048 at 1600), and `sglfb.dll` hands that stride unchanged to GDI (not the rendering engine) as the line delta of the bitmap that GDI's own software drawing writes into the frame buffer (`sglfb.dll@0x67e20876`). Established
     for both (the stride computation, the mode record and the bitmap creation read in full).
   - With no remainder (the rounded form), lines are the visible width in bytes apart. `sgibvid.dll` steps every row by the mode
     width, 640 at 640 by 480 and 1600 at the flat panel's 1600 by 1024. The two instructions that index a row in memory are
@@ -189,10 +189,14 @@ ways.
     second data module at `0x11ddf8c`) indexes the source rows by the stride but, in the branch whose row loop counts
     down from the last row and whose horizontal shift is not positive, the destination rows by the visible width (`1.1005@0x1140542` to `0x1140577`: width times row, against
     stride times row in the other three paths). At 640 pixels that copy would shear against every other firmware path, so it
-    reads as a firmware defect, not as the hardware pitch (inferred; whether the console ever calls it in that branch was
-    not traced).
+    reads as a firmware defect, not as the hardware pitch (inferred). Traced further 2026-11-29 in the unpacked main module: the entry is slot 8 (`0x11ddf8c`) of the table at `0x11ddf70`, which `1.1005@0x1127929` returns to its caller
+    through a pointer argument; that routine's address is stored once, in a list of module entry points in the second data module (`0x119c36c`); the code holds no direct call or jump to the entry, and its one `call [reg+0x1c]` (`0x113f8cd`) pushes three arguments where this entry reads six, so it is a different table.
+    Which branch a scroll takes and whether the console reaches it are therefore not decided by static reading.
     Inferred: it assumes the shipped Windows 2000 boot video and the Linux console displayed correctly on the machine, and no
-    document or register states the rule. A 2005 posting on the public mailing lists reports Linux X11 working at 15 bits on
+    document or register states the rule. **What the Windows 2000 frame buffer driver adds:** its screen is a CPU-written GDI bitmap, so the pitch it reports is the pitch that
+    must reach the glass, and it is the exact form (`ceil(W / 128) * 512` at 32 bits, so 3584 bytes at 800 by 600 with the register `0x40c4`), which excludes the reading
+    "the chip ignores the remainder and always steps the visible width" for that writer. The converse reading "the chip always steps whole columns" (the remainder is only a width trim)
+    is not excluded by any exact-form writer, and is contradicted only by `sgibvid.dll` and Linux, whose pitch is the visible width at 640 and 800 pixels; it stands or falls with whether their frames were ever seen correct. A 2005 posting on the public mailing lists reports Linux X11 working at 15 bits on
     the 1600 SW panel, where the two layouts differ (3200 bytes against 3584), but does not say which mode it meant. Not
     settled: the mechanism, and where the hardware takes the visible width from on the no-remainder branch (the only
     per-mode width in the block is the `vt_hpixen` window, which equals the mode width for every writer above). Linux also
@@ -227,8 +231,10 @@ Linux timing table, the firmware table and the NT table with these active sizes.
 of the writers that use each register form (only 8 bits per pixel is written by `sgibvid.dll`; the rest follow the writers'
 formulas); that the hardware reads each as the table says is inferred. The other columns are computed from the formulas the writers use. A run of the SGI Linux kernels under an emulator (model behaviour, not hardware
 evidence) agrees with the arithmetic: at 640 by 480 the three registers read `0x40`, `0x01e00000` and `0x07800003`. The 2.2.10
-kernel's 800 by 600 console showed the same height of 480 in that run, so its console mode and programmed timing disagreed there;
-the 2.2.10 source is not held (the 2.6 file was read), so that case is unverified.
+kernel's 800 by 600 console showed the same height of 480 in that run, so its console mode and programmed timing disagreed there.
+**Neither source we hold explains it.** The 2.2.5 sources in SGI's Linux Environment 1.0 source CD (`kernel-2.2.5-15SGI_3.src.rpm`, member `linux/drivers/video/sgivwfb.c`, dated 24 May 1999,
+with `Documentation/sgi-visws.txt`) and Linux 2.4.37.11 both take the programmed frame width and height from the chosen timing record (`ypmax = currentTiming->height`, `xpmax = currentTiming->width`, `activate_par`, lines
+258 and 329 in 2.2.5) and never from the console's own `yres`, so there a mode selected for 800 by 600 programs 600 lines. The 480 seen in the run therefore comes from the 2.2.10 kernel's own code, which is not source we hold; what the hardware shows when the frame height register (`480`) is smaller than the active height of the pixel-enable window (`vt_vpixen`, 600) is unknown. Unverified.
 
 **Tile lists.** NT keeps its lists in main memory as arrays of 16-bit entries, one per 64 KB tile, built by copying a
 list of dwords from the memory manager shifted right 4. If those dwords are 4 KB page-frame numbers, the entry is the
@@ -254,6 +260,19 @@ shipped code. The firmware's register self-test (prom-init.md) reads and writes 
 (`0x80024` bytes): a 6144-dword colour map, a 256-dword gamma map and a 1024-dword 10-bit gamma map, the cursor position,
 control and three colour words with a 64-dword glyph, and nine capture words `vc_0` to `vc_8`, under the Linux names. That fixes
 the array sizes (declared by the vendor); what the registers do stays as above. Established (declaration), the rest as before.
+
+**What the rest of the shipped software adds for cursor, gamma and capture (V-51).** Read again for this round, with no new hardware fact:
+
+- The Windows 2000 display driver of the 5.2.4 pack (`sgcodd.dll`, no usable symbols) has the same cursor code as the NT 4.0 one: the park value `0x0fe00fe0` into `+0x70000` with control 0 (three sites, `@0x29528`, `@0x298d2`, `@0x2a296`), control 1 to show, and the same
+  2-bit-per-pixel glyph packing. The Windows 2000 frame buffer driver (`sglfb.dll@0x67e21736`) writes only the second and third cursor colour words, `0` and `0xffffff00`, the two words NT's `bEnablePointer` writes. So the colour
+  word layout `R << 24 | G << 16 | B << 8` has three writers (the NT display driver, the Windows 2000 frame buffer driver and the firmware) and the park value two (both display drivers); none reads a cursor register back.
+- The 10-bit gamma map: `sgiFP_GetDeviceGammaRamp` and `sgiFP_SetDeviceGammaRamp` (`sgiFP.dll@0x60001540`, `@0x600015dc`) take a bit count of 8 or 10 and move `1 << count` dwords through the miniport request `0x23208c` (256 or 1024 dwords, selector 8 for `+0x60000` and 10 for `+0x68000`), the ColorLock application
+  and `sgcotab.cpl` are their callers, and the ColorLock User's Guide (007-3939-001, Chapter 1, "Setting the Gamma", printed page 14) says the gamma is changed by "loading the appropriate correction function on your system's graphics controller board". So the maps are
+  per-channel correction curves. The words' bit layout in the 10-bit map (which 10 of 32 bits) is stated by no shipped table or data; the one 8-bit layout seen is `i << 24 | i << 16 | i << 8` (Linux, the firmware) in all three channels.
+- The capture words at `+0x80000`: the video programs on the OEM discs (`viddiag.exe`, `vidcap32.exe`, `sgival.dll`, `sgilivid.sys`, `sgivcp.exe`) carry no use of `0xd0080000` or any address in the block; they drive the Lithium video windows. Only the firmware's self-test
+  touches the block (it reads and writes the words under the masks in [prom-init.md](prom-init.md#the-id-check-and-the-register-self-test)). Unknown, with no software dependency.
+- `DrvSetPalette@0x27dda` (NT 4.0): reads the run of colours from GDI starting at the start index GDI gives, and then writes that many colour-map entries starting at entry 0, whatever the start index was (the index is spent on the read and never on the write). Established.
+  GDI hands this call a start index of 0 and a count of 256 on a palette realisation, so the difference does not show in normal use (inferred, not traced).
 
 ## I2C and the flat panel
 

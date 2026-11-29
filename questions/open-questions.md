@@ -54,16 +54,21 @@ Status: **unknown** for everything below. What is established and what software 
   a board photograph with chip markings, the PROM's device tables, or a boot log naming the resources. The unified-memory patent in the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) has the display chip fed by the memory-controller chip with
   display data, capture data and its interrupt (three matches, inferred); it names no register range.
 - **Reset values.** For every register. Neither driver reads one before writing, and the PROM reads only
-  the revision nibble of `+0x000`, the ID and `bist` before it writes ([prom-init.md](../devices/cobalt-graphics/prom-init.md)). Route: a hardware read, which needs the repository owner's approval and a read-only plan.
+  the revision nibble of `+0x000`, the ID and `bist` before it writes ([prom-init.md](../devices/cobalt-graphics/prom-init.md)). Routes tried 2026-11-29 and exhausted: the NT 4.0 and Windows 2000 HALs, the Windows 2000 boot video and frame buffer drivers (they test `id` low 16 bits, or the two panel registers, then write everything),
+  Linux 2.2.5, 2.4.37.11 and 2.6, the OEM disc programs. The firmware's stop routine acts on a running display only if `ctrlstat` bits 29:28 read 3 after its own write of 2, which says nothing about a power-on value. Settles it: the Arsenic specification, or a read-only sample from the PROM monitor after power-on before any program has run (a read-only plan that skips the self-test register `+0x1c` and the FIFO registers).
 - **Cursor, gamma and video capture.** The NT miniport writes the `0x60000` and `0x68000` gamma maps and the NT display
   driver programs the `0x70000` cursor block (position, control, three colours, a 32 by 32 two-bit glyph; see
   [display-engine.md](../devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture)). Open: the hardware's
   reading of the cursor words (inferred from the O2's GBE layout), what the 10-bit gamma map's entries mean, and the
   `0x80000` capture words, which Linux names and neither NT driver touches (the PROM writes an identity gamma, leaves a
   cursor glyph disabled and read-back tests the capture words; see [prom-init.md](../devices/cobalt-graphics/prom-init.md)).
-  Route: the Windows 2000 drivers' own cursor use, and the video capture software on the OEM discs.
-- **PLL and clock.** The `sysclk` register (`+0x0c`), the purpose of the one-second PLL restart in NT's mode set, and
-  `ctrlstat` bit 25.
+  Routes tried, all exhausted: the Windows 2000 display driver's cursor code (the same park value, controls and packing as NT's), the Windows 2000 frame buffer driver (writes only two cursor colours),
+  every program on the OEM discs (none carries the capture block's address; the ColorLock application and the control panel reach the gamma maps through the same two miniport requests),
+  the ColorLock User's Guide (the gamma is a correction curve loaded on the controller), and a search of the held kernels. Emulator choice: store the words, honour cursor control bit 0 and a signed 12-bit position, draw the 2-bit glyph per the O2's layout,
+  treat the 10-bit map as 1024 independent correction words, and make the capture words plain storage. Settles it: the Arsenic specification, or the O2 chip's field tables confirmed on this chip by a capture of a cursor on a real machine.
+- **PLL and clock.** Answered as far as software goes: [`ctrlstat`, `dotclock` and `sysclk` across every writer](../devices/cobalt-graphics/display-engine.md#general-block). `sysclk` (`+0x0c`) is touched by no shipped writer. The one-second PLL restart in NT's mode set
+  is read in full and has no stated purpose. `ctrlstat` bit 25 is read only by the firmware and Linux, as a gate for selecting the internal clock (a "PLL ready" reading fits and is inferred); bit 26 is set only by the firmware with a flat panel
+  and cleared by every Windows writer. Unknown: the PLL's lock behaviour and what each of those bits does to the hardware. Settles it: the Arsenic specification, or a first read of `ctrlstat` and `dotclock` on a real machine from the PROM monitor before and after a mode set (read-only).
 - **Pixel order and the scan-out expansion.** Whether 32-bit pixels are red-first in memory (Linux's declaration: red 7:0) or red in
   the top byte of the word (NT's `ArsenicPixelFormats`, Windows 2000's `sglfb.sys`), and what the config bit `LENDIAN` does; and how
   a 15-bit pixel is widened to eight bits per component on the way out. Routes tried: every shipped writer's window-table word and
@@ -74,30 +79,32 @@ Status: **unknown** for everything below. What is established and what software 
   Narrowed on 2026-11-29 (inferred, not settled): the Linux driver is a copy of the O2 display chip's driver with only its 32-bit offsets reversed, the 16-bit layout
   is a little-endian word with red at the top in all three programmers (so one memory rule gives red in 31:24 at 32 bits), and the GBE 1.1 specification states
   bit replication for the 5-bit expansion ([the floor page](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
-  Emulator choice: red in the top byte of the word at 32 bits, replication of the top bits for the expansion. Settles it: the Arsenic specification,
-  or a shipped routine that reads the screen back and uses the bytes.
+  Narrowed again 2026-11-29 (inferred, not settled): the Windows 2000 frame buffer driver draws the 32-bit screen with GDI's own software renderer into the frame buffer under masks red `0xff000000`, green `0x00ff0000`,
+  blue `0x0000ff00`, so a shipped product expected red in the top byte with no engine between the CPU and the scan-out ([the floor page](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)). `LENDIAN` is set by every writer and cleared by none.
+  No shipped routine, table or document states the 15-bit widening. Emulator choice: red in the top byte of the word at 32 bits, replication of the top bits for the expansion. Settles it: the Arsenic specification,
+  or a screenshot of the Windows 2000 desktop at 32 bits under the frame buffer driver on a real machine (the colours alone tell the order), or a shipped routine that reads the screen back and uses the bytes.
 - **Frame-buffer floor: what the hardware does that the five boot-time writers cannot show.** The writers (the NT 4.0 miniport and
   HAL, the Windows 2000 boot video driver and frame buffer miniport, the firmware) accept different orders and waits, so the
   contract is written ([framebuffer-driver-floor.md](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
   Open, each with the route tried (every shipped writer read from the disassembly) and what would settle it:
-  - What `ctrlstat` bit 25 is and when it reads set. Settles it: a software reader of the bit other than the firmware's
-    one test, or a published chip description.
-  - What clearing `dotclock` `RUN` does. The NT 4.0 HAL clears it and writes the new value with `RUN` set in the next
-    store with no wait; the miniport waits 40 ms to 1 s around the same pair. Settles it: a chip description, or a shipped
-    routine that depends on the blanking.
-  - The live-copy delay (the vertical-blank rule is inferred from the O2's display back end) and why the firmware waits for the
-    live bits to read set when it stops the display. Settles it: a chip description.
+  - What `ctrlstat` bit 25 is and when it reads set. Only the firmware and Linux read it; the three Windows writers never do ([display-engine.md](../devices/cobalt-graphics/display-engine.md#general-block)). A "PLL ready" reading fits every writer (inferred). Settles it: a chip description, or a first read on a real machine.
+  - What clearing `dotclock` `RUN` does, and whether the new value written with `RUN` set needs a wait. Every writer clears it before changing `M`, `N` and `P`; the firmware, Linux, both Windows 2000 drivers and the NT 4.0 HAL (which waits not at all) then write the value with `RUN` set in one store and wait 0 to 20 ms, and only the NT 4.0 miniport writes it without `RUN`, waits 40 ms,
+    sets `RUN` and waits 200 ms. So the single store and an 11 ms wait are enough on the real machine (established as what ran), and what the clear does to the output is not read by any code. Settles it: a chip description, or a shipped routine that depends on the blanking.
+  - The live-copy delay and why the firmware waits for the live bits to read set when it stops the display. Answered for the wait: Linux has the same loop under a comment about the O2's chip, the loop ends early only if the stop failed, and the firmware's exit test is therefore a delay of 100 ms or more; NT's wait for the
+    bits to clear is the real sense (inferred; [prom-init.md](../devices/cobalt-graphics/prom-init.md), step 2). The delay itself is bounded above by NT's 200 ms and has no lower bound in any code; the vertical-blank rule is the O2's. Settles the delay: a chip description.
+  - What a stop does to scan-out. No code observes it: the loops read the three live bits and nothing on the screen; the firmware then freezes or reprograms the timing. Settles it: a chip description.
   - Why the linear form's line pitch follows the width register's remainder. Whole columns apart when the register has a
     remainder (the firmware, `sglfb.sys` and `sglfb.dll`) and the visible width apart when it has none (`sgibvid.dll`, whose row
     step is the mode width, and Linux) fits every shipped writer
     ([display-engine.md](../devices/cobalt-graphics/display-engine.md#frame-width-line-pitch-and-the-visible-rectangle));
     what is not known is the mechanism, where the hardware takes the visible width from when there is no remainder (the
     `vt_hpixen` window is the only per-mode width in the block), and whether the shipped Windows 2000 boot video and the Linux
-    console displayed correctly on the machine (no report says so for `sgibvid.dll`). Routes tried: every shipped writer (NT
-    miniport, `sglfb.sys` and `sglfb.dll`, `sgibvid.dll`, firmware 1.1005), the public Linux driver and header, the public mailing
-    list report of Linux X11 modes (ambiguous about the mode). One firmware path (`1.1005@0x1140542`, the region copy in the console table) indexes destination rows by the visible width
-    and mixes the two layouts (source rows by the stride); whether the console reaches it is the next route (find the callers of table slot `0x11ddf8c`). Settles it: a chip description, or a report of `sgibvid.dll`'s
-    boot screens on the machine. Emulator choice: take the pitch from the remainder as above and show the width given by the
+    console displayed correctly on the machine (no report says so for `sgibvid.dll`). New 2026-11-29: the Windows 2000 frame buffer driver is a GDI bitmap written by the CPU at the exact-form pitch, which rules out "always the visible width" (the other direction, "always whole columns", is ruled out only by `sgibvid.dll` and Linux being right). Routes tried: every shipped writer (NT
+    miniport, `sglfb.sys` and `sglfb.dll`, `sgibvid.dll`, firmware 1.1005), the Linux 2.2.5, 2.4.37.11 and 2.6 drivers, the public mailing
+    list report of Linux X11 modes (ambiguous about the mode). The firmware's one odd path (`1.1005@0x1140542`, the region copy in the console table) indexes destination rows by the visible width
+    and mixes the two layouts (source rows by the stride). Traced 2026-11-29: the entry is slot 8 of a table at `0x11ddf70` that the routine at `0x1127929` hands out through a registration list in the second data module (`0x119c36c`), the only `[reg+0x1c]` call in the main module
+    is a three-argument call that cannot be this seven-argument entry, and the odd branch is the one taken when the rows are copied from the last row backwards and the horizontal shift is zero or negative, which includes a pure vertical move in one of its two directions (which of up or down was not worked out); the caller is not statically visible. Settles it: a runtime trace of the PROM console scrolling (an emulator run labelled model behaviour) for whether `0x1140492` is called, or a report of `sgibvid.dll`'s
+    boot screens on the machine, or a chip description. Emulator choice: take the pitch from the remainder as above and show the width given by the
     `vt_hpixen` window and the height by `vt_vpixen`.
   - The write semantics of the register at `0xca000000` (write-0-to-clear is inferred from the complement write) and what its other
     bits are. Settles it: the Cobalt interrupt code in the Windows 2000 HAL for pin 24, or a chip description.
@@ -128,12 +135,12 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
   same packets, and a boot at 640 by 480 and 8 bits followed by a mode change draws black ones at every depth. Inferred: the bitmaps were
   built while the screen was 8 bpp (the 4 bpp to 8 bpp translation of the open question above) and the window system keeps them across the
   mode change. Next: boot at 8 bpp and at 16 bpp cold and compare the button, and look at the image bitmap's interior at the second pass.
+  Settles it: either of the two cold boots named above, run in a model and compared (model behaviour, inferred), or a screenshot of the NT 4.0 Start menu's radio buttons after a mode change from an 8 bpp boot on a real machine. The 2026-11-29 reading of `DrvSetPalette` (above) adds one candidate cause for a stale 8 bpp translation, not a settled one.
 - **Which way a model should treat mask bit 27 clipping.** The copy, stretch and transfer routines send a valid mask of 0 and
   draw exact rectangles, so clipping by the valid mask is exercised only by the solid and stipple fills, and then
   redundantly. Settles it: nothing in the shipped drivers depends on it.
-- **The map of the CPU window.** The display driver writes the screen with a row pitch of `0x2000` bytes; the miniport routine that
-  builds that mapping (video IOCTL `0x230458` and the display driver's `ulScreenBase`) was not read for the way it lays 64 KiB tiles
-  into 8 KiB rows. Next: read `CobaltStartIO` and the map-memory path with this in mind.
+- **The map of the CPU window.** Answered 2026-11-29 for the driver's side: the miniport does not lay tiles into rows. The map-video-memory request (`0x230458`, `CobaltStartIO`) writes one buffer descriptor (`+0xc010`) and the tile table from slot 32 (one first-page-frame number per 64 KiB tile, later slots padded with the pool's first tile), then maps physical `0x82000000` for `height * stride` bytes
+  ([graphics-engine.md](../devices/cobalt-graphics/graphics-engine.md#cpu-aperture-windows-at-0x80000000)); the 8 KiB row pitch is the window's fixed address format. Unknown: the engine's own translation of a window address to a tile byte (inferred as tile column, tile row, 512-byte rows of 128 lines). Settles it: the Cobalt engine or memory-controller specification, or a read-back of a screen pixel at a known window address on a real machine.
 - **Video input and output.** Four windows (`0xf8000000` to `0xfb000000`, `0x80` bytes mapped each, plus an 8-byte pair each and
   the 8-byte system time counter at `0xff001200`, both in the Lithium audio page) are driven by `sgilivid.sys` (digital media pack 5.2.2, NT 4.0 and Windows 2000 builds). The register
   layout, the DMA descriptor format, the 10-bit field table at `.data` `0x135e0`, the interrupt pins and the video formats were not
@@ -246,8 +253,10 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   (64 point draws of the pattern byte into the brush cache), `vTexRealize` (a screen-as-texture copy into the pattern texture) and
   `vFillPat` (a textured fill with the 8 by 8 map). At 16 and 32 bits the same bars are solid fills, so this route is exercised
   only at 8 bpp. Next: check each of the three stages at 8 bpp (the cache points land with the index, the texture copy keeps it, the fill
-  reads it), and read the colour map after the test bitmap's palette is realised: `DrvSetPalette` ignores the start index GDI passes and
-  writes the run at entry 0.
+  reads it), and read the colour map after the test bitmap's palette is realised. `DrvSetPalette@0x27dda` reads the colours from GDI at the start index GDI passes and writes them into the colour map from entry 0, so any call with a start index other than 0
+  (an application palette realised at entries 10 to 245, if GDI issues one) lands shifted against GDI's own translation vectors ([display-engine.md](../devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture)).
+  Established as code; whether it explains the 0, 6 and 7 is not shown: those are the static black, dark cyan and light grey of the 20 reserved colours, which fits a translation vector built against a device palette that holds
+  few distinct colours (inferred). Settles it: a model run that logs the arguments of each `DrvSetPalette` call and the `XLATEOBJ` of the first icon blit, or the NT 4.0 GDI source of the translation vector (`win32k.sys`, not held).
 
 ## Rendering engine arithmetic and vertex semantics
 

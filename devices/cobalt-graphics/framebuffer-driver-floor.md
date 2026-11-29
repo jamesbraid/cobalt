@@ -201,8 +201,15 @@ the hardware accepts more than one order.
   programmers and is a little-endian word with red at the top, so a single "memory is little-endian words" rule (`config` bit 5, set by
   every writer including the firmware's value `0xa7`) gives red in 31:24 at 32 bits. Linux's 32-bit declaration is the one that needs a
   different rule from its own 16-bit one. (3) The same registers, tile geometry and `0x666` identity as the O2 chip (table in
-  [family comparison](family-comparison.md)) fit the wider design. Inferred (reasoned; the 32-bit Linux mode was also reported broken). What would
-  make it established: a routine that reads the screen back and uses the bytes, or the Arsenic specification.
+  [family comparison](family-comparison.md)) fit the wider design. Inferred (reasoned; the 32-bit Linux mode was also reported broken).
+  A fourth reading is a shipped writer rather than a likeness. **The Windows 2000 frame buffer pair draws the 32-bit screen by CPU stores that GDI composes under the miniport's masks.**
+  `sglfb.sys` reports 32 bits per pixel with red `0xff000000`, green `0x00ff0000`, blue `0x0000ff00` (`sglfb.sys@0x10a8e`, the mode records at offsets `0x34` to `0x3c`),
+  and `sglfb.dll` makes a palette with those bit fields (`sglfb.dll@0x67e20a84`, from the same record in `0x67e21288`) and creates the screen as a GDI bitmap of format 32 bits per pixel over the mapped frame buffer, its line delta the miniport's stride
+  (`sglfb.dll@0x67e20876`, the standard bitmap-creation call with the frame buffer pointer). That driver has no drawing routine of its own (its 29 functions are mode, surface, palette, dither and cursor-colour set-up), so GDI's own software renderer writes red
+  into bits 31:24 of each little-endian dword of the very memory `frm_control` points at, with `config` bit 5 set (value `0xa5`). Whatever the chip does with that dword, the shipped Windows 2000 product expected red in the top byte at 32 bits,
+  with no engine in between, which is the NT order and not Linux's. Established for the driver's expectation; inferred for the hardware, because no report says the colours were right on a real machine.
+  `LENDIAN` (`config` bit 5): every writer sets it (`0xe5` NT, `0xa5` and `0xad` the Windows 2000 frame buffer miniport, `0xad` and `0xac` its boot video driver, `0xa7` the firmware and Linux's definition: [display-engine.md](display-engine.md#general-block)) and none clears it, so no shipped software depends on the cleared state; the table of the O2's chip says
+  nothing about it. What would make the whole row established: the Arsenic specification, a screenshot of Windows 2000 setup or the desktop at 32 bits on a real 320 or 540, or an engine-side read of a screen pixel whose bytes software then uses.
 - 15-bit to 8-bit expansion at scan-out: no shipped software, document or public driver states it (routes tried: the palette and gamma
   set-up of both NT drivers and the Windows 2000 pair, the Linux driver, the window-table type codes). Linux loads an identity
   gamma map and an identity colour map at every depth, NT loads colour-map bank 0 (a 256-entry palette) only at 8 bits per pixel and a

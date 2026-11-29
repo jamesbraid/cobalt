@@ -57,3 +57,15 @@ CPU block revision at `0xc2000000`. The miniport:
 An emulator that provides the display back end of [display-engine.md](../../devices/cobalt-graphics/display-engine.md) and the two registry values gets a working Windows 2000 console from
 `sglfb` and `sgibvid` without any engine model. That is the smallest known Cobalt display path in any shipped binary. Inferred (driver behaviour) (it is what the drivers do on real
 hardware that was never traced).
+
+## What XP's boot video needs from the display back end
+
+Asked 2026-11-29: how `sgibvid.dll` draws, and whether the HAL's flat-panel identity read over I2C is needed. Read again in Ghidra and with a linear disassembler; the other I2C reader is the NT 4.0 HAL.
+
+- **`sgibvid.dll` uses no I2C and no DDC.** Its panel test is the register read-back above (`sgibvid.dll@0x80010cfe`: `fp_hdrv` low 12 bits `0x640` and `fp_vdrv` low 12 bits `0x401`), and it never touches `+0x08` or `+0x10`. Its register writes are
+  the sequence in [the display page](../../devices/cobalt-graphics/display-engine.md) with `config` `0xad` (`0xac` with the panel) and `ctrlstat` `0x30000000` as the first write (`sgibvid.dll@0x800109b6`), reading neither bit 25 nor any register but the identity word (low 16 bits `0x666`, `VidInitialize@0x80010644`) and the
+  panel pair. Drawing is CPU stores into its own 8-bit buffer at the mode width's row step, a fill, a text cell blitter and a scroll-region move through the same two row-indexing instructions, with the 16 VGA colours loaded through the colour map. Established.
+- **The NT 4.0 HAL's read is the only HAL I2C code and the Windows 2000 HALs have none.** `halborg.dll` (NT 4.0, SGI) maps `0xd0000000` with `0xa0` pages uncached (`@0x8002d38d`), reads the panel's status byte by device `0x71` three times at most (`@0x80016060`, id by `@0x80016100`) and takes the 1600 by 1024 60 Hz record (PROM row 16) for any non-zero id, otherwise the 1024 by 768 75 Hz record (row 6), then
+  clears the three fetches, writes the identity gamma, zero cursor control and its own colour map (`@0x80014f10` to `@0x80015060`; [display-engine.md](../../devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture)). Neither Windows 2000 HAL (RTM and SP4) contains an instruction that loads or stores `0xd0000000` (the NT 4.0 HAL has the push at `0x8002d392`; the other two have none, checked by disassembly and a search for the constant as an immediate), so Windows 2000 boot video
+  needs nothing from its HAL, and the HAL's flat-panel identity read is not needed by `sgibvid.dll`: the firmware has already set the panel registers that it reads back. Established for the files held. A Windows XP HAL for this machine is not held, so whether XP's own HAL reads the panel is unknown; what would settle it: that HAL file, or a Windows XP boot log of the machine.
+- An emulator whose firmware or HAL leaves `fp_hdrv` and `fp_vdrv` at `0x640` and `0x401` for the panel, and zero or any other value otherwise, gets the 1600 by 1024 boot screens; the I2C panel model is needed only by the NT 4.0 HAL, the NT 4.0 miniport and the PROM.
