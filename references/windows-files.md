@@ -113,6 +113,21 @@ sgilivid.sys
 
 `sgilivid.sys` is 17,648 bytes, built 2001-10-29. Its installed path is `Livid_Driver\System32\Drivers\`. The 2D, blit and video page reads its mappings and entry points only.
 
+## Windows 2000 frame buffer driver (sglfb)
+
+The "Cobalt Graphics" frame buffer pair from the Windows 2000 install CD's `\I386\`, in two builds. The [display drivers page](../software/windows/w2k-display-drivers.md) reads both. Full SHA-256:
+
+| File | Build | Size | SHA-256 | Source medium |
+|---|---|---:|---|---|
+| `sglfb.sys` | Windows 2000 SP4 Professional (2195.6717) | 6,992 | `d320f45f52dba08d14bfe0eab20cc2590fb7eda62cd43b6681fba71652636639` | MSDN Windows 2000 SP4 Professional ISO |
+| `sglfb.sys` | Windows 2000 Professional RC3 (2183) | 6,992 | `d320f45f52dba08d14bfe0eab20cc2590fb7eda62cd43b6681fba71652636639` | Windows 2000 Professional RC3 2183 ISO |
+| `sglfb.dll` | Windows 2000 SP4 Professional (2195.6717) | 9,136 | `1550976fdf7821aff2aaea7ec5ab0fcda7ce448eef7769d1723d003f8db53f8b` | MSDN Windows 2000 SP4 Professional ISO |
+| `sglfb.dll` | Windows 2000 Professional RC3 (2183) | 9,136 | `5537b025dbe4b987ea201a7554713f79b4b5477627d11041fff7775287d1b614` | Windows 2000 Professional RC3 2183 ISO |
+
+PE time stamps (UTC): `sglfb.sys` 1999-10-11 in both builds; `sglfb.dll` 1999-11-30 in SP4 and 1999-11-15 in RC3.
+
+The page's `sglfb.sys` addresses (`0x109f1`, `0x10a8e`, `0x10c93`, `0x10c9a`, `0x10ca1`) and its `sglfb.dll` addresses (`0x67e20a84`, `0x67e20b52`, `0x67e20b61`, `0x67e20876`, `0x67e2174e`, `0x67e2138b`) are in both builds. The two `sglfb.sys` files are identical. The two `sglfb.dll` files have identical `.text` code; they differ in the PE header and in the first `0x30` bytes of `.rdata`, the import address table. The addresses therefore do not say which build was read. The page's `sglfb.dll` source line names the Windows 2000 RTM CD (build 2195), whose copy is not among the held files; the SP4 copy's time stamp is the one the page quotes (1999-11-30).
+
 ## Panel programs and the Linux kernels
 
 From the SGI 320/540 Supplemental Software Kit v5.1 for Windows 2000 (`sgi_ssk.exe`), the ColorLock set and the flat-panel library:
