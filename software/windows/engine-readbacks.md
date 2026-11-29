@@ -67,7 +67,7 @@ An emulator that always returns bit 31 clear reports "no samples passed" for eve
 
 All reads are in `sgcomp.sys` and use the engine window base kept in the device record (`coBase`). Established from the
 disassembly in both builds: the Windows 2000 build has the same reads at the same offsets in the corresponding routines
-(`FUN_00017752` for the NT 4.0 `CoProcessCobaltEvent`, `FUN_00016630` for `CoBuildWinparamsPacket`, and so on).
+(the routine at 0x17752 for the NT 4.0 `CoProcessCobaltEvent`, the routine at 0x16630 for `CoBuildWinparamsPacket`, and so on).
 
 | Register | Read site (NT 4.0) | What it reads and why |
 |---|---|---|

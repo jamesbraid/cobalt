@@ -324,15 +324,14 @@ dump offset can be settled only by the Cobalt software itself or by hardware doc
 ## 7. SGI patents of the period
 
 Seven published SGI patent documents ([references](../../references/documents/INDEX.md#patents)) were read for the passages cited below. None names
-Cobalt, the Visual Workstation or any product, and they were filed between 1996 and 1998, so they are family context, read at the
-fourth rank of the [evidence order](../../AGENTS.md): they may confirm or contradict a reading, never supply a fact. The rule
+Cobalt, the Visual Workstation or any product, and they were filed between 1996 and 1998, so they are family context, graded at most inferred: they may confirm or contradict a reading, never supply a fact. The rule
 applied: several independent matches with facts already read from the drivers or the white paper support **inferred** for the
 matching point only; one generic description is context and changes no grade. Nothing here is **established**, and no row below
 moves. Column and line cites follow the printed line numbers and are good to about two lines.
 
 | Document | What it describes | Does it plausibly describe Cobalt? |
 |---|---|---|
-| US 6,104,417 (and the same description in US 2001/0019331 A1 and EP 0 829 820 A2) | A unified-memory system whose tables carry the O2 memory controller's pin names (col. 8, ll. 15-19; col. 9, ll. 27-30): memory controller and rendering engine on one chip, tiled pixel buffers behind translation tables | An architectural ancestor, not Cobalt: four matches and three differences (below) |
+| US 6,104,417 (and the same description in US 2001/0019331 A1 and EP 0 829 820 A2) | A unified-memory system whose signal tables name CRIME, the O2's memory-controller chip (col. 8, ll. 15-19; col. 9, ll. 27-30; the O2 link is inferred): memory controller and rendering engine on one chip, tiled pixel buffers behind translation tables | An architectural ancestor, not Cobalt: four matches and three differences (below) |
 | US 6,075,546 | A packet interface to a graphics engine in that same environment (col. 3, l. 65 to col. 4, l. 9; col. 4, ll. 45-55) | Plausibly the interface family Cobalt's engine uses: five matches and three differences (below). It is the only packet-fed design among the families compared here |
 | US 6,513,099 | A cache in an AGP memory bridge for graphics data the CPU stores (col. 3, ll. 12-61) | No. The white paper and the trade press put Cobalt's graphics in the core logic, not behind an AGP bridge. One generic mechanism |
 | US 6,233,647 | Address hashing of a texture cache with 16 by 16 texel tiles (col. 5, ll. 19-33) | Unknown. No page here says Cobalt has a texture cache; a cache organisation does not change results |
