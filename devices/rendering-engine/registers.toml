@@ -156,7 +156,7 @@ doc = "Pixel-pipe mode word."
 en_stencil_test = { bits = [31, 31], grade = "inferred" }
 en_depth_mask = { bits = [30, 30], grade = "inferred" }
 en_depth_test = { bits = [29, 29], grade = "inferred" }
-en_depth_offset = { bits = [28, 28], grade = "inferred", doc = "set by the driver for a fill-mode triangle when depth test is on and any polygon offset enable is on with a non-zero factor or units; the engine adds the offset from the polygon offset packet (the number format is unknown)" }
+en_depth_offset = { bits = [28, 28], grade = "inferred", doc = "set by the driver for a fill-mode triangle when depth test is on and any polygon offset enable is on with a non-zero factor or units; the engine is inferred to add the offset from the polygon offset packet (the number format is unknown)" }
 en_color_discard = { bits = [27, 27], grade = "inferred", doc = "the colour write mask is all zero" }
 en_color_mask = { bits = [26, 26], grade = "inferred" }
 en_dither = { bits = [25, 25], grade = "inferred", doc = "the GL dither enable, sent at every colour depth; the engine's pattern is unknown, and the white paper names 5-bit RGB components" }

@@ -184,13 +184,14 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   and values, the bits of each channel it touches, whether it changes a 32-bit buffer, whether it covers the 4-bit components
   and alpha, and its place against blend and the logic operation. The only published statement is the white paper's "dithering for
   5-bit RGB components". Routes tried: all packet and mode-word writers in the three drivers, the register sets, the white paper,
-  the datasheet; next route: none in software. An emulator may leave 32-bit buffers undithered and apply an ordered pattern to the
-  15-bit format.
+  the datasheet; next route: a published screenshot of a gradient in a 15-bit buffer from a 320 or 540, none found so
+  far. An emulator may leave 32-bit buffers undithered and apply an ordered pattern to the 15-bit format.
 - **Polygon offset in the engine.** The driver side is read ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#polygon-offset)):
   the packet is the factor and the units times 2^-16 or 2^-24, bit 28 follows the pick. Unknown: the slope measure the engine
   uses, the number format and rounding of the sum, the clamp, and the sign when the depth range is reversed. Routes tried: the NT 4.0
-  OpenGL driver (the packet emitter, dither setter and bit 28 clear matched in the Windows 2000 build), the display driver (never sets bit 28), the miniport, OpenGL 1.2.1 for the meaning; next route: none in
-  software. An emulator may add `max(|dz/dx|, |dz/dy|) * factor + units` (the packet's word 2) to window depth before the encode.
+  OpenGL driver (the packet emitter, dither setter and bit 28 clear matched in the Windows 2000 build), the display driver
+  (never sets bit 28), the miniport, OpenGL 1.2.1 for the meaning; next route: a published depth read-back or screenshot of
+  coplanar decals from a 320 or 540, none found so far. An emulator may add `max(|dz/dx|, |dz/dy|) * factor + units` (the packet's word 2) to window depth before the encode.
 - **Depth.** Answered for the driver's side in [opengl-depth-stencil-fog.md](../software/windows/opengl-depth-stencil-fog.md): the
   16-bit word is a three-bit-exponent code the driver decodes with a table, the 24-bit depth is fixed point in the low three bytes
   with stencil in the top byte, and the clears write raw values. Open: the engine's encode rounding, the 16-bit depth with stencil,
