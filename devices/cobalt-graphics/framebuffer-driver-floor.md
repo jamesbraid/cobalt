@@ -192,16 +192,29 @@ the hardware accepts more than one order.
   the top byte (memory order blue-first, red last), Linux with red in the low byte (memory order red first). The `config` little-endian
   bit (`0x20`) is set by every programmer including the value Linux defines, so it does not separate them. Linux's 32-bit mode was
   reported broken in the same posting, and the NT and Windows 2000 drivers were shipped and used at 32 bits on the real machine, so the
-  contract this repository gives is the NT one (red in the top byte of the word); the Linux declaration contradicts it and is graded
-  unknown for the engine's and the scan-out's byte order. Inferred.
+  contract this repository gives is the NT one (red in the top byte of the word); the Linux declaration contradicts it. Inferred.
+  Three further readings favour the NT order, none of them hardware evidence. (1) The Linux Cobalt frame buffer driver is a copy of
+  the one for the O2's display chip: its 16-bit declaration (red 15:11, green 10:6, blue 5:1) is that driver's, and the O2 driver
+  declares 32 bits as red 31:24, green 23:16, blue 15:8, alpha 7:0 (`gbefb_check_var`, Linux 2.6.23 `drivers/video/gbefb.c`, case 32). The Cobalt copy
+  reverses only the 32-bit offsets. A pixel is one word with red in the top byte in both chips' specification (the GBE 1.1 specification,
+  pp. 13-14, through the [crime](https://github.com/jamesbraid/crime/blob/main/devices/gbe/gbe.md) page's colour-format section). (2) The 16-bit layout is the same in all three
+  programmers and is a little-endian word with red at the top, so a single "memory is little-endian words" rule (`config` bit 5, set by
+  every writer including the firmware's value `0xa7`) gives red in 31:24 at 32 bits. Linux's 32-bit declaration is the one that needs a
+  different rule from its own 16-bit one. (3) The same registers, tile geometry and `0x666` identity as the O2 chip (table in
+  [family comparison](family-comparison.md)) fit the wider design. Inferred (reasoned; the 32-bit Linux mode was also reported broken). What would
+  make it established: a routine that reads the screen back and uses the bytes, or the Arsenic specification.
 - 15-bit to 8-bit expansion at scan-out: no shipped software, document or public driver states it (routes tried: the palette and gamma
   set-up of both NT drivers and the Windows 2000 pair, the Linux driver, the window-table type codes). Linux loads an identity
   gamma map and an identity colour map at every depth, NT loads colour-map bank 0 (a 256-entry palette) only at 8 bits per pixel and a
   3-3-2 ramp into entries `0x1101` to `0x11ff` at every depth, and neither touches the gamma map except from the registry or the
   private escape. Two things the drivers do expect point at bit replication: the ramp written for entries `0x1101` to `0x11ff` widens each 3-bit
   component to 8 bits by replication, and the display driver widens a 16-bit colour key by replicating the top bits
-  (`k5 << 3 | k5 >> 2`, [colour key](2d-blit-video.md#colour-key)). Neither is the scan-out expansion. **Unknown: no shipped software or published
-  source depends on it.** Emulator choice: replicate the top bits (white `0xfffe` shows `0xffffff`; the same rule at 3 and 4 bits). A
+  (`k5 << 3 | k5 >> 2`, [colour key](2d-blit-video.md#colour-key)). Neither is the scan-out expansion. **Inferred, from the sibling chip:** the GBE 1.1
+  specification (p. 17 and its diagram 1 on p. 18, read in the crime repository's GBE page) states that the O2 display chip expands 2-, 3-, 4- and 5-bit
+  components to eight bits by bit replication before the colour map and gamma stages (a 5-bit component becomes bits 4:0 then bits 4:2). The
+  Arsenic registers match the GBE's offset for offset ([family comparison](family-comparison.md)), but which GBE revision it is, if any, is not
+  known, and the 16-bit type here is the RGBA5 code that Linux names and the specification's diagram does not draw, so this is a reading by analogy.
+  No shipped Cobalt software or document states the expansion. Emulator choice: replicate the top bits (white `0xfffe` shows `0xffffff`; the same rule at 3 and 4 bits). A
   guest cannot tell the difference except by reading the screen back pixel by pixel from outside.
 - DDC and flat-panel I2C: only if a monitor or panel is to be emulated. Bit 0 is SDA and bit 1 SCL, a 1 pulls the line low and
   a read returns 1 while the line is low. With no device both lines read 0; the NT driver then falls back to its mode table

@@ -1,7 +1,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 4 -->
-<!-- input sha256 ff7e34be26f44cbf31bd8c1f631a5270b6d46a3bf8d17244d0bc5bca67f34278 -->
+<!-- input sha256 6a6ff837a722247dd94ab84400570bf53dcba2b234084ffb348234e5129e919d -->
 
 # Arsenic display back end register block
 
@@ -136,7 +136,7 @@ Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 0 w
 |---|---|---|---|---|---|
 | 7 | `ext_addr` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | extended addressing |
 | 6 | `tilehist` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | tile history |
-| 5 | `lendian` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | little-endian pixel memory; not settled |
+| 5 | `lendian` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | little-endian pixel memory: the pixel word the CPU writes is the word the chip reads (inferred); set by every shipped writer, the firmware included, so no shipped software shows the clear state |
 | 3 | `fpenable` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | flat panel enable |
 | 2 | `vdac_pblank` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | pixel blank |
 | 1 | `vdac_gsync` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | sync on green |
@@ -578,7 +578,7 @@ Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt
 
 ### Word `PIXEL_RGB8`
 
-A 32-bit frame buffer pixel of the RGB8 type. The miniport's pixel format table and the Windows 2000 frame buffer driver give red in the top byte, green below it and blue in 15:8; the Linux frame buffer driver puts red in the low byte, so the byte order is not settled for the hardware. The low byte is not described. The colour map and gamma entries use the same red, green, blue positions.
+A 32-bit frame buffer pixel of the RGB8 type. The miniport's pixel format table and the Windows 2000 frame buffer driver give red in the top byte, green below it and blue in 15:8; the Linux frame buffer driver puts red in the low byte, the one contrary reading (its 32-bit offsets are the O2 driver's reversed); red in the top byte is inferred for the hardware, see the frame-buffer floor page. The low byte is not described. The colour map and gamma entries use the same red, green, blue positions.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|

@@ -67,8 +67,11 @@ Status: **unknown** for everything below. What is established and what software 
   report of X11 on the real machine (it works at depth 15, 32 bits was broken for another reason); the 16-bit layout agrees everywhere,
   the 32-bit one does not, and the config bit is the same in every writer. Written up in
   [framebuffer-driver-floor.md](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated).
-  Emulator choice: red in the top byte of the word at 32 bits, replication of the top bits for the expansion. Settles it: a chip
-  description, or a shipped routine that reads the screen back and uses the bytes.
+  Narrowed on 2026-11-29 (inferred, not settled): the Linux driver is a copy of the O2 display chip's driver with only its 32-bit offsets reversed, the 16-bit layout
+  is a little-endian word with red at the top in all three programmers (so one memory rule gives red in 31:24 at 32 bits), and the GBE 1.1 specification states
+  bit replication for the 5-bit expansion ([the floor page](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
+  Emulator choice: red in the top byte of the word at 32 bits, replication of the top bits for the expansion. Settles it: the Arsenic specification,
+  or a shipped routine that reads the screen back and uses the bytes.
 - **Frame-buffer floor: what the hardware does that the five boot-time writers cannot show.** The writers (the NT 4.0 miniport and
   HAL, the Windows 2000 boot video driver and frame buffer miniport, the firmware) accept different orders and waits, so the
   contract is written ([framebuffer-driver-floor.md](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
