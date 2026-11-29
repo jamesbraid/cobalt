@@ -82,6 +82,20 @@ Language Specfic - ENU\system32\drivers\sgcomp.sys
 
 Loose on the same disc, the matching symbol files (`Symbols\cpl\sgcoicd.dbg`, `Symbols\dll\sgcodd.dbg`, `Symbols\sys\sgcomp.dbg`). These three carry a CodeView table of public names and no COFF symbol table, unlike the 5.2.4 `.dbg` files.
 
+From the Windows XP Professional build 2223 retail x86 disc (a pre-release, `5.1.2223.1.main.000411-2307`, Internet Archive item `windows-xp-build-2223`, ISO SHA-256 `13f418b2fabb46ea62ab5a8e5ef987d49b55fbdb629497d6ff1cc0aa84b2629b`), `\I386\`. `HALBORG.DLL` is stored uncompressed; `SGIBVID.DL_` is a cabinet and was expanded. The [compatibility page](../software/windows/w2k-xp-compatibility.md#the-windows-xp-build-2223-hal-pre-release-2026-11-29) and the [display driver page](../software/windows/w2k-display-drivers.md) read them:
+
+```files
+HALBORG.DLL
+SGIBVID.DL_
+```
+
+| File | Size | SHA-256 |
+|---|---:|---|
+| `HALBORG.DLL` (version 5.1.2223.1, PE time stamp 2000-04-12) | 139,648 | `77bb1f4a883c032613736e696dcdc6eaad71d14702645a090e4fb6350079efb3` |
+| `sgibvid.dll` (expanded from `SGIBVID.DL_`) | 9,888 | `7c962e97f231aeafe177dd4787a6974921a45e2ba55aca837ad8ed96384c05c5` |
+
+`HALBORG.DLL` is SGI's pre-release XP HAL for the machine; the same name appears in builds 2202 and 2211, and 2223 is the last that carries it. It is the file the chips repository's [build page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-builds/xp-2223.md) reads.
+
 ## Files read, with SHA-256 prefixes
 
 | Product and file | Size | SHA-256 (first 16 digits) |

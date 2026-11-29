@@ -66,6 +66,17 @@ The Windows XP Professional SP1 install CD (5.1.2600.1106; `win32k.sys` and `vid
 - Still open: whether the legacy resource claim through `IoAssignResources` and the miniport's fixed `0xc8000000` and `0xd0000000` ranges survive XP's PnP resource arbitration, and XP's `opengl32`.
   Evidence: a boot of the pack under XP, which is a model run and would not be hardware evidence.
 
+## The Windows XP build 2223 HAL (pre-release, 2026-11-29)
+
+SGI's `halborg.dll` 5.1.2223.1 from the Windows XP build 2223 disc ([file list](../../references/windows-files.md)) is the only XP-era HAL for this machine held. It is a pre-release, so it shows what that build's HAL did, not what shipped XP would need.
+The system-side reading is in the chips repository's [build page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-builds/xp-2223.md); what it means for these drivers:
+
+- **Established: it exports everything the pack asks of the HAL.** The miniport's HAL imports `HalGetInterruptVector`, `HalSetEnvironmentVariable`, `KfAcquireSpinLock` and `KfReleaseSpinLock`, and the NT 4.0 miniport's `HalDisplayString`, are all among its 88 exports.
+- **Established: the graphics-memory hand-over is unchanged.** It still carries the registry names `SGICtrl\Memory`, `GraphicsMemory`, `GraphicsMemorySize` and `BankSize31` down, the "Graphics: Framebuffer address" and "Update the prom for aligned graphics memory" messages, and
+  it takes the graphics regions from loader memory descriptors of type `0x16`. It maps the three Cobalt blocks (`0xc2000000`, `0xc4000000`, `0xc6000000`) as Windows 2000 does, and neither the display block at `0xd0000000` nor the engine window at `0xc8000000`; the pack's own miniport and `sgibvid.dll` do that.
+- **Established: nothing graphics-related changed against Windows 2000 SP4 except removals.** The display exports are the same bare returns and a jump to `InbvDisplayString`; the exports that went are the partition-table, `HalxFlush*` and `KdPort*` routines, none of which the pack imports.
+- Not read: the build's `win32k.sys` and `videoprt.sys` (the disc has them). The question of the hooks past the version test, the video port's rejections and `IoAssignResources` arbitration stays open.
+
 ## What is not known
 
 - Whether XP's `win32k` honours the four Windows 2000 hooks the driver reports under the `0x20000` version. (The acceptance of the version itself is read above.) Route: follow the hook-count and index handling after the version test in the XP SP1 `win32k.sys`, then compare with XP SP3's.
