@@ -144,7 +144,7 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
   Left: the engine's side of the new packets' use in the gradient routines (what the 32-bit gradient columns look like on screen), a model run's job.
 - **Trapezoid and path fills, glyph fast paths.** Read 2026-11-29 ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns)):
   the trapezoid routines (solid read in full), the fill set-up and fast-fill structure, the path fill's call structure, the glyph-run routines' shape and the host-transfer routines' call sequence.
-  Left, each with the route: the numeric edge-count limit `DAT_000340b8` of `bFillSetup`, the convexity test's last lines, the glyph routines' per-width row
+  Left, each with the route: the numeric edge-count limit of `bFillSetup` (the data word at 0x340b8 in the display driver), the convexity test's last lines, the glyph routines' per-width row
   arithmetic, and `DrvFillPath`'s complex-path loop were read in part only. Next: finish those four reads from the decompile in the same way.
 - **Alpha blend in 2D.** Answered 2026-11-29: no routine of the NT 4.0 display driver writes the alpha-blend fields (every operand with the three displacements listed), and the Windows 2000
   display driver's `vAlphaBlend` turns it on with constant alpha for same-size blends that have a device surface ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).

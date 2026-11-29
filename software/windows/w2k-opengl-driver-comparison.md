@@ -124,7 +124,7 @@ bit 0 of `noNeedToClip`) forces the engine transform for ordinary primitives, so
 
 ### Packet headers and constants. Established.
 
-- The set of 32-bit constants of header shape (`0x8` and `0x9` in the top nibbles and the others of
+- The set of 32-bit constants of header shape (top nibble `0x1`, `0x8` or `0x9`, as in
   [packet-set.md](../../devices/cobalt-graphics/packet-set.md)) that the code carries is the same in both ICDs: a comparison
   of the hexadecimal constants in the decompiled text of the two files, minus stack offsets and image addresses, finds no
   header-shaped constant in one file and not in the other (the constants that differ are stack offsets, NTSTATUS values and
@@ -190,7 +190,7 @@ The Windows 2000 pack's program databases (PDB 2.00, debug stream 19960307) hold
 time stamp (`sgcoicd` 2001-12-12 22:25:26 UTC, `sgcodd` and `sgcomp` 2001-12-13 01:42 UTC). Reading the procedure records (symbol types `0x100a` and `0x100b`:
 procedure, with a type index, a section offset and a section number, then the length-prefixed name) of every module stream names 3,922 routines of the OpenGL driver, 330
 of the display driver and 206 of the miniport; the NT 4.0 packs' own databases give 3,918, 313 and 219. Pairing by name, and comparing
-each pair's instruction stream (mnemonics and operands, with every immediate of three or more hex digits masked unless it has the shape of a packet header, `0x1xxxxxxx` or `0x9xxxxxxx`, which is compared exactly):
+each pair's instruction stream (mnemonics and operands, with every immediate of three or more hex digits masked unless it has header shape, top nibble `0x1`, `0x8` or `0x9`; the `0x1` and `0x9` ones are compared exactly and the `0x8` ones are masked):
 
 | Binary | Named pairs | Identical | Differ | NT 4.0 only | Windows 2000 only |
 |---|---:|---:|---:|---|---|
@@ -198,8 +198,7 @@ each pair's instruction stream (mnemonics and operands, with every immediate of 
 | `sgcodd.dll` | 308 | 270 | 38 | `DrvPaint` and its wrapper, `bCopyColorPointerIntoHardware` | `DrvGradientFill`, `bGradientRect_H_16bpp`, `_V_16bpp`, `_H_32bpp`, `_V_32bpp`, `vReplicateArea`, `DrvAlphaBlend`, `vAlphaBlend`, `bCopyAlphaPointer`, `vTearDownOvrCursor`, `vRestoreOvrCursor`, `vRefreshOvrCursor`, `DrvSynchronizeSurface`, `bSetGammaLUT`, `DrvIcmSetDeviceGammaRamp` |
 | `sgcomp.sys` | 206 | 183 | 23 | C run-time exception stubs only | none |
 
-- **No packet header constant differs** in any named pair of any of the three binaries: the exact-compared headers are identical wherever a routine exists in both builds. So the engine-facing packet set
-  is one set; the 85 OpenGL differences are, by their operands, the window-system glue named above (the format-modes helper, the context routines, the window procedure, the capture
+- **The `0x1`- and `0x9`-prefixed header words match in every named pair** of the three binaries. Inferred. The pairwise check masked the `0x8`-prefixed immediates, so no per-pair check of them was run; they match as a set between the builds ([above](#packet-headers-and-constants-established)). The engine-facing packet set matches on that basis. The 85 OpenGL differences are, by their operands, the window-system glue named above (the format-modes helper, the context routines, the window procedure, the capture
   helpers), the span-generator tables (one byte longer each), `Finish`, and a few code-size changes of one or two bytes in routines such as `glDoGet` and `emit_code` that differ only
   in operands of three hex digits or fewer. This closes the earlier "about 270 runs do not align": with names they pair one to one, and the two NT 4.0 only OpenGL routines are the replaced swap entries.
 - **The extra 2D header sites of the Windows 2000 display driver are the new routines.** Counting packet-header immediates routine by routine, the totals are 740 (NT 4.0) and 785
@@ -222,4 +221,4 @@ each pair's instruction stream (mnemonics and operands, with every immediate of 
 ## Not compared
 
 - The exact operands of the 85 OpenGL and 38 display-driver pairs that differ, beyond the categories above, and the 23 miniport pairs line by line; the meaning of the three display-driver immediates that differ.
-  Immediates of three or four hex digits (flag masks, table sizes) were masked in the comparison, so a changed flag value would not show; the next route is the same comparison with only the packet-shaped immediates masked.
+  Immediates of three or four hex digits (flag masks, table sizes) were masked in the comparison, so a changed flag value would not show; the next route is to compare the `0x8`-prefixed immediates per pair.
