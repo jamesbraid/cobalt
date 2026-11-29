@@ -232,9 +232,23 @@ of the writers that use each register form (only 8 bits per pixel is written by 
 formulas); that the hardware reads each as the table says is inferred. The other columns are computed from the formulas the writers use. A run of the SGI Linux kernels under an emulator (model behaviour, not hardware
 evidence) agrees with the arithmetic: at 640 by 480 the three registers read `0x40`, `0x01e00000` and `0x07800003`. The 2.2.10
 kernel's 800 by 600 console showed the same height of 480 in that run, so its console mode and programmed timing disagreed there.
-**Neither source we hold explains it.** The 2.2.5 sources in SGI's Linux Environment 1.0 source CD (`kernel-2.2.5-15SGI_3.src.rpm`, member `linux/drivers/video/sgivwfb.c`, dated 24 May 1999,
-with `Documentation/sgi-visws.txt`) and Linux 2.4.37.11 both take the programmed frame width and height from the chosen timing record (`ypmax = currentTiming->height`, `xpmax = currentTiming->width`, `activate_par`, lines
-258 and 329 in 2.2.5) and never from the console's own `yres`, so there a mode selected for 800 by 600 programs 600 lines. The 480 seen in the run therefore comes from the 2.2.10 kernel's own code, which is not source we hold; what the hardware shows when the frame height register (`480`) is smaller than the active height of the pixel-enable window (`vt_vpixen`, 600) is unknown. Unverified.
+**The 2.2.10 kernel does not program 480 for an 800 by 600 mode.** The Linux Visual Workstation project's 2.2.10 kernel (ELF i386, not stripped, banner "Linux version 2.2.10 ... #2 Wed Jul 28 09:13:09 PDT 1999",
+SHA-256 `2084e3a5c4a6c52e...`) was read in full for the frame buffer path: `sgivwfb_set_var@0xc01b21f4`, `activate_par@0xc01b1934`, `dbe_TurnOffDma@0xc01b186c`, `sgivwfb_init@0xc02095bc` and
+`sgivwfb_setup@0xc0209550`. It matches the project's own `visws.2210.28jul99` patch of `drivers/video/sgivwfb.c` (the same morning, 17 minutes apart) and differs from the 2.2.5 source of SGI's Linux Environment 1.0
+(`kernel-2.2.5-15SGI_3.src.rpm`, SHA-256 `afe7ac937f80...`, member `linux/drivers/video/sgivwfb.c` inside `linux-2.2.5.tar.bz2`, SHA-256 `5372ab83ed1e...`) in how the timing is chosen:
+
+- 2.2.5 starts at 640 by 480 and picks a record from a built-in timing table, the first whose width and height are both at least the request, then takes `xpmax` and `ypmax` from that record (`activate_par`).
+  2.2.10 has no table. Its default mode (`par_current@0xc01fd680`) is 800 by 600 at 8 bits with a 25,000 ps pixel clock, margins 88, 40, 23, 1 and sync lengths 128 and 4, both syncs high, and `sgivwfb_set_var` builds the timing record from
+  whatever variable screen information it is given: record height = `yres` (load at `0xc01b23b0`, store at `0xc01b23bb`), vertical blank start = `yres`, vertical total = the margins plus `yres`.
+  With a 1600SW found (status byte id 5) it overwrites the request with the fixed 1600 by 1024 record at `0xc01fd760` first.
+- `activate_par` reads the record's width and height (`movsx` at `0xc01b195f` and `0xc01b1963`) and writes the height, shifted left 16, to `frm_size_pixel`. That store (`0xc01b1da7`) is the only write of the register anywhere in the kernel
+  (it is the only instruction in the image with that displacement). `vt_vpixen` takes its window from the same record (end of window = vertical blank start, `0xc01b1f2c` to `0xc01b1f44`), so the register and the window cannot disagree. At the default
+  mode they get 600 (`0x02580000`) and a window of 600 lines, and the width register gets `0x40` (two whole columns, remainder 0), the same rounded form as in the table above.
+- `sgivwfb_setup` accepts only a `font:` option, so no mode string on the command line selects a size.
+
+So at an 800 by 600 variable the kernel writes 600, and a frame height below the pixel-enable window is a state this kernel never creates. A height of 480 reaches the register only if a variable with `yres` 480 reaches `sgivwfb_set_var`,
+or if the value read was the firmware's own (its 640 by 480 mode leaves `0x01e00000`, which a read before `activate_par` or after a write that did not take would show). The code does not say which happened in the run, and nothing in the image or the
+source separates them. Established for what the kernel writes; the cause of the 480 in that run is unknown, and so is what the hardware shows when the frame height is below the window (nothing shipped does it).
 
 **Tile lists.** NT keeps its lists in main memory as arrays of 16-bit entries, one per 64 KB tile, built by copying a
 list of dwords from the memory manager shifted right 4. If those dwords are 4 KB page-frame numbers, the entry is the
