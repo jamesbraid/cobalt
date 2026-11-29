@@ -325,7 +325,7 @@ the request, `sgiFP.dll@0x600010e8` and the other routines below, read in full i
 
 ### The panel's four devices
 
-`sgiFP.dll` (7,440 bytes in the 5.2.4 pack; the 11,536-byte April 1999 build and the Supplemental Software Kit's build have the
+Four devices answer on the panel bus: the status byte (`0x70` write, `0x71` read), the brightness device (`0x50`), the EDID store (one device, read at `0xa2`, `0xa6` or `0xa0`) and the colour sensor (`0x30`, `0x31`). `sgiFP.dll` (7,440 bytes in the 5.2.4 pack; the 11,536-byte April 1999 build and the Supplemental Software Kit's build have the
 same thirteen exports and the same device codes) is a thin library over that request. It talks only to bus 1, the panel,
 except that `edidAPI_GetEDID` takes the bus as an argument (0 or 1) and `edidAPI_SetEDID` accepts only 1. The programs that load it are
 the control panel's ColorLock application (`ColorLock.exe`), its detector (`CLDetect.exe`) and the flat-panel power-saver
@@ -335,7 +335,7 @@ looked up by name). Established (import tables and strings; the first three read
 | 8-bit address | What | Evidence | Grade |
 |---|---|---|---|
 | `0x70` write, `0x71` read | the status byte (below) | `mli2cFlatPanelStatus`, `mli2cFlatPanelSetStatus@0x1d062`, `sgiFP.dll@0x600010e8`, `@0x60001178`; PROM 1.1005 `0x113175c`; NT 4.0 HAL `halborg.dll@0x80016060` | established |
-| `0x50` | two adjustable 6-bit levels, called brightness by the library and "the intensity of the backlight" by the ColorLock User's Guide (007-3939-001, Chapter 1, "Setting the Brightness"); two channels, 1 and 0 | `sgiFP.dll@0x600011f4` (`getPot`), `@0x60001288` (`setPot`), `@0x60001384`, `@0x60001416`, `@0x60001490` | established for what is sent; the chip and what each channel dims unknown |
+| `0x50` | two adjustable 6-bit levels, called brightness by the library and "the intensity of the backlight" by the ColorLock User's Guide (007-3939-001, Chapter 1, "Setting the Brightness"); two channels, 1 and 0 | `sgiFP.dll@0x600011f4` (`getPot`), `@0x60001288` (`setPot`), `@0x60001384`, `@0x60001416`, `@0x60001490` | established for what is sent; the protocol is an X9221-family part's (inferred identity, below); what each channel dims unknown |
 | `0xa2`, `0xa6`, `0xa0` | the panel's or monitor's EDID store; the miniport tries them in that order | `pCoDDC_GetEDID@0x1d0ea`, `CoDDC_GetEDID@0x1d182`; `sgiFP.dll@0x60001758`, `@0x600018c8`, `@0x60001a72` | established for the reads, inferred for the write path |
 | `0x30` write, `0x31` read | the ColorLock colour sensor | `ColorLock.exe@0x416470` (measurement), `@0x4080e3` (presence test) | established for the exchange; the device unknown |
 
@@ -346,18 +346,23 @@ is 0 to `0x3f`; then it writes a second, one-byte transaction containing `(c | 0
 `(c | 0x38) << 2` in the April 1999 build, the same byte). The library's brightness is `0x3f` minus the byte, so a higher
 brightness is a lower device value, and it retries each channel three times with a 10 millisecond sleep after a success.
 `sgiFP_AddBrightness` adds signed steps to both and, when asked to, refuses a result outside 0 to `0x3f`. Established for all of that.
-What the second write does is not shown (the User's Guide says the monitor keeps the colour space it was locked to until another
-is chosen, which would fit a store command; inferred, not shown by any code). The chip's identity and whether the two channels are two lamp
-banks or a coarse and a fine control are unknown.
+The second write's meaning follows from the device's identity, below.
+
+**What the device is.** The three command bytes are those of a Xicor X9221 family part, a dual 64-position digitally controlled potentiometer (X9221A datasheet, FN8163 rev 2.00: slave address `0101 A3 A2 A1 A0`, instruction byte `I3 I2 I1 I0 0 P0 R1 R0`, 6-bit wiper counter). The library's `0x90` and `0x94` are Read WCR (`1001`) of
+pot 0 and pot 1, `0xa0` and `0xa4` are Write WCR (`1010`), and the trailing `0xe0` and `0xe4` are XFR WCR to Data Register (`1110`, register 0), which copies the wiper into the part's nonvolatile register; device address `0x50` is the type nibble with the address pins low, and the 0 to `0x3f` data byte is the 6-bit counter.
+The match is exact for all six bytes, so the protocol is established (three shipped sgiFP.dll builds against the datasheet), and the store reading of the second write follows from it. That the chip is an X9221 or a pin-compatible part is inferred: no board marking or parts list is held, and the sibling note that names an X9221 is not independent of this match.
+The shipped O2 kernel for the same panel (IRIX 6.3 patch SG0003443, `usr/cpu/sysgen/IP32boot/crime.a`, member `crime_i2c.o`, `i2cfp_DMI2_BkltFuncs` at `0x2bf8`) talks to device `0x50` too, with the command bytes `0x90`, `0xa0`, `0xb0` (Read Data Register) and `0xc0` (Write Data Register) and the same
+inversion (`0x3f` minus the level), which agrees with the part and with this page (read in part). What the two potentiometers dim is unknown. The 1600SW Owner's Guide (007-3869-001, Table 3-1) gives a dimming range of 35 to 100 percent and the monitor has an upper and a lower lamp set on a separate inverter board (the lamp replacement guide of a third-party repairer,
+pages 3 to 5), so two lamp banks is a possible reading of the two channels (inferred, not shown by any code); a coarse and a fine control is the other. The repairer's guide shows the module's glue-logic and timing-controller boards in a drawing and a small photograph (page 4) at a size where no chip marking can be read, so the photographs do not name the part at `0x50` (unknown which board carries it).
 
 **Status device (`0x70` and `0x71`).** One byte. Read-modify-write by every caller. Bits as the software uses them:
 
 | Bits | Use | Grade |
 |---|---|---|
 | 7:5 | the panel id, read by `mli2cFlatPanelID@0x1d03a`, the PROM (`1.1005@0x113175c`), the NT 4.0 HAL and the Windows 2000 pair (which test fixed register contents instead) | established |
-| 2 | **set means normal operation, clear means power save.** `mli2cFlatPanelPowerSave@0x1d0a8` sets it when its flag argument is 0, and `asSetPowerState@0x1ca7e` passes 0 for the normal state and 2, 8 or 10 for standby, suspend and off; `sgiFP_PowerSave@0x6000165c` also sets it for an argument of 0 (and `PwrSave.sgi` calls it with 1 at `0x100165d` and with 0 at `0x1001667`; which message each serves was not traced). An earlier version of this page, and the PROM page, called it a bit NT sets when the panel is to sleep: the arithmetic reads the other way round. The PROM sets it for panel id 5 at start-up (prom-init.md), which fits "on". What the panel does with the clear state (backlight off, lamps dimmed, signal blanking) is unknown | established (code), inferred (meaning) |
+| 2 | **set means normal operation, clear means power save.** `mli2cFlatPanelPowerSave@0x1d0a8` sets it when its flag argument is 0, and `asSetPowerState@0x1ca7e` passes 0 for the normal state and 2, 8 or 10 for standby, suspend and off; `sgiFP_PowerSave@0x6000165c` also sets it for an argument of 0 (and `PwrSave.sgi` calls it with 1 at `0x100165d` and with 0 at `0x1001667`; which message each serves was not traced). An earlier version of this page, and the PROM page, called it a bit NT sets when the panel is to sleep: the arithmetic reads the other way round. The PROM sets it for panel id 5 at start-up (prom-init.md), which fits "on". The shipped O2 kernel agrees from the other side: for the 1600SW its panel-on routine sets this bit and its panel-off routine clears it (`crime_i2c.o` in IRIX 6.3 patch SG0003443, `i2cfp_PanelOn@0x324c`, `i2cfp_PanelOff@0x34e8`, read in part), and the Owner's Guide (Table 3-2) lists a sleep mode of 2.5 watts with the backlight and LCD off against 30 watts normal. What the panel does with the clear state (backlight off, lamps dimmed, signal blanking) is unknown beyond that | established (code), inferred (meaning) |
 | 0 | cleared by `sgiFP_SetEDID` before the first EDID byte is written and forced to 1 after the last, restoring nothing else (`sgiFP.dll@0x600018c8`, April 1999 build `0x60001b40`): the panel's EDID store is writable only while it is clear | established (code), inferred (meaning) |
-| 3 | the ColorLock application clears it for the whole of a calibration run and writes the saved byte back when it finishes (`ColorLock.exe@0x407c0c` to `0x407cb7`, restore `0x407de5`); what it gates is unknown | established (code), unknown (meaning) |
+| 3 | the ColorLock application clears it for the whole of a calibration run and writes the saved byte back when it finishes (`ColorLock.exe@0x407c0c` to `0x407cb7`, restore `0x407de5`); the O2 kernel's backlight routine clears it and sets it again around timed waits in the same way (`i2cfp_DMI2_BkltFuncs`, stores near `0x30a4` and `0x310c`, read in part); what it gates is unknown | established (code), unknown (meaning) |
 | 4 and 1 | no shipped code changes them, so they pass through each read-modify-write unchanged | unknown |
 
 Which bits a panel latches, the byte's reset value and whether bit 2 survives a panel reset are not visible to any code. The
@@ -379,9 +384,10 @@ device address that answered, the version, the width, height, gamma (the byte pl
 `0x51` in version 2), the power-management bits, followed by the raw bytes at offset `0x20` of the `0x120`-byte reply
 (`CobaltStartIO@0x13858`). ColorLock reads the second 128 bytes of the panel's store with `edidAPI_GetEDID(type, address, buffer, 0x80, 0x80)`, the type and address being the information request's panel-present flag and answering device
 and tries three times for a block whose checksum byte is right before it reports an error (`ColorLock.exe@0x407df9`). Established for all of the above. **The panel's actual EDID bytes are
-in no shipped file**, so the layout beyond the version, checksum and size fields (manufacturer, product, timing descriptors,
-whether the second block is an extension) is unknown for the 1600SW and for any other panel, and so is whether a DDC monitor on bus 0
-on a machine without the panel sits at `0xa0`; nothing in the software depends on it.
+in no file held here**: the layout beyond the version, checksum and size fields (manufacturer, product, timing descriptors, whether the second block is an extension) is unknown for the 1600SW and for any other panel, and so is whether a DDC monitor on bus 0
+on a machine without the panel sits at `0xa0`; nothing in the Windows software depends on it. Routes tried: the fixed eight-byte EDID header was searched for in the extracted payload files of patches SG0003106, SG0003239 and SG0003443 on the IRIX 6.3 1600SW patch disc (the O2 PROM image, two X servers and the display driver, the kernel graphics objects, `setmon`, `gfxinit` and the OpenGL cores); its five matches are tables and fill patterns, not
+EDID blocks. The public EDID collections searched (a community EDID archive at its January 2026 state, and a web EDID gallery) hold no entry from this vendor. Two leads, neither a dump. A forum posting is reported to quote 40 bytes of an EDID read through the 1600SW's MultiLink Adapter (manufacturer SGI, product `0x1600`, EDID 1.3, a size of 16 by 10 centimetres); it was not retrievable, so it is unverified, and an adapter with its own microcontroller is the source of those bytes, not the panel's store (unknown).
+Cross-checks from the O2 side, which show what to expect and are not evidence for this panel: the O2 kernel's EDID helpers accept the manufacturer words `0x4ce9` ("SGI") and `0x4cf8` ("SGX") at bytes 8 and 9 (`crime_i2c.o`, helper at `0x830`), and the X server's per-panel size table gives 370 by 237 for the 1600SW (below), which is what 1600 pixels at 0.231 millimetre and 1024 rows give. If the panel's own store agrees, bytes `0x15` and `0x16` would read 37 and 24 (inferred); the miniport uses only those.
 
 **Colour sensor (`0x30`, `0x31`).** One byte written to `0x30` (a command: 0 in the presence test, `0x0a` in a measurement), a
 wait set by the application (150 milliseconds in the presence test), then four bytes read from `0x31`; each half is retried up to 400
@@ -402,9 +408,14 @@ The id is bits 7:5 of the status byte. Three programs read it and they do not ag
   The Windows 2000 HALs contain no code that reads the panel or the display back end (no store or load of `0xd0000000`).
   Windows 2000's boot video and frame buffer drivers do not use the id either; they test the two drive registers for the 1600 by 1024 contents (`sgibvid.dll@0x80010cfe`, `sglfb.sys@0x11240`).
 
+**What the ids name, from the O2 side.** The 1600SW option for the O2 shares the status device: the O2 PROM (IRIX 6.3 patch SG0003106, `ip32prom.image`, 429,312 bytes; the probe is at file offset `0x18e24`) reads device `0x70`, takes bits 7:5 as the id, and for 2 or 3, 4 and 5 prints one of three found-panel messages that each name the maker as Mitsubishi and a project name (so a flat-panel supplier for all three; the project names are not repeated here), returning 0x82, 0x83 and 0x84; any other id prints "unknown panel id"
+(strings at file offsets `0x53a94`, `0x53abc`, `0x53ae4`, `0x53b08`; the selection at `0x18ec8` to `0x18f94`). The kernel's panel-on routine then uses 0x82 for a 1024 by 768 record and 0x83 for a 1280 by 1024 one (`i2cfp_PanelOn@0x324c`, read in part), the same sizes the Cobalt PROM gives ids 3 and 4. The patch's release note adds 1600 by 1024 at 50 Hz for the 1600SW (the O2's own timing, not a Cobalt fact). The O2 X server's per-panel tables (patch SG0003239, `usr/lib/X11/dyDDX/crm.so`, `crmFlatPanelSizeTable` and `crmFlatPanelNameTable`, both five entries, `.data` `0x5cf3f004` and `0x5cf3f018`) list in order "Sharp Flatpanel", "NEC Flatpanel", "SGI Presenter", "SGI Presenter1280" and "SGI Flatpanel 1600SW" with sizes 246 by 184, 246 by 184, 246 by 184, 260 by 206 and 370 by 237 (inferred to be millimetres: 246 by 184 is a 12.1-inch XGA panel and 370 by 237 is the 1600SW's active area).
+Id 5 selects the 1600 by 1024 timing in both PROMs (established for each); that the O2 PROM's third name is the 1600SW follows from that timing and the patch's release note (inferred). If the X server indexes by id minus one, ids 3 and 4 are the SGI Presenter (1024 by 768) and Presenter 1280 (1280 by 1024) panels, which is the PROM's own mapping of ids 3 and 4 to those sizes (inferred; the indexing was not read).
+Ids 1 and 2 would then be the two earlier suppliers' panels; the O2 PROM treats id 2 like id 3. No id above 5 is named by any source.
+
 So ids 3 and 4 are acted on by the PROM alone and would put the 1600 by 1024 timing onto a smaller panel under NT's HAL and miniport; ids 1, 2, 6 and 7 are
-invisible to the PROM and look like the 1600SW to NT. No board, panel, document or software names a panel with any id other than 5 (the guides and the
-ColorLock guide know only the 1600SW), so what 3 and 4 were (a prototype, a different supplier) is unknown. Established for the three programs' behaviour; inferred for the consequence above.
+invisible to the PROM and look like the 1600SW to NT. No Cobalt board, guide or program names a panel with any id other than 5 (the guides and the
+ColorLock guide know only the 1600SW); the O2 files above name 3 and 4 (inferred to be the same ids here), so the 1024 by 768 and 1280 by 1024 panels were most likely the SGI Presenter pair, and nothing names ids 1, 2, 6 and 7 for Cobalt. Established for the three programs' behaviour; inferred for the consequence above.
 
 ## Mode table
 
