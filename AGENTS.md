@@ -4,6 +4,8 @@ This project reverse-engineers the graphics of the SGI Visual Workstation 320 an
 
 ## 1. Scope and sources
 
+IRIX source rules: `retools/docs/irix-source.md`.
+
 The primary source is SGI's Windows graphics stack: the OpenGL driver `sgcoicd`, the display driver `sgcodd`, the miniport `sgcomp`, and from Windows 2000 the frame buffer pair `sglfb` and `sgibvid`. Linux (`sgivwfb`, the visws platform code) is secondary. Public documents are the SGI datasheet and product guide and the trade-press articles listed in [references/documents/INDEX.md](references/documents/INDEX.md).
 
 Out of scope here, covered in the sibling [chips](https://github.com/jamesbraid/chips) repository: the platform around the graphics (the Cobalt memory controller, interrupt controller and CPU interface, the Lithium bridges, the Windows HAL, the PROM and the boot path). Cite those pages by link; do not copy them.
