@@ -1,0 +1,26 @@
+{
+  "family": "SGI Visual Workstation 320 and 540 (Cobalt and Arsenic)",
+  "siblings": {"crime": "../crime", "kona": "../kona"},
+  "docs": {
+    "prose": ["devices/*/*.md", "software/*/*.md", "references/*.md", "references/documents/INDEX.md"],
+    "headers": ["generated/c/*.h"],
+    "tables": [],
+    "index": ["AGENTS.md", "README.md", "references/windows-files.md", "COVERAGE.md", "questions/README.md"],
+    "dumps": [],
+    "skip": ["generated/inventory/*", "devices/*/registers.md", "devices/README.md", "software/README.md"]
+  },
+  "prepare": [],
+  "binaries": [
+    {"group": "miniport", "role": "board-kernel-driver", "paths": ["nt4-5.2.4/sgcomp.sys", "w2k-5.2.4/sgcomp.sys", "oem-1999-04/sgcomp.sys"]},
+    {"group": "display-driver", "role": "board-display-driver", "paths": ["nt4-5.2.4/sgcodd.dll", "w2k-5.2.4/sgcodd.dll", "oem-1999-04/sgcodd.dll"]},
+    {"group": "opengl-driver", "role": "board-opengl-driver", "paths": ["nt4-5.2.4/sgcoicd.dll", "w2k-5.2.4/sgcoicd.dll", "oem-1999-04/sgcoicd.dll", "ssk-5.1/sgcoicd.dll"]},
+    {"group": "display-tabs", "role": "board-control-panel", "paths": ["nt4-5.2.4/sgcotab.cpl"]},
+    {"group": "boot-video", "role": "board-display-driver", "paths": ["w2k-rtm/sgibvid.dll", "xp-2223/sgibvid.dll", "w2k-rtm/sglfb.sys", "w2k-rtm/sglfb.dll", "w2k-rc3/sglfb.dll"]},
+    {"group": "hal", "role": "board-hal", "paths": ["oem-1999-04/halborg.dll", "xp-2223/halborg.dll"]},
+    {"group": "panel-tools", "role": "board-panel-tool", "paths": ["nt4-5.2.4/sgiFP.dll", "w2k-5.2.4/sgiFP.dll", "oem-1999-04/sgiFP.dll", "ssk-5.1/sgiFP.dll", "ssk-5.1/ColorLock.exe", "ssk-5.1/CLDetect.exe", "ssk-5.1/sssgipwr.scr"]},
+    {"group": "video-capture", "role": "board-kernel-driver", "paths": ["dmedia-5.2.2/sgilivid.sys"]},
+    {"group": "setup-loader", "role": "board-loader", "paths": ["w2k-rtm/arcsetup.exe"]},
+    {"group": "firmware", "role": "board-firmware", "paths": ["firmware/prom-1.0006.bin", "firmware/prom-1.1005.bin"]}
+  ],
+  "exclude": []
+}
