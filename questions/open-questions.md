@@ -286,3 +286,4 @@ Next: the Windows 2000 build of the OpenGL driver, by header constants, only rep
   scalar; the lighting-word specular-only bit (never set by the driver).
 - **Diffuse block instance 1.** The generator's selector is traced (two-sided lighting off and a front or back colour-material face; [triangle path](../software/windows/opengl-triangle-path.md)); what the
   engine does with instance 1 stays inferred (also sets the ambient colour of that side). Settles it: the engine description.
+- **Guest-visible items ranked.** [The gaps page](../software/windows/guest-observable-gaps.md) lists every item an NT 4.0 or Windows 2000 guest can observe that stays unknown, with the driver and address that first reaches it and the route for each; the HAL's interrupt-level writes are in [their page](../software/windows/hal-irql-apic-writes.md#still-unknown-and-what-would-settle-it).

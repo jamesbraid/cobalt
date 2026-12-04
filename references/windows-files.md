@@ -117,6 +117,34 @@ HALBORG.DLL
 | NT 4.0 OEM `halborg.dll` (multiprocessor, built 1999-04-27) | 142,496 | `0926cd500c19401c` |
 | Windows 2000 SP4 `halborg.dll` (5.00.2195.6655, PE time stamp 2003-01-15) | 148,960 | `213b3d9769620378` |
 
+## Platform drivers read for the guest-observable gaps page
+
+The [gaps page](../software/windows/guest-observable-gaps.md) re-reads the entry points of the platform drivers that sit beside the graphics pack, and the HAL files above.
+
+From the SGI Digital Media Software 5.2.2 pack for Windows 2000 (`SGIDMediaSW522w2k.exe`, `data1.cab`, unpacked with `unshield`), the Windows 2000 builds of the platform drivers (the NT 4.0 build of `sgilivid.sys` is listed above):
+
+```files
+Audio_Driver_-_ENU/System32/Drivers/sgisound.sys
+Ust_Driver/System32/Drivers/sgiust.sys
+Jack_Driver/System32/Drivers/sgijack.sys
+Livid_Driver/System32/Drivers/sgilivid.sys
+```
+
+From the SGI IEEE 1394 package (`SgiIeee1394.zip`), the link driver:
+
+```files
+Sgi1394.sys
+```
+
+| File | Size | SHA-256 (first 16 digits) |
+|---|---:|---|
+| Windows 2000 `sgisound.sys` (5.2.2, built 2001-10-29) | 27,168 | `289a9c5f71046b55` |
+| Windows 2000 `sgiust.sys` | 3,696 | `d655217de6cf789c` |
+| Windows 2000 `sgijack.sys` | 20,320 | `7f94ba7d7f768008` |
+| Windows 2000 `sgilivid.sys` | 18,288 | `24baed48907ee4a4` |
+| NT 4.0 `sgilivid.sys` (listed above) | 17,648 | `ecdedddb2ebdaaf8` |
+| `Sgi1394.sys` (1.0, built 1999-06-28) | 85,323 | `9495f8bc5902d7f0` |
+
 ## Files read, with SHA-256 prefixes
 
 | Product and file | Size | SHA-256 (first 16 digits) |
