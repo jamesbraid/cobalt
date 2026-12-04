@@ -34,7 +34,7 @@ engine copy into host memory) or by CPU reads of the aperture windows, listed la
 - Display driver: `pulGetPacket@0x27748` spins on bit 0 of the next ring node before writing into it. `DrvSynchronize@0x2b2ea`
   sends a flush-marker packet (`0x98804000`, no payload), waits for the miniport's last-retired serial, then spins on bit 0 of the last
   node it dispatched. The wait on the serial is `WaitForEvent`; the spin is a plain read.
-- Miniport: none; it writes the bit (sets it by the flush-view store that hands a node over) and never polls it.
+- Miniport: it sets the bit by the flush-view store that hands a node over, and `CoSetGrmPktHeader` (`sgcomp.sys@0x16a82` in Windows 2000, NT 4.0 `0x179e6`) spins on the owner bit of the next node of its own ring when it builds a node with no interrupt flag (`0x16b3e`; NT 4.0 `0x17318`). No other miniport loop polls it ([completion points](icd-completion-points.md)).
 
 **Occlusion result, bit 31. Established for the driver, inferred for the engine.**
 

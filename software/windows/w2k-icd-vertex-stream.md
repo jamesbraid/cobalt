@@ -156,7 +156,7 @@ texture's bind packet up for this context (`@0x6901e1bf`) and, when the bind rec
 leaves without dispatching (`@0x6901dd34`..`0x6901dd3e`, `0x6901dd91`..`0x6901ddc9`). So a bind closes a node when the
 bound texture changes, not on every call. Inferred (control flow of a routine read in part).
 
-**Why a drain.** The table node's link carries the sync flag and its body starts with a flush marker. Software
+**Why a drain.** The link into the table node carries the sync flag, and the ICD's closing chain packet ends with a flush marker (`0x6901e425`); the table node the miniport builds has none ([completion points](../windows/icd-completion-points.md#the-flush-marker-and-the-sync-flag)). Software
 expectation, read as: the engine finishes earlier work before running the table writes. The entries retarget pages that earlier
 draws may still sample, so the contract the driver relies on is that a table or descriptor write applies to the draws after it
 in stream order and not to those before. Inferred (the flags and marker are established; their meaning is not documented).
@@ -171,7 +171,7 @@ The number of binds per frame is the application's; the driver closes one node p
   `0x6903126e`.
 - **Everything `coBindTexture` does besides the dispatch** (multi-level and per-size descriptor slots, the other early exits).
   Route: read the routine in full; the NT 4.0 pages cover the descriptor loop.
-- **What the engine does with the sync flag and the flush marker,** and whether a table write with the values already in
+- **What the engine does with the sync flag and the flush marker** (what the software uses each for is in [the completion points](icd-completion-points.md#the-flush-marker-and-the-sync-flag)), and whether a table write with the values already in
   place has any effect. Route: no shipped software depends on more.
 - **Whether an installer sets `EnableDisplayLists`.** Route: the installers' registry tables in the driver packs.
 - **Which packet or descriptor could make the engine fetch vertices from a host buffer.** Route: none in the shipped software;

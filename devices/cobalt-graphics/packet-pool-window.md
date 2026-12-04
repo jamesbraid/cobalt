@@ -173,6 +173,8 @@ Offset `0x20` of the `0xc0000000` window is pool position 1, and the name says f
 an uncached location after write-combined stores is the usual way to push the stores out; no routine read uses the
 address, so this is a reading of the name and the address, not of any access.
 
+Which other waits depend on rendering having finished, and which only on the node, is in [the completion points](../../software/windows/icd-completion-points.md#the-flush-view-and-the-owner-bit), including why the node view carries all packet data and the flush view only the link word.
+
 ## Still unknown, and what would settle it
 
 - **What decodes `0x80000000` and `0xc0000000`, and whether the flush view differs from the node view in anything but caching.**

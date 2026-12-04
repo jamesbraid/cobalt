@@ -161,6 +161,8 @@ Read at context creation (`@0x69019761`..`0x69019803`): `GLCOSIMPKTCOUNT` (nodes
 default `0x4000`, rounded up to a multiple of 32). The pool allocation is count times size, limited by the miniport to 24
 pools of at most 16 MiB each. The driver does not need four; the number is a default. Established.
 
+What else the software depends on besides the ring node (finish and stop paths, swap, read-back, texture memory, pool growth, timeouts) is in [the completion points](icd-completion-points.md).
+
 ## Still unknown, and what would settle it
 
 - **What starts the engine for ordinary nodes.** The ICD kicks only after a node that asked for an interrupt; the engine
