@@ -45,10 +45,11 @@ driver does the same for its nodes (`0x28f16`, link at `[node+8]`, serial at `[n
 not its own, keeps bits `0x60000000`, writes 0 to `0x10018` and spins until the cleared value has landed (`0x1745c`..`0x17464`),
 queues an event and a deferred routine (`0x17b3e`). The deferred routine runs the engine-stop handler (`0x17752`), which reads
 `0x10000` (position of the node the engine reached, with `0x185c0` as fallback), `0x185c0`, `0x185c8` and `0x185d0`, records the
-stop position, decrements the node's chunk count for a `0x40000000` stop (`0x178b0`..`0x178b9`), and signals the node's events
-selected by its wait mask (`0x179cf`..`0x17a41`: six `KeSetEvent` calls). It then picks the next node to run and writes the start
-word (`0x17a4f`..`0x17a5b`). The interrupt mask written at start-up is `0x60000000` (`CoInitHw`, `0x169cb`), so both stop causes are
-enabled. Nothing else in the miniport signals a completion event. Established for the code; which stop cause an interrupt flag
+stop position, decrements the node's chunk count (`0x178b0`..`0x178b9`) for a `0x40000000` stop, and only when `[edi+0xf4]` is 1
+(`0x178a7`..`0x178ae`), and signals the node's events selected by its wait mask (`0x179cf`..`0x17a41`: six `KeSetEvent` calls).
+The handler's tail (`0x17a4f`..`0x17a62`) only calls `0x18094` and `0x15e36`. The start-word store is at `0x17965`, on the path
+taken when the call at `0x177ca` returns zero; that path exits at `0x17a64` without a restart. The interrupt mask written at
+start-up is `0x60000000` (`CoInitHw`, `0x169cb`), so both stop causes are enabled. Nothing else in the miniport signals a completion event. Established for the code; which stop cause an interrupt flag
 raises, and what the cause bits mean to the engine, is inferred
 ([link word flags](../../devices/cobalt-graphics/graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine)).
 
@@ -89,20 +90,20 @@ The request word `gc+0x2e2c8` is stored by no routine, so its flush-marker overr
 
 | Path | What the software waits for before it reads or proceeds | Where | Grade |
 |---|---|---|---|
-| `glFinish`, and the finish-class closes above | The stop interrupt for the node after the closed one. The ICD first waits for that next ring node's owner bit (ladder, then escape `0x62`), then sends escape `0x4c` with the node's position (`0x69019b2c`); if the reply is exactly 1 it sleeps on the `waitobj` event with no timeout (`push -1`, `0x69019b4f`..`0x69019b57`); any other reply, including a refusal, returns without waiting | `0x6901bd90`..`0x6901bd9d`, `0x69019b2c`..`0x69019b61` | established |
+| `glFinish`, and the finish-class closes above | The stop interrupt for the node after the closed one. The ICD first waits for that next ring node's owner bit (ladder, then escape `0x62`), then sends escape `0x4c` with the node's position (`0x69019b2c`); if the reply is exactly 1 it sleeps on the finish event (`waitobj`) with no timeout (`push -1`, `0x69019b4f`..`0x69019b57`); any other reply, including a refusal, returns without waiting | `0x6901bd90`..`0x6901bd9d`, `0x69019b2c`..`0x69019b61` | established |
 | Request `3` against `0xb` | Same wait; `0xb` also stores the flush marker first (`0x6901bbc3`) | `0x6901bbbe`..`0x6901bbc9` | established |
 | Escape `0x4c` in the miniport | Sets bit 1 of the node's wait mask; the event is signalled when the engine stops at that position with the chunk count at zero | `0x17752`, escapes page | established for the signalling, inferred for the "drop complete" rule (the drop routine was read from the NT 4.0 pages, not re-read in Windows 2000) |
 | Swap (`__glCoIcdSwapBuffers`, `0x69019b62`) | Nothing. Closes with request 2, queues escape `0x48` and returns. When the context has no back buffer (`gc+0x245a` zero) it calls `glFinish` instead (`0x69019bb0`). After more than `CO_GL_DROPLIMIT` queued swap, clear and unbind escapes the wrapper sets a flag and sends a finish (`0x690199e6`..`0x690199ff`, `0x69019a7b`..`0x69019a9e`) | `0x69019b62`..`0x69019c22`, `0x69019924` | established (the flag's name is inferred) |
 | Swap, miniport side | The tile flip is a CPU action in the retrace deferred routine: it writes the display's alternate tile list and exchanges the miniport's tile records, and the engine's table is re-sent at the next node load ([tile flip](nt-swap-tile-flip.md)). It runs after the stop for the chunk held before the swap, so the picture shown after the next blank is the buffer the engine has stopped writing | NT 4.0 `0x17d12` | established for the order (page), inferred that the stop implies the frame is complete |
 | Clear (`glClear`, `0x6904775c`) | Nothing: request 0 close (`0x69047895`), escape `0x4e` queued (`0x69047869`); the host-side clear variant closes with 2 (`0x690477e1`) | | established |
-| Occlusion and instrument reads (bit 31) | The node's owner bit, nothing more. The ICD tags the node (`[record+0x20]`), and `DispatchCurrentPkt` calls the occlusion routine `0x690439c9` after its ring wait has seen the bit clear (`0x6901bda2`..`0x6901bdb0`), which reads bit 31 of the same dword. The three instrument routines close with request 4 and neither wait nor sleep | `0x6901bd0f`..`0x6901bdb0`, [read-backs](engine-readbacks.md#1-the-packet-nodes-first-dword) | established; this is the only reader of drawn state that waits on nothing but the owner bit |
+| Occlusion and instrument reads (bit 31) | The node's owner bit, nothing more. The ICD tags the node (`[record+0x20]`), and `DispatchCurrentPkt` calls the occlusion routine `0x690439c9` after its ring wait has seen the bit clear (`0x6901bda2`..`0x6901bdb0`) and only when the tag byte at `[record+0x20]` is non-zero (`0x6901bda8`..`0x6901bdae`). The routine reads bit 31 of the same dword. The three instrument routines close with request 4 and neither wait nor sleep | `0x6901bd0f`..`0x6901bdb0`, [read-backs](engine-readbacks.md#1-the-packet-nodes-first-dword) | established; this is the only reader of drawn state that waits on nothing but the owner bit |
 | `glReadPixels`, accumulation reads, copy to host | A finish-class close, then the host converter. The three tile-to-host routines call the transfer (`0x6903c551`) and then close with `0xb` before reading: `0x6903c4ff` calls the converter pointer `gc+0x2db78` after it (`0x6903c529`); `0x6903c863` calls `0x6903e966` after it (`0x6903c87d`). The transfer's own per-chunk finish needs `GLCOFORCEPIXSPAN` (default 0, the word at `0x690f37c8` is read from that variable and clamped to 0, `0x69037ff4`..`0x6903801f`) | `0x6903c4ff`..`0x6903c8a6` | established for the three routines; that every span reader and accumulation read reaches them was taken from [the earlier page](opengl-swap-points-formats-faces.md#cpu-reads-of-colour-and-depth) and not re-read here |
 | Copy to texture, `glCopyPixels` | Engine copy between buffers, no host read, no finish in the copy routine | page, `0x6903ce87` NT 4.0 | established (page), the Windows 2000 copy not re-read |
 | CPU access to colour, depth or stencil by the OpenGL driver | None exists. The ICD receives a CPU address only from the pool replies (`0x41`, `0x63`); its imports contain no mapping, DirectDraw or video-memory call, and a screen destination is answered by the display driver with a position so the ICD writes engine packets that address it | imports, `0x69019761`, escape `0x4f` | inferred (absence in a whole import list and in the escape replies) |
 | GDI and DirectDraw CPU access to the surfaces | `DrvSynchronize`: the DDI hook table entry 0x26 points at `0x2c794` (Windows 2000, table word at `0x3618c`) and `0x2b2ea` (NT 4.0, `0x340a4`). When work is outstanding (`[ppdev+0xc8]`) it stores the flush marker, pads to 32 bytes and dispatches with request 2, which writes link `7` (owner, interrupt, sync) and sets the outstanding-sync bit (`0x28f16`, `0x2904d`..`0x29099`); then asks the miniport to wait for the serial just below the next one (call through `[edx+0x38]` with 3, serial, 1: `0x2c7e8`..`0x2c7f9`); then spins with no limit on bit 0 of the last node dispatched (`0x2c801`..`0x2c807`) | `0x2c794`..`0x2c819` | established. W2K has 28 call sites, NT 4.0 has 27 (`0x2c854`... `0x31ca9`); `DdLock` calls it (NT 4.0 `0x1fd17`; the Windows 2000 call is `0x1fc01`, in a routine with the same neighbouring calls, inferred). That GDI calls the hook before drawing on the surface itself is the DDI's contract, not read here (inferred) |
 | `FillRect` in the ICD | A GDI call on the window's device context (`0x690183bc`), so it goes through the display driver and its own queue | `0x6901838b`..`0x690183c8` | established for the call, its purpose unread |
 
-Two things the table implies for a model that renders later:
+Two things the table implies for a design that renders later:
 
 1. Every path that lets the CPU read pixels in host memory goes through a link-`3`, link-`7` or sync node and its stop or its
    serial. None of them reads pixels after an owner-bit clear alone, except occlusion.
@@ -151,7 +152,7 @@ Established for the Windows 2000 reads, not for the compile path.
   routine at `[gc+0xc]`; callers `0x690339f3`, `0x69033f4f`).
 - Replaying a list re-chains every recorded node: for each node it waits for that node's owner bit (`0x69062893` calls
   `0x69061604`), rewrites the link and serial, and stores the link through the flush view (`0x69062893`..`0x690628bc`). So a
-  recorded node is rewritten only after the engine has finished reading its previous incarnation, which for a model that keeps pointers
+  recorded node is rewritten only after the engine has finished reading its previous incarnation, which for a design that keeps pointers
   into recorded nodes means the vertex data of a replayed list must have been copied before the owner bit cleared.
 
 ## 3. Pool growth and table rewrites in flight
@@ -285,9 +286,10 @@ four permanent windows (`0x80000000`, `0x82000000`, `0x85000000`, `0x87000000`, 
 `0x80000000` block; the flush view lies in the `0xc0000000` block, outside all four. Established for the two physical ranges. That
 both decode to the same pool bytes is inferred from the drivers' need, as before.
 
-**Which view do the polls read? The node view.** `CoWaitForPacket` (`0x6901c6c1`, `0x6901c734`), the ladder loops in
-`DispatchCurrentPkt` and `waitForPacket`, and the bare spin (`0x6901bccf`) load the node pointer from the ring record (`[record]`,
-the node-view address) and test bit 0 of its first dword. For a ring placed at pool offset `0x2a000` the polls are at `0x8002a000`, `0x8002e000`, `0x80032000` and `0x80036000`: four nodes of `0x4000` bytes through the node view. The owner
+**Which view do the polls read? The node view.** `CoWaitForPacket` (`0x6901c6c1`, `0x6901c734`, in the routine at `0x6901c6b0`)
+reads the node pointer the caller passes in `edx` (callers `0x6901e4d5` and `0x6901e56f`), not one loaded from the ring record. The ladder loops in `DispatchCurrentPkt` and
+`waitForPacket`, and the bare spin (`0x6901bccf`), load the node pointer from the ring record (`[record]`, the node-view address)
+and test bit 0 of its first dword. For a ring placed at pool offset `0x2a000` the polls are at `0x8002a000`, `0x8002e000`, `0x80032000` and `0x80036000`: four nodes of `0x4000` bytes through the node view. The owner
 stores are the flush-view ones (`0xc002a000` and so on). There is no conflict with the earlier statement: reads through one view,
 the set through the other. Established for the code.
 
@@ -295,9 +297,11 @@ the set through the other. Established for the code.
 ICD, by whole-file scan of the five users of `gc+0x2e294` and the bind record's flush offset, are: initialisation of each node's dword 0 to 0
 (`0x69019db1`), `DispatchCurrentPkt` (`0x6901bcb8`), the bind dispatcher for the ring node and for the jump node
 (`0x6901e499`, `0x6901e566`), and the display-list close (`0x6906283b`, `0x690628bc`); every one stores the link word, which the same routine
-has already stored at node dword 2 through the node view. The display driver's `0x28f16` does the same (`[esi+eax*4]`, after zeroing dword 0
+has already stored at node dword 2 through the node view. The stores at `0x6901bcb8`, `0x6901e499` and `0x6901e566` address
+`[node + index*4]`. That they reach the flush view is inferred: the index's origin (the escape reply at `0x69019859` and bind
+record `+0x1c`) was not traced. The display driver's `0x28f16` does the same (`[esi+eax*4]`, after zeroing dword 0
 and storing dword 2 and the serial through the node view), and the miniport's `CoSetGrmPktHeader` stores the link at
-`[flushbase + (node - base)]` (`0x16b19`), its fence-node ender stores link `3` at the flush base (`0x17266`). Established for these sites. The packet data, the chain
+`[flushbase + (node - base)]`, where `flushbase` is the flush-view base (`0x16b19`), its fence-node ender stores link `3` at the flush base (`0x17266`). Established for the other sites, inferred for the three above. The packet data, the chain
 packet, the padding and the link copy at dword 2 are node-view stores. So the node view is the only path for data and the flush view
 is the last, single-dword store of a node.
 
@@ -313,7 +317,7 @@ software: the interrupt mask enables both stop causes, the miniport restarts aft
 arrives after the engine idled. So an engine that notices a new node at the flush-view store works, an engine that waits for the 10 ms
 tick or a kick works (slowly), and an engine that never re-checks would hang the ICD's wait.
 
-**Conclusion for a model.** The node views can be ordinary memory that holds all packet data and the link copy; the one thing
+**Conclusion for a design that renders later.** The node views can be ordinary memory that holds all packet data and the link copy; the one thing
 that must hold is that the flush-view store of the link word lands in dword 0 of the same node as the node view shows, after every
 earlier store of that node, and that it publishes the node. Treating that store as the doorbell that wakes the engine is a legal
 strengthening, because the software already has a slower restart path; it is not something the software is shown to need. The
