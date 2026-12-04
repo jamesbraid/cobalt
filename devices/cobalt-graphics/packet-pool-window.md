@@ -18,7 +18,7 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
   table at 1 MiB per entry. A second window at `0xc0000000` + the same offset (the "flush view") must reach the same
   bytes. Inferred (the drivers are the only witness; no document describes the decode).
 - **Remaps per frame.** None by the CPU-side drivers. The pool's table entries are written at start-up and, at most 16 times in
-  all, when the pool grows. Established (every store into the table and descriptor windows listed below).
+  all, when the pool grows. Inferred (a whole-file scan for stores into the table and descriptor windows, listed below; not every helper's arguments were traced).
 - **Plain RAM-backed window.** Sufficient for every ordering the driver depends on, if both views alias the same bytes and
   the owner-bit store is made visible after the stores before it. Inferred, with the conditions in
   [the last section](#what-a-plain-ram-backed-window-has-to-provide).
@@ -48,7 +48,7 @@ the pool is one contiguous RAM range. Established (the stores).
 **The pool grows by tiles. Established** (`@0x153f8`, read in full). While the tile count is below 16 it asks the tile
 allocator (`@0x1ad52`) for one more 256-page tile, stores its frame number in the tile list and in table entry
 `count` (`@0x15455`), and zeroes the tile through the window (`@0x1545c`..`0x1546d`). Tiles added this way come from the
-allocator, not from bank 0, so a pool larger than its bank is **not** one RAM range; an emulator has to follow the table
+allocator, not from bank 0, so a pool larger than its bank is **not** one RAM range; a reader of the pool has to follow the table
 entries rather than assume `base + offset`. Which routines call it, and how often in a run, was not traced.
 
 **The pool is a linear 256-page tile. Inferred.** The pool's buffer record has width 0, row length 1 and 256 pages per
@@ -59,7 +59,7 @@ the window offset is the byte offset. The engine's reading of the descriptor is 
 ## The CPU windows
 
 **Four kernel mappings. Established** (`pCoInitializePacketPool`). `MmMapIoSpace` of `0x1000000` bytes at physical
-`0x80000000`, `0x82000000`, `0x85000000` and `0x87000000` (`@0x151d1`, `0x1520c`, `0x15244`, `0x15278`), each first with caching
+`0x80000000`, `0x82000000`, `0x85000000` and `0x87000000` (calls `@0x151e1`, `0x15219`, `0x15251`, `0x15285`), each first with caching
 type 2 and, if that returns null, type 0. Type 2 is `MmWriteCombined` and 0 is `MmNonCached` in the Windows DDK's
 `MEMORY_CACHING_TYPE`, so the miniport asks for write-combined and accepts uncached. The window address is
 `0x80000000 | id << 24` ([engine page](graphics-engine.md#cpu-aperture-windows-at-0x80000000)), so these are descriptor ids 0, 2, 5
@@ -74,7 +74,7 @@ and 7.
 is a 4 KiB frame number, and the low 20 bits index inside that tile. Nothing else in the stack describes the decode. The
 other windows are tiled rasters (8192-byte lines, 64 KiB tiles) and are not plain RAM views.
 
-**Granularity and remap rate. Established.** The only stores into the table window (`0x8000`..`0xbffc`) and descriptor
+**Granularity and remap rate. Inferred (whole-file store scan).** The only stores into the table window (`0x8000`..`0xbffc`) and descriptor
 window (`0xc000`..`0xc1fc`) in `sgcomp.sys` are:
 
 | Where | What |
@@ -102,7 +102,7 @@ position and flush distance at `gc+0x2e288`, `0x2e28c`, `0x2e290` and `0x2e294` 
 word and an occlusion tag byte. Every node starts with the owner bit clear and a running serial in dword 3 from 0.
 
 **Two mappings of the same pool pages. Established** (Windows 2000 miniport, mapping routine with the section name
-`\Device\PhysicalMemory`, `@0x14a89`..`0x14ae3`; a node of the miniport's own, pool tag `RtnP`, `@0x13411`, `@0x1342f`).
+`\Device\PhysicalMemory`: `ZwOpenSection@0x14a89`, then `ZwMapViewOfSection@0x14ab4` (protection 0x404) and `@0x14ae3` (protection 4); a node of the miniport's own, pool tag `RtnP`, `@0x13411`, `@0x1342f`).
 `ZwMapViewOfSection` into the calling process, inherit disposition 2, from the section offsets `0x80000000 + X` (**node
 view**) and `0xc0000000 + X` (**flush view**). The node view is read-write plus write-combine (protection `0x404`,
 `PAGE_WRITECOMBINE` is `0x400`); the flush view is plain read-write (`4`). The NT 4.0 5.2.4 build has no `0x404` and
@@ -123,9 +123,9 @@ Unknown.
 ([vertex stream](../../software/windows/w2k-icd-vertex-stream.md#why-a-texture-bind-closes-a-node)), both read in full, hand a
 node over this way. The display-list compiler's closer was not read in the Windows 2000 build. Established.
 
-1. Stores packet dwords through the node view at the write pointer `gc+0x2e29c`, which it keeps in memory and reloads for
-   each store.
-2. Optionally stores the flush marker `0x98804000` first (request bit 3).
+1. Before the close, the drawing code has stored the packet dwords through the node view at the write pointer
+   `gc+0x2e29c`, which it keeps in memory and reloads for each store. The closer's own first store is step 2.
+2. Optionally stores the flush marker `0x98804000` (`@0x6901bbc3`, request bit 3).
 3. Stores the chain packet: header `0x97000040`, a dword with the next node's position and serial bits 19:12 plus `0x800`,
    a dword with this node's position and serial bits 11:0.
 4. Pads with zero dwords to a 32-byte boundary.
@@ -176,7 +176,7 @@ address, so this is a reading of the name and the address, not of any access.
 ## Still unknown, and what would settle it
 
 - **What decodes `0x80000000` and `0xc0000000`, and whether the flush view differs from the node view in anything but caching.**
-  No shipped software, document or patent read describes the decode. A model chooses: both windows alias the pool through
+  No shipped software, document or patent read describes the decode. Any reading consistent with the driver works: both windows alias the pool through
   the table. Next: nothing shipped decides it; a register capture is not available.
 - **The effective memory type of each view on the machine.** Needs the MTRRs the Windows 2000 kernel programs for the range and
   whether it uses the page attribute table on a Pentium II. Route: the kernel's `MmMapIoSpace` and physical cache-type code, not

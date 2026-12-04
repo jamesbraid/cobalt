@@ -24,7 +24,7 @@ the memory the nodes live in is in [the pool page](../../devices/cobalt-graphics
 ## Address map
 
 The Windows 2000 file has no symbols. Each row was matched to the NT 4.0 5.2.4 routine of the same body by instruction
-sequence (immediates and branch targets ignored); the NT 4.0 name is the vendor's.
+sequence (immediates and branch targets ignored); the NT 4.0 name is the vendor's, from the debug symbols (`.dbg` and `.pdb`) shipped beside the NT 4.0 driver; see [nt-opengl-icd.md](nt-opengl-icd.md).
 
 | Routine | NT 4.0 | Windows 2000 |
 |---|---|---|
@@ -166,7 +166,7 @@ pools of at most 16 MiB each. The driver does not need four; the number is a def
 - **What starts the engine for ordinary nodes.** The ICD kicks only after a node that asked for an interrupt; the engine
   is expected to keep walking nodes handed over later. Whether the hardware notices a new owner bit by re-polling (the start
   word's idle count is 2), by a flush-view store, or only at a kick is not known. Route: no shipped software or document
-  depends on more; a model must walk until it finds a clear bit and poll again.
+  depends on more; the driver's wait walks until it finds a clear bit and polls again.
 - **Which routines call the miniport's scheduler timers that start an unkicked node,** and their periods. Route: the timer routines
   in `sgcomp.sys` (`CoProcessTimeoutEvent` and the registry-driven idle values).
 - **The seven call sites whose request was not read:** `0x69047895` and `0x69047bcd` (they OR a context word into the request)

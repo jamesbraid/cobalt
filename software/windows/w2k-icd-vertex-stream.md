@@ -100,7 +100,7 @@ zero when the key or value is absent. Whether any installer writes the value was
 
 **Vertex arrays are host work. Established** for the 52 header values: none carries a base address, stride or count for
 vertices, the vertex ports take their values inline, and `__glCoPickVertexArraysProc` selects host routines
-([draw-and-buffers.md](../../devices/cobalt-graphics/draw-and-buffers.md#display-lists-and-arrays)). Whether the engine could
+([draw-and-buffers.md](../../devices/cobalt-graphics/draw-and-buffers.md)). Whether the engine could
 fetch vertices through a host-buffer descriptor, and how, is unknown: nothing in the shipped software does it.
 
 **Could the driver store vertices anywhere but the pool?** No: the engine fetches packets by position in the pool. The
@@ -172,7 +172,7 @@ The number of binds per frame is the application's; the driver closes one node p
 - **Everything `coBindTexture` does besides the dispatch** (multi-level and per-size descriptor slots, the other early exits).
   Route: read the routine in full; the NT 4.0 pages cover the descriptor loop.
 - **What the engine does with the sync flag and the flush marker,** and whether a table write with the values already in
-  place has any effect. Route: no shipped software depends on more; a model chooses.
+  place has any effect. Route: no shipped software depends on more.
 - **Whether an installer sets `EnableDisplayLists`.** Route: the installers' registry tables in the driver packs.
 - **Which packet or descriptor could make the engine fetch vertices from a host buffer.** Route: none in the shipped software;
   recorded as an open fact, not a gap.
