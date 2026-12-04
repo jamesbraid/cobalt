@@ -286,7 +286,7 @@ four permanent windows (`0x80000000`, `0x82000000`, `0x85000000`, `0x87000000`, 
 `0x80000000` block; the flush view lies in the `0xc0000000` block, outside all four. Established for the two physical ranges. That
 both decode to the same pool bytes is inferred from the drivers' need, as before.
 
-**Which view do the polls read? The node view.** `CoWaitForPacket` (`0x6901c6c1`, `0x6901c734`, in the routine at `0x6901c6b0`)
+**Which view do the polls read? The node view (inferred from the pointer's source and the polled addresses).** `CoWaitForPacket` (`0x6901c6c1`, `0x6901c734`, in the routine at `0x6901c6b0`)
 reads the node pointer the caller passes in `edx` (callers `0x6901e4d5` and `0x6901e56f`), not one loaded from the ring record. The ladder loops in `DispatchCurrentPkt` and
 `waitForPacket`, and the bare spin (`0x6901bccf`), load the node pointer from the ring record (`[record]`, the node-view address)
 and test bit 0 of its first dword. For a ring placed at pool offset `0x2a000` the polls are at `0x8002a000`, `0x8002e000`, `0x80032000` and `0x80036000`: four nodes of `0x4000` bytes through the node view. The owner
@@ -308,12 +308,13 @@ is the last, single-dword store of a node.
 **Does the engine notice a chained node from the previous node's link alone? Unknown; the software tolerates both.** The ICD chains
 ordinary nodes without a kick. The miniport gives three things that restart an idle engine: the start word (`0x10000`: position
 `<< 12` | idle count `[dev+0xbd0]` | `0x800`; `CoInitHw` sets the idle count to 2 at `0x1695b` and writes the idle word `0xfffff040` at `0x169b3`),
-the doorbell `0x10008 = 0x400` (`0x17b22`, `0x18642`, `0x1891c`) from the 10 ms idle tick and from the kick escape, and a restart after every
-stop (`0x17a4f`). What the engine does at a link whose target's owner bit is not set (re-poll, how many times, timeout) is not
+the doorbell `0x10008 = 0x400` (`0x17b22`, `0x18642`, `0x1891c`) from the 10 ms idle tick and from the kick escape, and, after a stop, the calls at `0x17a4f`
+(to `0x18094` and `0x15e36`), which are inferred to start the next queued node; the start-word store in the stop handler itself is only on
+the path at `0x17965`. What the engine does at a link whose target's owner bit is not set (re-poll, how many times, timeout) is not
 documented by anything read: the idle count is a field the miniport writes and never reads back, and no published document names
 it ([the 1997 patent](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) describes a polling engine that waits at the next packet, which agrees
 and does not describe Cobalt). Inferred that a bounded re-poll then idle, with a stop cause for "ran out of owned nodes", fits the
-software: the interrupt mask enables both stop causes, the miniport restarts after every stop, and the periodic tick covers a node that
+software: the interrupt mask enables both stop causes, the stop handler's tail calls appear to start the next node, and the periodic tick covers a node that
 arrives after the engine idled. So an engine that notices a new node at the flush-view store works, an engine that waits for the 10 ms
 tick or a kick works (slowly), and an engine that never re-checks would hang the ICD's wait.
 
