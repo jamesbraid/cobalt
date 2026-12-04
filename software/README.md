@@ -8,6 +8,7 @@
 |---|---|---|
 | [engine-clip-degenerate-and-line-ends.md](windows/engine-clip-degenerate-and-line-ends.md) | What the drivers expect of clipping, degenerate primitives and line ends | Five questions about engine behaviour that the drivers' packet streams bear on: whether the window-parameter clip... |
 | [engine-readbacks.md](windows/engine-readbacks.md) | What the Cobalt drivers read back from the engine | Every place the OpenGL driver (`sgcoicd.dll`), the display driver (`sgcodd.dll`) and the miniport (`sgcomp.sys`)... |
+| [hal-irql-apic-writes.md](windows/hal-irql-apic-writes.md) | How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register | What every raise and lower of the interrupt level costs in the Visual Workstation's own HAL (`halborg.dll`): how... |
 | [icd-completion-points.md](windows/icd-completion-points.md) | Where the Windows drivers depend on rendering having finished | Every place the OpenGL driver (`sgcoicd.dll`), the miniport (`sgcomp.sys`) and the display driver (`sgcodd.dll`) of... |
 | [nt-display-driver-video.md](windows/nt-display-driver-video.md) | The NT 4.0 display driver's video and 2D routines | What the display driver `sgcodd.dll` 5.2.4 (NT 4.0 pack, 299,696 bytes, the files list has its hash) does in its... |
 | [nt-opengl-icd.md](windows/nt-opengl-icd.md) | The NT 4.0 OpenGL driver `sgcoicd.dll` 5.2.4 | How the OpenGL installable client driver (ICD) is built, how its symbols were applied, and where its packet emitters... |

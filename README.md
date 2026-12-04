@@ -36,6 +36,7 @@ inferred or unknown.
   emits, interrupts.
 - **Windows drivers:** what the NT 4.0 miniport, display driver and OpenGL driver do, and the Windows 2000 boot video
   and frame buffer drivers.
+- **HAL interrupt-level writes:** [how often the NT 4.0 and Windows 2000 HALs write the local APIC task priority register](software/windows/hal-irql-apic-writes.md).
 
 Pages are under [devices/](devices/README.md) and [software/](software/README.md). The platform around the graphics
 (memory controller, interrupt controller, Lithium bridges, HAL, PROM, boot path) is in

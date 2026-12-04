@@ -26,6 +26,10 @@ Public documents this workspace reads, by title and public URL only. Nothing her
 - "SGI Linux Environment 1.0 Source CD": `SRPMS/kernel-2.2.5-15SGI_3.src.rpm` (SHA-256 `afe7ac937f800e3fcaf7cb2529709ac6966b005d352fc19496a285df1ce04747`), whose `linux-2.2.5.tar.bz2` holds `drivers/video/sgivwfb.c`.
 - Linux Visual Workstation project (SourceForge), the 2.2.10 kernel `linux-visws-sf-la2210.vw` and its `visws.2210.28jul99` patch of the same frame buffer driver.
 
+## Processor documentation
+
+- "Intel Architecture Software Developer's Manual, Volume 3: System Programming Guide", Intel order number 243192 (Pentium II era): the local APIC chapter, Task Priority Register and End-Of-Interrupt sections (printed pages 7-31 to 7-33). Library `datasheets/intel-pentium2-sdm-vol3-system-programming.pdf`.
+
 ## Patents
 
 Silicon Graphics patents of the same period, read as family context only: none names Cobalt, the Visual Workstation or any

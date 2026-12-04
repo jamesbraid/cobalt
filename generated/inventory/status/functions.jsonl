@@ -21,11 +21,26 @@
 {"doc":"devices/cobalt-graphics/display-engine.md#the-panels-four-devices","grade":"named-only","row":4253,"section":"The panel's four devices","state":"To do"}
 {"doc":"devices/cobalt-graphics/display-engine.md#the-panels-four-devices","grade":"named-only","row":4260,"section":"The panel's four devices","state":"To do"}
 {"doc":"devices/cobalt-graphics/display-engine.md#the-panels-four-devices","grade":"named-only","row":4261,"section":"The panel's four devices","state":"To do"}
-{"doc":"software/windows/w2k-xp-compatibility.md#the-files","grade":"named-only","row":4321,"section":"The files","state":"To do"}
-{"doc":"software/windows/w2k-xp-compatibility.md#the-files","grade":"named-only","row":4324,"section":"The files","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":4273,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4274,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4275,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":4276,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":4277,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":4311,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":4312,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":4321,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4322,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":4324,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4327,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4328,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4329,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4382,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4422,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":4423,"section":"Per routine","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#3-would-the-windows-2000-builds-load-on-windows-xp-32-bit-unchanged","grade":"named-only","row":4428,"section":"3. Would the Windows 2000 builds load on Windows XP (32-bit) unchanged?","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#2-what-sgcomp-and-sgcodd-need-from-the-hal-and-the-nt-driver-model","grade":"named-only","row":4527,"section":"2. What `sgcomp` and `sgcodd` need from the HAL and the NT driver model","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#2-what-sgcomp-and-sgcodd-need-from-the-hal-and-the-nt-driver-model","grade":"named-only","row":4649,"section":"2. What `sgcomp` and `sgcodd` need from the HAL and the NT driver model","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":4673,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
 {"doc":"software/windows/nt-opengl-icd.md#entry-points","grade":"named-only","row":5114,"section":"Entry points","state":"To do"}
 {"doc":"software/windows/nt-opengl-icd.md#entry-points","grade":"named-only","row":5121,"section":"Entry points","state":"To do"}
 {"doc":"software/windows/nt-opengl-icd.md#entry-points","grade":"located","row":5122,"section":"Entry points","state":"Partial"}
@@ -111,11 +126,30 @@
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17277,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17282,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17283,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}
-{"doc":"software/windows/w2k-xp-compatibility.md#the-files","grade":"named-only","row":17379,"section":"The files","state":"To do"}
-{"doc":"software/windows/w2k-xp-compatibility.md#the-files","grade":"named-only","row":17382,"section":"The files","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":17354,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17355,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17356,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":17357,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":17358,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17368,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":17372,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#short-answers","grade":"named-only","row":17373,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":17379,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17380,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":17382,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17385,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17386,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17387,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17390,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17391,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17393,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17395,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17476,"section":"Per routine","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#per-routine","grade":"named-only","row":17477,"section":"Per routine","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#3-would-the-windows-2000-builds-load-on-windows-xp-32-bit-unchanged","grade":"named-only","row":17487,"section":"3. Would the Windows 2000 builds load on Windows XP (32-bit) unchanged?","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#2-what-sgcomp-and-sgcodd-need-from-the-hal-and-the-nt-driver-model","grade":"named-only","row":17588,"section":"2. What `sgcomp` and `sgcodd` need from the HAL and the NT driver model","state":"To do"}
 {"doc":"devices/cobalt-graphics/framebuffer-driver-floor.md#2-what-sgcomp-and-sgcodd-need-from-the-hal-and-the-nt-driver-model","grade":"named-only","row":17734,"section":"2. What `sgcomp` and `sgcodd` need from the HAL and the NT driver model","state":"To do"}
+{"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":17755,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17795,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17797,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}
 {"doc":"software/windows/w2k-display-drivers.md#windows-2000-display-drivers-for-the-visual-workstation-sgibvid-sglfb","grade":"named-only","row":17811,"section":"Windows 2000 display drivers for the Visual Workstation: sgibvid, sglfb","state":"To do"}

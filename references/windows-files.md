@@ -96,6 +96,27 @@ SGIBVID.DL_
 
 `HALBORG.DLL` is SGI's pre-release XP HAL for the machine; the same name appears in builds 2202 and 2211, and 2223 is the last that carries it. It is the file the chips repository's [build page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-builds/xp-2223.md) reads.
 
+## HAL files read for the IRQL page
+
+The [IRQL page](../software/windows/hal-irql-apic-writes.md) reads the Visual Workstation HAL of two systems.
+
+From the SGI Visual Workstation 320 and 540 Windows NT 4.0 OEM disc set, disc 1 (the same file as on Silicon Graphics Recovery CD-1 v1.1), `\I386\`, April 1999, with its symbol file from the same disc's debug tree:
+
+```files
+HALBORG.DLL
+```
+
+From the Windows 2000 Service Pack 4 install tree, `\I386\`, expanded (the same bytes are in the Professional, Server and Advanced Server trees of one SP4 compilation; the file's own version is 5.00.2195.6655):
+
+```files
+HALBORG.DLL
+```
+
+| File | Size | SHA-256 (first 16 digits) |
+|---|---:|---|
+| NT 4.0 OEM `halborg.dll` (multiprocessor, built 1999-04-27) | 142,496 | `0926cd500c19401c` |
+| Windows 2000 SP4 `halborg.dll` (5.00.2195.6655, PE time stamp 2003-01-15) | 148,960 | `213b3d9769620378` |
+
 ## Files read, with SHA-256 prefixes
 
 | Product and file | Size | SHA-256 (first 16 digits) |
