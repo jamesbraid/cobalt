@@ -99,8 +99,9 @@ Support Folio, the original host, is gone. The driver symbols ship in the packag
   pixel transfer with format conversion and a 4x4 colour matrix (YCrCb to RGB and back), p-buffers, an overlay buffer,
   occlusion instruments, and frame-lock video sync. Established as a feature list (published datasheet); the order of
   the stages is **unknown**; what the OpenGL driver does on the host and what it leaves to the engine is in
-  [draw-and-buffers.md](draw-and-buffers.md#who-does-what). Trade press quotes 7.4 Mtriangles/s and 176 Mpixels/s
-  with trilinear filtering as peaks. Inferred (trade press).
+  [draw-and-buffers.md](draw-and-buffers.md#who-does-what). The published rates, with their conditions, are in
+  [board-data.md](board-data.md#published-performance-figures). The 7.4 M/s row there is in the white paper; the
+  trade-press article was not read, and the 176 M pixels/s figure this line used to cite is not in the white paper.
 - **Frame buffer formats.** The datasheet lists 8-, 16- and 32-bit colour, 16/16 and 32/32 double buffering, and
   1920 by 1200 at 66 Hz in 32-bit RGBA as the largest mode. Established. The display back end exposes three pixel depths
   (8, 16, 32 bits) as a two-bit field; see [display-engine.md](display-engine.md).

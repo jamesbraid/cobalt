@@ -36,6 +36,38 @@ Page numbers are the printed ones.
 **What it does not settle:** every register, packet format and address; which functions run on the host; the unit that
 decodes `0xc8000000`; the engine's use of any header. Nothing in it contradicts a page already here.
 
+## Published performance figures
+
+Every figure here is a published number with its conditions. None was measured in this workspace, and no Quake II
+result was found.
+
+| Figure | Value | Source | Test conditions | Grade |
+|---|---|---|---|---|
+| Fill: smooth-shaded, z-buffered pixels/s | 180 M | white paper, Table 1-2, page 2 | 32-bit colour, 24-bit z, 500 MHz PIII | established as stated; a vendor claim |
+| Texture fill: bilinear mip-mapped, z-buffered pixels/s | 150 M | same | same | same |
+| Texture fill: trilinear mip-mapped, z-buffered pixels/s | 120 M | same | same | same |
+| Pixel transfer, pixels/s | 180 M | same | same | same |
+| Triangles: 25-pixel, smooth-shaded, z-buffered | 3.5 M/s | same | same | same |
+| Triangles: 25-pixel, trilinear textured, z-buffered | 1.5 M/s | same | same | same |
+| Triangles: 1-pixel, lit, smooth-shaded, trilinear, two buffers | 7.4 M/s | same; the row reads "1-pixel lit, smooth-s shaded, 2 buf trils" with no noun after the unit | same | established as printed; "triangles" for "trils" is **inferred** |
+| Vectors: 10-pixel, not anti-aliased / anti-aliased | 7 M/s and 3.5 M/s | same | same | same |
+| Clear rate | 2.7 GB/s | same | same | same |
+| SPECopc ViewPerf 6.1.1, DX-05 composite (DX weighted geometric mean) | 36.21 | [SPEC OPC result, July 1999 issue](https://spec.org/gwpg/pastissues/Jul99/opc.data/SGI/320_550/dx/viewperf.html), test date 6/99 | SGI 320; 550 MHz Pentium III, one CPU; 256 MB RAM; Cobalt with 32 MB graphics memory; Windows NT 4.0 SP4 build 1381; OpenGL 1.1.4.4 SGI; driver 4.1.4; 1024 by 768 for DX-05 (the page's note; its header lists 1280 by 1024); RGBA 8/8/8/8, 16-bit z | established as stated by the SPEC result |
+
+The ten DX-05 tests run between 29.8 and 53.4 frames/s, weighted 2 to 40 percent.
+
+**Not found in the sources checked.**
+
+- Quake II (demo1 or a timedemo) on a 320 or 540: none.
+- The trade-press figures the [overview](README.md) quoted were not read. "SGI Chip Set Powers NT Workstations" (Microprocessor Report,
+  15 February 1999) is not in the Library and was not fetched, so its 176 M pixels/s figure is unverified. The white
+  paper has 180 M pixels/s, not 176 M.
+- Usenet: the Library's public-inbox service refused the connection, so comp.sys.sgi.admin was not searched.
+- Web: the Nekonomicon forum thread on the 320 returned HTTP 404 when fetched. A search snippet from it gave GLQuake and
+  Quake III frame rates on a 320; those are not Quake II figures and were not verified. The SGI Depot Quake II page
+  (sgidepot.co.uk) failed on an expired certificate; sgistuff.net failed on a certificate name mismatch.
+- The white paper PDF is not in the Library; its text was read from a copy fetched on 2026-12-03 and decoded locally.
+
 ## The registry export
 
 Keys are given relative to `HKEY_LOCAL_MACHINE\HARDWARE`. The text is Windows registry 5.00 export; binary values were
