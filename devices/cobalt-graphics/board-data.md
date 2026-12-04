@@ -3,7 +3,8 @@
 Two sources that were not in the first round. Back to the [overview](README.md).
 
 - **The white paper**: "The Silicon Graphics 320 and Silicon Graphics 540 Visual Workstation Graphics Subsystem",
-  Silicon Graphics, form J10043 (2351 6/99), five pages. Facts it states are **established** for the document.
+  Silicon Graphics, form J10043 (2351 6/99), five pages, published copy at
+  <https://sgi320.wordpress.com/wp-content/uploads/2013/01/320_gfx_subsystem.pdf>. Facts it states are **established** for the document.
   It is a marketing white paper: features and peak numbers, no registers, packets or formats.
 - **A registry export of `HKEY_LOCAL_MACHINE\HARDWARE`** from a running install on a 320 (the machine is
   not identified; the 5.00 export format and a PnP resource map mean Windows 2000 or later). What it lists is **established** as published output from a real machine: it is what
