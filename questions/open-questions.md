@@ -24,12 +24,22 @@ Status: **unknown** for everything below. What is established and what software 
   ready and interrupt bits, a polling engine and a context save written as packets, which corroborates the queue protocol, but it has no sync flag, second cause, chain packet or flush marker, and its engine
   does not stop at an interrupt-flagged packet. Next: nothing in the shipped software or the patents decides these; a
   model chooses and documents a value.
-- **CPU aperture windows.** The NT 4.0 miniport maps physical `0x80000000 + (id << 24)` for ids 0, 2, 5 and 6 and returns the id 2 window as the
+- **CPU aperture windows.** The NT 4.0 miniport maps physical `0x80000000 + (id << 24)` for ids 0, 2, 5 and 6 (the 5.2.4 builds, 0, 2, 5 and 7) and returns the id 2 window as the
   frame buffer ([format](../devices/cobalt-graphics/graphics-engine.md#cpu-aperture-windows-at-0x80000000)). Open: which block decodes the
   range (no register of the memory controller or the CPU block is touched for it), whether the descriptor's tile geometry or 8 KiB steps
   index the table, what a line beyond the buffer's row length reads, and what a read does. Routes tried: the miniport, display driver and
   both NT 4.0 HALs, the Windows 2000 HAL and the PROM (no other user of the range), and the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) (no CPU window in any). Next: nothing in the shipped software decides
   these; a model chooses and documents a value, and the first text-mode screen shows whether the layout is right.
+- **Packet pool windows, engine pick-up and the vertex stream (Windows 2000 5.2.4).** The drivers' side is read
+  ([pool and windows](../devices/cobalt-graphics/packet-pool-window.md), [waits](../software/windows/w2k-icd-packet-wait.md),
+  [vertex stream](../software/windows/w2k-icd-vertex-stream.md)). Open: the effective memory type of the `0x80000000` write-combine view
+  and the `0xc0000000` view on the machine (the MTRRs the Windows 2000 kernel sets for the range); whether the flush view does anything but
+  alias the pool (`0xc0000020` lies inside it); how the engine notices nodes handed over after its start write (re-poll with idle count 2,
+  a flush-view store, or a kick); who calls the pool-growth routine; the shape of the generated vertex routines (not in the image: the
+  back end that turns the 20-byte intermediate records into x86 is unread); what the engine does with the sync flag when the
+  table node is re-armed by escape `0x59`. Routes tried: both builds of the miniport and OpenGL driver, the PROM and HAL pages in chips for the
+  carve-out. Next: no shipped software or document decides the hardware items; a model chooses (both views alias the pool through the
+  table, the engine walks until it finds a clear owner bit and polls again). The software items are listed at the end of each of the three pages.
 - **Host setup versus engine setup.** Answered for the driver's side
   ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#who-does-what)): transform is the engine's only
   when the clip-volume hint is `GL_FASTEST`, the user enables it or a variable forces it, and the primitive is not drawn by
@@ -46,7 +56,7 @@ Status: **unknown** for everything below. What is established and what software 
   hardware; the idle count's effect; contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`. The packet-interface patent in the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) says a waiting engine polls its packet's ready bit and
   that the engine writes its state as commands into a save packet (both corroborate, inferred); it gives no poll period, idle count, doorbell, dump size or give-up rule, so those stay unknown.
 - **Second interrupt register.** The 32-bit register at `0xca000000` that the retrace handler reads and complements (the
-  miniport names the pointer `CAI_InterruptReg`), and the register at `0xc0000020`. Route: the Linux Cobalt interrupt code (`visws_quirks.c` and the Lithium and PIIX4
+  miniport names the pointer `CAI_InterruptReg`), and the register at `0xc0000020` (inside the `0xc0000000` flush window, [pool page](../devices/cobalt-graphics/packet-pool-window.md#the-two-views-the-opengl-driver-gets)). Route: the Linux Cobalt interrupt code (`visws_quirks.c` and the Lithium and PIIX4
   paths) and the HAL image for the PROM's use.
 - **Which ASIC.** The kernel's notes name Cobalt, Lithium and Arsenic; the rendering engine is in Cobalt and the display
   back end is inferred to be Arsenic (NT's `as` routine prefix and `ArsenicPixelFormats`). Unconfirmed: which chip

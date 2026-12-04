@@ -48,10 +48,11 @@ the hardware does with these addresses is inferred, because no document describe
 
 **What the driver maps. Established.** `pCoInitializePacketPool` (the routine that also fills the 2048-entry table above) makes four
 `MmMapIoSpace` calls of `0x1000000` (16 MiB) each, in this order, at physical `0x80000000`, `0x82000000`, `0x85000000` and `0x86000000`
-(`sgcomp.sys@0x15386`, `0x153de`, `0x1543c`, `0x1549a`). Each is first mapped with a third argument of 2 (inferred to be the NT 4.0 kernel's frame-buffer caching type, a write-combining
-request on P6 parts; not checked against the kernel) and, if that returns null, again with 0 (uncached); if both fail the routine fails and the engine is not brought up. The
-earlier statement here and in [the driver-floor page](framebuffer-driver-floor.md) that the fourth window is at `0x87000000` was a
-misreading: the immediate is `0x86000000`. The window address is `0x80000000 + (descriptor id << 24)`, and the ids are the ones the
+(April 1999 build, `sgcomp.sys@0x15386`, `0x153de`, `0x1543c`, `0x1549a`; **both 5.2.4 builds map `0x87000000` as the fourth**, id 7: Windows 2000 `@0x15278`, NT 4.0 `@0x15a52`, see
+[the pool page](packet-pool-window.md#the-cpu-windows)). Each is first mapped with a third argument of 2 (`MmWriteCombined` in the DDK's `MEMORY_CACHING_TYPE`; the effective type
+is the kernel's) and, if that returns null, again with 0 (uncached); if both fail the routine fails and the engine is not brought up. The
+earlier statement here and in [the driver-floor page](framebuffer-driver-floor.md) that the April 1999 build's fourth window is at `0x87000000` was a
+misreading: its immediate is `0x86000000`. The window address is `0x80000000 + (descriptor id << 24)`, and the ids are the ones the
 display driver sets in `bInitializeModeFields` ([2d-blit-video.md](2d-blit-video.md)):
 
 | Window | Id | Buffer | Kept at |
@@ -347,7 +348,7 @@ start the data at node byte `0x20` (the display driver puts a three-dword chain 
 (the display driver uses 1, 3 or 7: ready, ready and interrupt, ready and interrupt and sync), bits 11:3 count the units of
 data and bits 31:12 give the next node's position. `units` counts the data after the header unit, padded to a whole unit, and includes the chain packet that ends the node.
 
-*Every writer counts the same way* (the display driver has one undecoded mode: when its flag at `+0x77c` is non-zero the count becomes `0xffffffff`, `sgcodd.dll@0x2789d`..`0x278c5`; what sets that flag was not traced). The OpenGL driver's closers (the ordinary dispatch at `0x6901a83a`, the display-list close at `0x6901d5e5` and the
+*Every writer counts the same way* (the display driver has one undecoded mode: when its flag at `+0x77c` is non-zero the count becomes `0xffffffff`, `sgcodd.dll@0x2789d`..`0x278c5`; what sets that flag was not traced). The OpenGL driver's closers (the ordinary dispatch at `0x6901a83a`, the texture bind dispatcher at `0x6901d5df` (`0x6901e397` in the Windows 2000 build; [it is not a display-list routine](../../software/windows/w2k-icd-packet-wait.md#address-map)) and the
 display-list compiler's close near `0x69062687`) count bytes from the start of the data. The miniport's per-packet writer (`sgcomp.sys@0x1725c`), the three
 link stores that build a context-switch page (`@0x168d5`, `@0x16904`, `@0x16934`) and the user-texture table writer (`@0x17a2f`) take the end of the
 padded data minus the node's own position minus one, which is the same number once the header unit is left out. The display driver's packet dispatcher
@@ -367,7 +368,7 @@ owner bit sit in node dword 0. Inferred (the drivers are the witness; what the e
 dword 2" describes only the OpenGL and display drivers' extra copy; the word the miniport's chains depend on, and the word every driver waits on, is dword 0. I found no code that reads dword 2 back in the routines
 examined; the rest were not searched.
 
-**Waiting. Established (OpenGL driver `0x6901aa0b`, `0x6901b50c` and `0x690614c2`).** All three loops exit when bit 0 of node dword 0 reads clear, and on nothing else: not dword 2, not dword 3.
+**Waiting. Established (OpenGL driver `0x6901aa0b`, `0x6901b50c` and `0x690614c2`).** All three loops exit when bit 0 of node dword 0 reads clear, and on nothing else: not dword 2, not dword 3. A fourth, a bare spin with no ladder that no call site reaches, is in `DispatchCurrentPkt` (`0x6901a99a`); the Windows 2000 sites and what the hot loop waits for are in [the wait page](../../software/windows/w2k-icd-packet-wait.md).
 They step through an 18-entry table of busy-wait counts. At the last step, unless the variable that disables blocking is set, the loop asks the kernel (escape `0x62`, wait for hardware) whether the node has yet to be loaded onto the engine
 for that serial and, if so, sleeps on an event the miniport signals when it next loads the node ([escapes](../../software/windows/opengl-escapes.md#what-wait_for_hardware-really-waits-for)); then it restarts the table. The serial it sends is dword 3 of the node, read just before the call
 (sixth input dword of the escape). The two loops inside the dispatch and display-list code reset their remembered value to all ones each time the table step is reloaded (`0x6901a9e9`, `0x690614a0`), so the compare against it skips the call only
