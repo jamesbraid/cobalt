@@ -65,13 +65,13 @@ TPR accesses are per call; R is a read, W a write. Established for every row (ea
 | `KfRaiseIrql` | `0x800125f4` | R, W (level's value); no read-back | `0x800127a0` | same | none |
 | `KeRaiseIrqlToDpcLevel` | `0x80012618` | R, W `0x41` | `0x800127c0` | same | none |
 | `KeRaiseIrqlToSynchLevel` | `0x80012634` | R, W `0xd1` | `0x800127dc` | same | none |
-| `KfLowerIrql` | `0x80012650` | W, then R (value unused) | `0x800127f8` | same | none |
+| `KfLowerIrql` | `0x80012650` | W, then R (not tested by the routine; left in EAX on return) | `0x800127f8` | same | none |
 | `KeGetCurrentIrql` | `0x80012668` | R | `0x80012810` | same | none |
 | `KeRaiseIrql`, `KeLowerIrql` (stack-argument exports) | `0x800185a0`, `0x800185c0` | as the routine each calls | `0x800183d4`, `0x800183e6` | same | none |
 | `KfAcquireSpinLock` | `0x80013a50` | R, W `0x41`, then the lock; no APIC access while spinning | `0x80013a30` | same (the spin loop adds `pause`) | none |
 | `KeAcquireSpinLockRaiseToSynch` | `0x80013a80` | R; lock looks free: W `0xd1` then the lock; one W (old value) and a wait for each lost race | `0x80013a70` | same | none |
 | copy of that routine for early Pentium Pro steppings | `0x80013ac0` (`KeAcquireSpinLockRaiseToSynchMCE`) | same accesses | `0x80013ab0` | same | none |
-| `KfReleaseSpinLock` | `0x80013b10` | W (old value), then R (value unused) | `0x80013b00` | same | none |
+| `KfReleaseSpinLock` | `0x80013b10` | W (old value), then R (not tested by the routine; left in EAX on return) | `0x80013b00` | same | none |
 | `ExAcquireFastMutex` | `0x80013b4c` | R, W `0x3d` | `0x80013b40` | same | none |
 | `ExReleaseFastMutex` | `0x80013b80` | W (old value), R | `0x80013b74` | same | none |
 | `ExTryToAcquireFastMutex` | `0x80013ba8` | held: none; free: R, W `0x3d`; a lost race adds W (old value), R | `0x80013b9c` | same | none |
@@ -85,10 +85,11 @@ TPR accesses are per call; R is a read, W a write. Established for every row (ea
 | `HalRequestSoftwareInterrupt` | `0x80016810` | none | `0x80013288` | none | DPC while an interrupt that started below DPC level is in progress: none. Otherwise a self-IPI: wait for command register bit 12 clear, write `+0x300` = `0x40000` OR the level's TPR value, wait again |
 | DPC interrupt handler | body `0x80013178` (TPR accesses `0x80013201` to `0x80013224`) | R, W `0x41`, W (saved value), R | accesses `0x80013431` to `0x80013454` | same | `sti`, then EOI, then `KiDispatchInterrupt` (EOI after `sti`) |
 | APC interrupt handler | body `0x800132fc` (`0x80013385` to `0x800133b3`) | R, W `0x3d`, W (saved value), R | accesses `0x800135bd` to `0x800135eb` | same | EOI before `sti` |
-| processor reboot interrupt | `0x80012830` | R, W `0x50`, then a call to `HalpResetThisProcessor` `0x8001a170` that halts the processor (it writes `0xff` itself); the restore after the call is never reached | `0x800129f0` | same | EOI before the call |
+| processor reboot interrupt | `0x80012830` | R, W `0x50`, then a call to `HalpResetThisProcessor` `0x8001a170` that is taken to halt the processor (it writes `0xff` itself; the halt itself was not confirmed, so whether the restore at `0x80012851` is ever reached is inferred) | `0x800129f0` | same | EOI before the call |
+| `HalpDeliverPending8259Ints` | `0x80013dd4` | R at `0x80013dfe`, no write | start not located (same `fs:0xa8` loop, R at `0x80013f26`) | R, no write | none |
 | `HalpDisableAllInterrupts` | `0x80012678` | as `KfRaiseIrql(0x1f)`: R, W `0xff` | `0x80012820` | same | none |
 
-`HalEndSystemInterrupt` differs between the builds only at its end: the NT 4.0 routine also tests a per-processor deferred-8259 word (`fs:0xa8`) and would run `HalpDeliverPending8259Ints` `0x80013dd4`; the Windows 2000 SP4 routine has no such test. Nothing in the NT 4.0 image sets the word (the [hot-path page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-hot-path.md#one-device-interrupt-cobalt-entries-other-than-the-clock-nmi-and-memory-error-entries) reads the block that would as unreachable; inferred).
+`HalEndSystemInterrupt` differs between the builds only at its end: the NT 4.0 routine also tests a per-processor deferred-8259 word (`fs:0xa8`) and would run `HalpDeliverPending8259Ints` `0x80013dd4`; the Windows 2000 SP4 routine has no such test, although the same deferred-8259 loop exists elsewhere in that image. Nothing in the NT 4.0 image sets the word (the [hot-path page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-hot-path.md#one-device-interrupt-cobalt-entries-other-than-the-clock-nmi-and-memory-error-entries) reads the block that would as unreachable; inferred).
 
 Other entry points use Begin and End as above and add nothing of their own to the TPR. The call sites of `HalBeginSystemInterrupt`
 (level, vector) are in NT 4.0 / Windows 2000 SP4: clock through the local APIC timer `0x8001167c` / `0x80011764` (`0x1c`, `0xd1`), the
