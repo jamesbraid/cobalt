@@ -34,7 +34,7 @@ float `i` with `0x2000000` subtracted from its bit pattern, which lowers the exp
 
 ## 2. Surfaces, formats and the descriptor ids
 
-`bInitializeModeFields` (`sgcodd.dll` 5.2.4, `0x24c70` to `0x25359`; an earlier `@0x20ea2` was wrong for this build) sets the words every packet below uses. Read in full. Established.
+`bInitializeModeFields` (`sgcodd.dll` 5.2.4 NT 4.0 pack, `0x20ea2` to `0x2155f`; the April 1999 build's is `0x24c70` to `0x25359`, [correction](../../software/windows/display-driver-8bpp.md)) sets the words every packet below uses. Read in full. Established.
 
 | Item | 8 bpp | 16 bpp | 32 bpp |
 |---|---|---|---|
@@ -289,7 +289,7 @@ stores the same pair (`movl $0x30100000` at image `0x35f8e` followed by `shl $8`
 `(colour >> 8) & 0xff`, white text (index 255) is `0x0000ff00` and black text is 0. Established for both builds (the cached-glyph
 route read in full in 5.2.4, the store pair in the April build's disassembly); that the engine writes bits 15:8 for a type 6 draw is
 inferred, from the shift alone. An engine that takes bits 7:0 for every 8-bit draw writes 0 for every non-zero index: white
-text black, black text unchanged. The fixed-pitch routines `vTextOutFW_P2C..P5C` were not read for a format change.
+text black, black text unchanged. The fixed-pitch routines `vTextOutFW_P2C..P5C` store no type 6 word: the only `0x30100000` in the 5.2.4 image is `DrvTextOut`'s, and each of the four sends the screen's normal format word `0x91aa0020` ([8 bits per pixel page](../../software/windows/display-driver-8bpp.md)).
 
 ### Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns
 

@@ -6,6 +6,7 @@
 
 | Page | Title | Summary |
 |---|---|---|
+| [display-driver-8bpp.md](windows/display-driver-8bpp.md) | The NT 4.0 display driver at 8 bits per pixel: which routine draws what, and what the engine must do | Icons, check boxes and radio buttons at 8 bits per pixel: the routines that draw them, the packets and fields each... |
 | [engine-clip-degenerate-and-line-ends.md](windows/engine-clip-degenerate-and-line-ends.md) | What the drivers expect of clipping, degenerate primitives and line ends | Five questions about engine behaviour that the drivers' packet streams bear on: whether the window-parameter clip... |
 | [engine-readbacks.md](windows/engine-readbacks.md) | What the Cobalt drivers read back from the engine | Every place the OpenGL driver (`sgcoicd.dll`), the display driver (`sgcodd.dll`) and the miniport (`sgcomp.sys`)... |
 | [guest-observable-gaps.md](windows/guest-observable-gaps.md) | What a Windows NT 4.0 or Windows 2000 guest can observe that is still unknown or unread | Everything on the Visual Workstation 320 and 540 that a Windows NT 4.0 or Windows 2000 guest can see, and that this... |

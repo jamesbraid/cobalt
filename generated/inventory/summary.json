@@ -28,28 +28,28 @@
     },
     {
       "address_unknown": 0,
-      "done": 9,
+      "done": 13,
       "grades": {
         "located": 1,
         "named-only": 8,
         "no-software-dependency": 0,
-        "understood": 9,
-        "undocumented": 323
+        "understood": 13,
+        "undocumented": 319
       },
       "multi_unit": 0,
       "out_of_scope": 0,
       "partial": 1,
-      "pct_done": "2.6",
-      "pct_mentioned": "5.3",
-      "pct_partial_or_done": "2.9",
+      "pct_done": "3.8",
+      "pct_mentioned": "6.5",
+      "pct_partial_or_done": "4.1",
       "reused": 0,
       "rows": 341,
       "shared_address": 0,
       "table": "functions in nt4-5.2.4/sgcodd.dll",
       "templated": 0,
-      "to_do": 331,
-      "understood_distinct": 4,
-      "understood_with_open": 0
+      "to_do": 327,
+      "understood_distinct": 8,
+      "understood_with_open": 1
     },
     {
       "address_unknown": 0,
@@ -689,39 +689,39 @@
     {
       "address_unknown": 0,
       "copies": 17832,
-      "copies_done": 19,
-      "done": 18,
+      "copies_done": 23,
+      "done": 22,
       "grades": {
         "located": 5,
         "named-only": 178,
         "no-software-dependency": 0,
-        "understood": 18,
-        "undocumented": 17556
+        "understood": 22,
+        "undocumented": 17552
       },
       "multi_unit": 0,
       "out_of_scope": 0,
       "partial": 5,
       "pct_done": "0.1",
       "pct_done_copies": "0.1",
-      "pct_mentioned": "1.1",
-      "pct_partial_or_done": "0.1",
+      "pct_mentioned": "1.2",
+      "pct_partial_or_done": "0.2",
       "reused": 0,
       "rows": 17757,
       "shared_address": 0,
       "table": "functions",
       "templated": 0,
-      "to_do": 17734,
-      "understood_distinct": 13,
-      "understood_with_open": 0
+      "to_do": 17730,
+      "understood_distinct": 17,
+      "understood_with_open": 1
     },
     {
-      "done": 18,
+      "done": 22,
       "grades": {
         "located": 2,
         "named-only": 99,
         "no-software-dependency": 0,
-        "understood": 18,
-        "undocumented": 17163
+        "understood": 22,
+        "undocumented": 17159
       },
       "out_of_scope": 0,
       "partial": 2,
@@ -732,9 +732,9 @@
       "rows": 17282,
       "table": "functions (distinct names)",
       "templated": 0,
-      "to_do": 17262,
-      "understood_distinct": 13,
-      "understood_with_open": 0
+      "to_do": 17258,
+      "understood_distinct": 17,
+      "understood_with_open": 1
     },
     {
       "done": 0,

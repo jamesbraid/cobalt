@@ -1,3 +1,4 @@
+{"doc":"software/windows/display-driver-8bpp.md#33-the-punt-path","grade":"understood","row":68,"section":"3.3 The punt path","state":"Done"}
 {"doc":"devices/cobalt-graphics/rectangle-spans.md#31-vfillrectspans","grade":"understood","row":71,"section":"3.1 `vFillRectSpans`","state":"Done"}
 {"doc":"devices/cobalt-graphics/rectangle-spans.md#31-vfillrectspans","grade":"named-only","row":72,"section":"3.1 `vFillRectSpans`","state":"To do"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#rectangle-clear","grade":"located","row":74,"section":"Rectangle clear","state":"Partial"}
@@ -8,13 +9,16 @@
 {"doc":"software/windows/nt-display-driver-video.md#ddblt-and-the-yuv-blit","grade":"named-only","row":189,"section":"DdBlt and the YUV blit","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#ddblt-and-the-yuv-blit","grade":"named-only","row":190,"section":"DdBlt and the YUV blit","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#ddblt-and-the-yuv-blit","grade":"named-only","row":193,"section":"DdBlt and the YUV blit","state":"To do"}
+{"doc":"software/windows/display-driver-8bpp.md#2-palette-and-colour-indices","grade":"understood","row":229,"section":"2. Palette and colour indices","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":234,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":235,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":236,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":237,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":238,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"named-only","row":239,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"To do"}
-{"doc":"devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture","grade":"named-only","row":282,"section":"Colour map, gamma, cursor, video capture","state":"To do"}
+{"doc":"software/windows/display-driver-8bpp.md#2-palette-and-colour-indices","grade":"named-only","row":278,"section":"2. Palette and colour indices","state":"To do"}
+{"doc":"software/windows/display-driver-8bpp.md#2-palette-and-colour-indices","grade":"understood","row":280,"section":"2. Palette and colour indices","state":"Done"}
+{"doc":"software/windows/display-driver-8bpp.md#2-palette-and-colour-indices","grade":"understood","row":282,"section":"2. Palette and colour indices","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#text","grade":"named-only","row":320,"section":"Text","state":"To do"}
 {"doc":"software/windows/nt-opengl-icd.md#entry-points","grade":"named-only","row":470,"section":"Entry points","state":"To do"}
 {"doc":"software/windows/nt-opengl-icd.md#entry-points","grade":"named-only","row":477,"section":"Entry points","state":"To do"}
@@ -82,9 +86,9 @@
 {"doc":"software/windows/guest-observable-gaps.md#band-2-feature-paths","grade":"named-only","row":4662,"section":"Band 2: feature paths","state":"To do"}
 {"doc":"software/windows/hal-irql-apic-writes.md#how-the-nt-40-and-windows-2000-hals-write-the-local-apic-task-priority-register","grade":"named-only","row":4673,"section":"How the NT 4.0 and Windows 2000 HALs write the local APIC task priority register","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4712,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
-{"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4713,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
+{"doc":"software/windows/display-driver-8bpp.md#1-which-routine-draws-what-at-8-bits-per-pixel","grade":"understood","row":4713,"section":"1. Which routine draws what at 8 bits per pixel","state":"Done"}
 {"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4859,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
-{"doc":"devices/cobalt-graphics/2d-blit-video.md#2-surfaces-formats-and-the-descriptor-ids","grade":"understood","row":4872,"section":"2. Surfaces, formats and the descriptor ids","state":"Done"}
+{"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4872,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4906,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4923,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
 {"doc":"software/windows/nt-display-driver-video.md#the-8-bits-per-pixel-palette-colour-translation-and-the-cpu-drawn-paths","grade":"named-only","row":4926,"section":"The 8 bits per pixel palette, colour translation and the CPU-drawn paths","state":"To do"}
