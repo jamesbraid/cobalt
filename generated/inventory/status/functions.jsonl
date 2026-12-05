@@ -47,11 +47,13 @@
 {"doc":"software/windows/opengl-texture-borders.md#2-which-wrap-modes-use-a-border-and-what-is-sent","grade":"understood","row":2089,"section":"2. Which wrap modes use a border, and what is sent","state":"Done"}
 {"doc":"software/windows/opengl-texture-borders.md#1-how-a-border-gets-from-the-application-to-the-engine","grade":"understood","row":2115,"section":"1. How a border gets from the application to the engine","state":"Done"}
 {"doc":"software/windows/opengl-expectations.md#identity-strings","grade":"named-only","row":2357,"section":"Identity strings","state":"To do"}
+{"doc":"software/windows/miniport-restart-and-idle.md#3-0x15e36-start-the-engine-on-a-node","grade":"named-only","row":4060,"section":"3. `0x15e36`: start the engine on a node","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4076,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
 {"doc":"software/windows/nt-swap-tile-flip.md#what-a-swap-does","grade":"named-only","row":4077,"section":"What a swap does","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4078,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
 {"doc":"devices/cobalt-graphics/graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine","grade":"named-only","row":4079,"section":"Link word flags: what the software expects of the engine","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4081,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
+{"doc":"software/windows/miniport-restart-and-idle.md#2-0x18094-pick-the-next-thing-for-the-engine","grade":"named-only","row":4092,"section":"2. `0x18094`: pick the next thing for the engine","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4108,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
 {"doc":"software/windows/nt-swap-tile-flip.md#what-a-swap-does","grade":"named-only","row":4111,"section":"What a swap does","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4147,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
@@ -171,7 +173,11 @@
 {"doc":"software/windows/opengl-occlusion-instruments.md#short-answers","grade":"named-only","row":13994,"section":"Short answers","state":"To do"}
 {"doc":"software/windows/icd-completion-points.md#1-completion-and-readback","grade":"named-only","row":14023,"section":"1. Completion and readback","state":"To do"}
 {"doc":"software/windows/w2k-icd-packet-wait.md#still-unknown-and-what-would-settle-it","grade":"named-only","row":14064,"section":"Still unknown, and what would settle it","state":"To do"}
+{"doc":"software/windows/miniport-restart-and-idle.md#short-answers","grade":"named-only","row":17031,"section":"Short answers","state":"To do"}
 {"doc":"devices/cobalt-graphics/packet-pool-window.md#where-the-pool-lives","grade":"understood","row":17037,"section":"Where the pool lives","state":"Done"}
+{"doc":"software/windows/miniport-restart-and-idle.md#1-the-stop-handlers-tail","grade":"named-only","row":17050,"section":"1. The stop handler's tail","state":"To do"}
+{"doc":"software/windows/miniport-restart-and-idle.md#short-answers","grade":"named-only","row":17063,"section":"Short answers","state":"To do"}
+{"doc":"software/windows/miniport-restart-and-idle.md#6-the-ten-millisecond-tick-and-the-doorbell","grade":"named-only","row":17068,"section":"6. The ten-millisecond tick and the doorbell","state":"To do"}
 {"doc":"devices/cobalt-graphics/display-engine.md#the-panels-four-devices","grade":"named-only","row":17197,"section":"The panel's four devices","state":"To do"}
 {"doc":"devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture","grade":"named-only","row":17198,"section":"Colour map, gamma, cursor, video capture","state":"To do"}
 {"doc":"devices/cobalt-graphics/display-engine.md#colour-map-gamma-cursor-video-capture","grade":"named-only","row":17199,"section":"Colour map, gamma, cursor, video capture","state":"To do"}

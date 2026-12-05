@@ -72,6 +72,11 @@ its totals, blanking and sync fields:
 | 25 | `+0x10038` `vt_vpixen` | `vbe << 12 \| vbs` |
 | 26 | `+0x000` `ctrlstat` | with a flat panel ([below](#the-panel-probe)): `+0x018 \|= 8`, `+0x000 \|= 0x04000000`, and no `0x30000000`. Without one: if bit 25 reads set, write `0x30000000` (`PCLKSEL` 3, the internal dot clock), as Linux does. |
 
+The firmware never maps the rendering engine's window at `0xc8000000`: its I/O map (`1.0006@0xf03987`..`0xf03cac`, `1.1005@0x1103737`..`0x1103a0c`)
+lists `0xc2000000`, `0xc4000000`, `0xc6000000`, `0xca000000` and `0xd0000000` but not it, and no `0xc8000000` immediate, no `0x19000` size and no engine
+packet header occurs in either main module or self-test module ([restart page](../../software/windows/miniport-restart-and-idle.md#7-what-the-prom-shows)).
+Established as a scan.
+
 Not written by the firmware: `+0x00c` (system clock PLL), `+0x008` and `+0x010` (it only reads the panel I2C), `+0x10018` `vt_flags`
 (so the sync polarities in the mode record's flags are not applied), `+0x1001c`, `+0x10020`-`+0x10024` at this point (they are written
 by the hand-over below), the capture block `+0x80000` and up. Established (no store to them in the routines read).

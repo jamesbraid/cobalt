@@ -35,7 +35,7 @@ Status: **unknown** for everything below. What is established and what software 
   [vertex stream](../software/windows/w2k-icd-vertex-stream.md)). Open: the effective memory type of the `0x80000000` write-combine view
   and the `0xc0000000` view on the machine (the MTRRs the Windows 2000 kernel sets for the range); whether the flush view does anything but
   alias the pool (`0xc0000020` lies inside it); how the engine notices nodes handed over after its start write (re-poll with idle count 2,
-  a flush-view store, or a kick); the callers of the pool-growth routine are answered in [the completion points](../software/windows/icd-completion-points.md#3-pool-growth-and-table-rewrites-in-flight); the shape of the generated vertex routines (not in the image: the
+  a flush-view store, or a kick; the restart path, idle counters, tick and doorbell are decoded in [the restart page](../software/windows/miniport-restart-and-idle.md)); the callers of the pool-growth routine are answered in [the completion points](../software/windows/icd-completion-points.md#3-pool-growth-and-table-rewrites-in-flight); the shape of the generated vertex routines (not in the image: the
   back end that turns the 20-byte intermediate records into x86 is unread); what the engine does with the sync flag when the
   table node is re-armed by escape `0x59`. Routes tried: both builds of the miniport and OpenGL driver, the PROM and HAL pages in chips for the
   carve-out. Next: no shipped software or document decides the hardware items; a model chooses (both views alias the pool through the

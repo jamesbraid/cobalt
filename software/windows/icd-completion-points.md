@@ -47,7 +47,8 @@ queues an event and a deferred routine (`0x17b3e`). The deferred routine runs th
 `0x10000` (position of the node the engine reached, with `0x185c0` as fallback), `0x185c0`, `0x185c8` and `0x185d0`, records the
 stop position, decrements the node's chunk count (`0x178b0`..`0x178b9`) for a `0x40000000` stop, and only when `[edi+0xf4]` is 1
 (`0x178a7`..`0x178ae`), and signals the node's events selected by its wait mask (`0x179cf`..`0x17a41`: six `KeSetEvent` calls).
-The handler's tail (`0x17a4f`..`0x17a62`) only calls `0x18094` and `0x15e36`. The start-word store is at `0x17965`, on the path
+The handler's tail (`0x17a4f`..`0x17a62`) only calls `0x18094` (pick the next node) and `0x15e36` (the context switch, which writes the start word), in a loop
+([decoded here](miniport-restart-and-idle.md#1-the-stop-handlers-tail)). The start-word store is at `0x17965`, on the path
 taken when the call at `0x177ca` returns zero; that path exits at `0x17a64` without a restart. The interrupt mask written at
 start-up is `0x60000000` (`CoInitHw`, `0x169cb`), so both stop causes are enabled. Nothing else in the miniport signals a completion event. Established for the code; which stop cause an interrupt flag
 raises, and what the cause bits mean to the engine, is inferred
@@ -309,13 +310,14 @@ is the last, single-dword store of a node.
 ordinary nodes without a kick. The miniport gives three things that restart an idle engine: the start word (`0x10000`: position
 `<< 12` | idle count `[dev+0xbd0]` | `0x800`; `CoInitHw` sets the idle count to 2 at `0x1695b` and writes the idle word `0xfffff040` at `0x169b3`),
 the doorbell `0x10008 = 0x400` (`0x17b22`, `0x18642`, `0x1891c`) from the 10 ms idle tick and from the kick escape, and, after a stop, the calls at `0x17a4f`
-(to `0x18094` and `0x15e36`), which are inferred to start the next queued node; the start-word store in the stop handler itself is only on
+(to `0x18094` and `0x15e36`: the first picks the next node, the second writes the start word at `0x161fc`; [decoded](miniport-restart-and-idle.md#2-0x18094-pick-the-next-thing-for-the-engine)); the start-word store in the stop handler itself is only on
 the path at `0x17965`. What the engine does at a link whose target's owner bit is not set (re-poll, how many times, timeout) is not
 documented by anything read: the idle count is a field the miniport writes and never reads back, and no published document names
 it ([the 1997 patent](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) describes a polling engine that waits at the next packet, which agrees
-and does not describe Cobalt). Inferred that a bounded re-poll then idle, with a stop cause for "ran out of owned nodes", fits the
-software: the interrupt mask enables both stop causes, the stop handler's tail calls appear to start the next node, and the periodic tick covers a node that
-arrives after the engine idled. So an engine that notices a new node at the flush-view store works, an engine that waits for the 10 ms
+and does not describe Cobalt). Inferred that either a bounded re-poll then idle, or an unbounded wait ended by the doorbell, fits the
+software: the interrupt mask enables both stop causes, the stop handler's tail restarts the engine at once, the miniport restarts a node on an unowned link
+up to `IdleOnOpenGL` (20) times in a row, and the 10 ms tick rings the doorbell and restarts an idle scheduler
+([the restart page](miniport-restart-and-idle.md#short-answers)). So an engine that notices a new node at the flush-view store works, an engine that waits for the 10 ms
 tick or a kick works (slowly), and an engine that never re-checks would hang the ICD's wait.
 
 **Conclusion for a design that renders later.** The node views can be ordinary memory that holds all packet data and the link copy; the one thing
@@ -371,7 +373,8 @@ instruction on the CPU side, or a minimum or maximum engine latency.
 ## Still unknown, and what would settle it
 
 - **What the engine does at a link whose next node is not yet owned, and whether it notices one without a kick.** Route: no shipped software
-  depends on more; the idle count `[dev+0xbd0]` and the start word's low byte are written, never read. A document on the engine's packet
+  depends on more; the idle count `[dev+0xbd0]` and the start word's low byte are stored once and only copied into the start word, and neither PROM
+  maps the engine ([restart page](miniport-restart-and-idle.md#still-unknown-and-what-would-settle-it)). A document on the engine's packet
   fetch would settle it.
 - **What the sync flag and the flush marker do in hardware, and whether either flushes a cache.** Route: the same; only the ordering
   they are used for is known.
