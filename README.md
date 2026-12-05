@@ -21,7 +21,7 @@ Done is a role written, graded and cited; Partial is located but not yet explain
 | ucode | 0 | 0 | 0 | 0 | 0.0 | - |
 | spec-registers | 0 | 0 | 0 | 0 | 0.0 | - |
 
-Checklist key `f11ca80297df` (29 files in scope); cross-workspace check: crime c7dde701b41d, kona 4f7b988ce39e.
+Checklist key `66fcfb8fb542` (29 files in scope); cross-workspace check: crime c7dde701b41d, kona 4f7b988ce39e.
 <!-- re-status:end -->
 
 No register manual was ever published. What is here comes from SGI's own Windows graphics stack (the OpenGL driver,
