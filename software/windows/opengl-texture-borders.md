@@ -12,7 +12,9 @@ driver reads a texel or a sampler result back, so every statement about what the
 
 Read in the disassembly for this page: `coComputeTexLevelSize@0x6901f596` (whole; Windows 2000 `0x6901fe98`, same prologue and
 size arithmetic), the wrap, size and border-word build of `coSetTexParam@0x6901df5f` (Windows 2000 `0x6901ebbb`; the NT 4.0
-build was read, the Windows 2000 one compared by its constants), the texture parameter setter at `0x69093d94` (Windows 2000
+build was read, the Windows 2000 one compared by its constants; NT 4.0 ranges: the wrap mapping and colour flag at
+`0x6901e24e`..`0x6901e3ae`, the border-colour build at `0x6901e5a2`..`0x6901e61d`, and the word 4 write at
+`0x6901eb0e`..`0x6901eb18` inside the packet head at `0x6901ead0`), the texture parameter setter at `0x69093d94` (Windows 2000
 `0x69093633`), the colour clamp it calls at `0x69083ffc`, the `glTexImage2D` wrapper at `0x69022583` and the generic body at
 `0x69095040`, the span set-up at `0x69094720`, the level-record fill in the creation routine at `0x6901fa53` (its two callers of
 `coComputeTexLevelSize` are `0x6901f503` and `0x6901fad1`; Windows 2000 `0x6901fe06` and `0x690203ac`), and the small-level
@@ -24,7 +26,7 @@ the level's border field and read for the rectangle they send; the rest of the g
 | Question | Answer | Grade |
 |---|---|---|
 | Border texel layout in texture memory | The driver describes and sizes each level for the **interior** only, `(w - 2b)` by `(h - 2b)`. No descriptor field, tile count or packet carries the border width, and no routine places a border texel anywhere. Where, or whether, a bordered upload's extra texels land is not shown | established (what is sized), unknown (the placement) |
-| Wrap modes that use the border | Only `GL_CLAMP`: wrap code 1, which also makes the driver build and send the border colour word. `GL_REPEAT` (code 0) and `GL_CLAMP_TO_EDGE_SGIS` (code 2) send no border colour | established (driver), inferred (engine) |
+| Wrap modes that use the border | `GL_CLAMP`: wrap code 1, which makes the driver build and send the border colour word. The colour is built when **either** axis is `GL_CLAMP`, so `GL_REPEAT` (code 0) and `GL_CLAMP_TO_EDGE_SGIS` (code 2) on one axis still get it when the other axis is `GL_CLAMP` | established (driver), inferred (engine) |
 | Border colour or border texels | The driver gives the engine a **border colour** (word 4 of the texture packet) and no border texels. Out-of-range sampling under `GL_CLAMP` can therefore only come from that colour | inferred |
 | `GL_CLAMP_TO_BORDER` and its SGIS spelling | Not accepted: the parameter setter takes `0x2900`, `0x2901` and `0x812f` only, and the extension string has no border-clamp entry | established |
 | Packets and fields | `0x93cc0080` word 2 (wrap S 25:24, wrap T 27:26, map size 23:16, all from the interior) and word 4 (colour); the class 11 descriptor words, sized from the interior | established (writers) |
@@ -35,8 +37,8 @@ the level's border field and read for the rectangle they send; the rest of the g
    border when the debug variable is on (the line's format string is at `0x69022512`), maps a few format and type pairs, then calls
    the generic body `0x69095040` with the arguments unchanged. Established.
 2. **Generic body (`0x69095040`).** It validates the arguments (`0x69094b38`, which calls `0x69094b00` for width and height:
-   `size - 2 * border` must be zero or a power of two, else the error `0x501`, `GL_INVALID_VALUE`; `0x69094b00`, read in full), then
-   calls the texture object's level-creation hook (`[texture+0xcc]`) with level, components, width, height, depth `2 * border + 1`,
+   `size - 2 * border` must be zero or a power of two, else the error `0x501`, `GL_INVALID_VALUE`; `0x69094b00`, read in full). For targets `0x8011` and `0x8012` an extra `(1 - B)` term applies
+   when `B > 0`, where `B` is the record's `+0x30` field (`0x69094b61`..`0x69094b82`). Then calls the texture object's level-creation hook (`[texture+0xcc]`) with level, components, width, height, depth `2 * border + 1`,
    border and the dimension count. Width and height are the application's, **including** the border. Established.
 3. **Level-creation routine (`0x6901fa53`, no symbol in the build held).** It calls `coComputeTexLevelSize` with the border,
    then fills the generic level record: `+0x08` and `+0x0c` the width and height as given, `+0x18` and `+0x1c` the interior width
@@ -60,15 +62,17 @@ exit. `GL_CLAMP_TO_BORDER_SGIS` (`0x812d`) is therefore refused, and the extensi
 `0x6907653b`; the lower bound is the zero at `0x69002590`) through `0x69083ffc` and stores four floats in the parameter record and
 at texture object `+0x1c`..`+0x28`. Established.
 
-`coSetTexParam` maps the stored wrap values like this (established, whole mapping read at `0x6901e24e`..`0x6901e3ae`):
+`coSetTexParam` maps the stored wrap values like this (established). The range `0x6901e24e`..`0x6901e3ae` covers only the
+wrap mapping and the flag; the colour build is at `0x6901e5a2`..`0x6901e61d`:
 
-| GL wrap | Code | Wrap T bits 27:26 | Wrap S bits 25:24 | Border colour built |
+| GL wrap | Code | Wrap T bits 27:26 | Wrap S bits 25:24 | Border colour built by this axis |
 |---|---:|---|---|---|
-| `GL_REPEAT` | 0 | cleared | cleared | no |
+| `GL_REPEAT` | 0 | cleared | cleared | no; yes if the other axis is `GL_CLAMP` |
 | `GL_CLAMP` | 1 | `01` | `01` | **yes** |
-| `GL_CLAMP_TO_EDGE_SGIS` | 2 | `10` | `10` | no |
+| `GL_CLAMP_TO_EDGE_SGIS` | 2 | `10` | `10` | no; yes if the other axis is `GL_CLAMP` |
 
-A flag byte (`[esp+0x11]`) is set by either axis taking `GL_CLAMP`; the colour word is built only then
+The flag byte (`[esp+0x11]`) is set when either axis takes `GL_CLAMP`, and the test at `0x6901e5a2` gates the colour on
+that flag. So a REPEAT or EDGE axis whose partner is CLAMP gets the colour too. The colour word is built only then
 ([word 4](../../devices/cobalt-graphics/textures.md#word-4-border-colour)). The packet is sent with a fourth word whether or not it was
 built, so the word is stack garbage when no axis clamps and must not be read in that case. The default of a wrap parameter, and
 the order of the two axes in the engine, are not decided here.

@@ -35,14 +35,15 @@ code holds no immediate `0x8165` or `0x8166` (`GL_OCCLUSION_TEST_HP`, `GL_OCCLUS
 | Entry | Slot | NT 4.0 | `w2k` | Does |
 |---|---:|---|---|---|
 | `glGetInstrumentsSGIX` | `+0x63c` | `0x69043798` | `0x6904397b` | returns the number of integers retired since the last call, or -1 on overflow |
-| `glInstrumentsBufferSGIX` | `+0x640` | `0x6904342e` | `0x69043614` | sets the buffer pointer and size in integers, clears every ring record's tag, zeroes the five buffer positions and the overflow flag |
+| `glInstrumentsBufferSGIX` | `+0x640` | `0x6904342e` | `0x69043614` | sets the buffer pointer and size in integers, clears every ring record's tag, clears the run state, the four buffer positions, the entries-requested count and the overflow flag |
 | `glPollInstrumentsSGIX` | `+0x644` | `0x6904371a` | `0x690438fe` | returns 1 and the marker of the next retired entry; with none retired, sends a node (below) and returns 0; -1 after overflow |
 | `glReadInstrumentsSGIX` | `+0x648` | `0x6904366a` | `0x6904384f` | tags and dispatches the node, appends an entry; counting continues |
 | `glStartInstrumentsSGIX` | `+0x64c` | `0x690434e2` | `0x690436c7` | switches the occlusion bits on |
 | `glStopInstrumentsSGIX` | `+0x650` | `0x6904353c` | `0x69043721` | switches them off, tags and dispatches the node, appends an entry |
 
-All read in full. Each of the six returns `GL_INVALID_OPERATION` (`0x502`) inside `glBegin`/`glEnd` (`[gc+0x2448] == 1`).
-Buffer, Poll and Get never test the enable bit; Buffer also refuses a negative size with `0x501`. `glGet` of `0x8181`
+All six return `GL_INVALID_OPERATION` (`0x502`) inside `glBegin`/`glEnd` (`[gc+0x2448] == 1`); that check was read in each.
+Buffer never tests the enable bit and also refuses a negative size with `0x501`. Whether Poll and Get test the enable bit is
+not checked: their bodies past the begin/end check were not read. `glGet` of `0x8181`
 (`GL_INSTRUMENT_MEASUREMENTS_SGIX`) returns `[gc+0x2a94]`, the count of entries requested (Stop and Read each add one, even on
 overflow; `0x690a0f01`..`0x690a0f73`, the surrounding switch not re-read).
 
