@@ -44,9 +44,9 @@ position. The OpenGL driver's occlusion path:
 
 1. `glStartInstrumentsSGIX@0x690434e2` makes the depth-test word carry the occlusion-count bits (`init` 28 and `en` 27, both
    set for the first update, `en` alone afterwards; see [opengl-expectations.md](opengl-expectations.md)).
-2. `glStopInstrumentsSGIX@0x6904353c` (and `glReadInstrumentsSGIX@0x6904366a` while a measurement runs) turns the bits off
-   with a depth-test update (stop only), sets the tag byte at `+0x20` of the current node record (`occlusionTag`), dispatches
-   that node, and appends a four-word entry to the application's instrument buffer at the active position: the instrument id
+2. `glStopInstrumentsSGIX@0x6904353c` turns the bits off with a depth-test update (`glReadInstrumentsSGIX@0x6904366a`, while a
+   measurement runs, leaves them on). Both set the tag byte at `+0x20` of the current node record (`occlusionTag`), dispatch
+   that node and append a four-word entry to the application's instrument buffer at the active position: the instrument id
    `0x8310` (`GL_DEPTH_PASS_INSTRUMENT_SGIX`), the size 4, a result word left for later, and the caller's marker. A full
    buffer sets the instrument machine's overflow flag instead. So the engine's answer for everything drawn since the bits
    went on is owed to that entry.
@@ -56,8 +56,8 @@ position. The OpenGL driver's occlusion path:
    of the oldest unretired entry (the retire position advances by 4 words) and clears the tag. `glPollInstrumentsSGIX@0x6904371a` returns the marker of the next entry that
    has a result; `glGetInstrumentsSGIX@0x69043798` returns how many entries have retired since the last call.
 
-So the count is one bit per dispatched node: whether any fragment passed the depth test while the occlusion bits were on in
-that node. The engine returns it in the node's first dword when it retires the node, in the same write that clears the owner
+So the count is one bit per tagged node: whether any fragment has passed the depth test since the occlusion bits were last
+initialised (inferred a running latch, not a per-node flag: [the instruments page](opengl-occlusion-instruments.md#4-what-the-engine-counts)). The engine returns it in the node's first dword when it retires the node, in the same write that clears the owner
 bit; no register, counter or FIFO is involved. A node with the tag set and no pass reads as 0. This answers the occlusion row
 of the open questions. Whether the hardware writes the word (rather than the kernel) is inferred from the type name and from
 the miniport never touching it; the miniport writes the word only by the link-word store at hand-over.

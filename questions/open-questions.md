@@ -229,9 +229,10 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   and the `equal_range` field of the depth word, never set; the patents read add only that the O2 design keeps depth and stencil in one buffer. A model encodes on the depth path only and stores raw words as sent.
 - **Fog arithmetic.** The driver sends `trunc(255 * f)` per vertex with OpenGL's `f` (1 is no fog); the engine's interpolation,
   rounding and treatment of alpha are unknown. A model blends `(F * C + (255 - F) * C_fog) / 255` per colour channel.
-- **The occlusion bit's writer and exact meaning.** The driver side is read ([read-backs](../software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword)):
-  one bit, bit 31 of the retired node's first dword, set when a fragment passed the depth test with bits 28:27 of the depth-test
-  word on. Unknown: no shipped software depends on more, and the engine's rule for setting it (any pixel, any sample after
+- **The occlusion bit's writer and exact meaning.** The driver side is read whole ([instruments page](../software/windows/opengl-occlusion-instruments.md),
+  [read-backs](../software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword)):
+  one bit, bit 31 of the retired sync-flagged node's first dword, read when the ring returns to the node and read as a running
+  latch (cleared by bit 28, set by a passing fragment while bit 27 is on; inferred from the single initialise in Start). Unknown: no shipped software depends on more, and the engine's rule for setting it (any pixel, any sample after
   early rejection, count of at most one) is not stated anywhere. Routes tried: the ICD and miniport (the miniport never writes
   the word), the type declarations (`CoPktRespType`). An emulator author chooses: a constant 0 satisfies every caller. No fragment count exists in the software's view: nothing in any driver reads a counter, a status word or a register for one ([read-backs](../software/windows/engine-readbacks.md#summary)), so an emulator may expose only this bit, and any count it adds is its own.
 - **Which mode-word bit the opaque stipple and styled-line fields read in 3D.** Unchanged from the 2D list.

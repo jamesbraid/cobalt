@@ -52,7 +52,7 @@ it; an entry the driver implements entirely on the host says so.
 | `GL_SGI_texture_add_env` | environment function 4 | established |
 | `GL_SGI_texture_edge_clamp` | wrap code 2 | established |
 | `GL_SGI_texture_lod` | the level-of-detail word | established |
-| `GL_SGIX_instruments`, `GL_SGIX_depth_pass_instrument` | the occlusion bits of the depth-test word (28:27): `glStartInstrumentsSGIX` (`0x690434e2`) sends 11 and every later depth-test update sends 01, `glStopInstrumentsSGIX` (`0x6904353c`) sends 00 and then dispatches the packet node with its flag byte at `+0x20` set; how the count comes back is not decoded | established (the bits), unknown (the readback) |
+| `GL_SGIX_instruments`, `GL_SGIX_depth_pass_instrument` | the occlusion bits of the depth-test word (28:27): `glStartInstrumentsSGIX` (`0x690434e2`) sends 11 and every later depth-test update sends 01, `glStopInstrumentsSGIX` (`0x6904353c`) sends 00 and then dispatches the packet node with its flag byte at `+0x20` set; the count comes back as bit 31 of the retired node's first dword ([instruments page](opengl-occlusion-instruments.md)) | established (the bits and the read-back), inferred (the engine's rule) |
 | `GL_SGIX_interlace` | none found | unknown |
 | `GL_SGIX_pbuffer` | off-screen buffers: escapes `0x5a` and `0x5b` create and delete one | established |
 | `GL_SGIX_subsample`, `GL_SGIX_ycrcb_subsample` | the YCrCb transfer types 14 and 15 (types 9 and 10 are depth transfers) | inferred |

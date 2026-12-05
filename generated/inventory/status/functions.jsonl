@@ -43,7 +43,7 @@
 {"doc":"software/windows/engine-readbacks.md#3-pixels-and-surfaces-read-back","grade":"named-only","row":952,"section":"3. Pixels and surfaces read back","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1022,"section":"1. The packet node's first dword","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1023,"section":"1. The packet node's first dword","state":"To do"}
-{"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1024,"section":"1. The packet node's first dword","state":"To do"}
+{"doc":"software/windows/opengl-occlusion-instruments.md#short-answers","grade":"named-only","row":1027,"section":"Short answers","state":"To do"}
 {"doc":"software/windows/opengl-texture-borders.md#2-which-wrap-modes-use-a-border-and-what-is-sent","grade":"understood","row":2089,"section":"2. Which wrap modes use a border, and what is sent","state":"Done"}
 {"doc":"software/windows/opengl-texture-borders.md#1-how-a-border-gets-from-the-application-to-the-engine","grade":"understood","row":2115,"section":"1. How a border gets from the application to the engine","state":"Done"}
 {"doc":"software/windows/opengl-expectations.md#identity-strings","grade":"named-only","row":2357,"section":"Identity strings","state":"To do"}
@@ -168,6 +168,7 @@
 {"doc":"software/windows/w2k-icd-packet-wait.md#address-map","grade":"understood","row":13524,"section":"Address map","state":"Done"}
 {"doc":"software/windows/icd-completion-points.md#1-completion-and-readback","grade":"understood","row":13528,"section":"1. Completion and readback","state":"Done"}
 {"doc":"devices/cobalt-graphics/packet-pool-window.md#what-the-driver-does-in-order-to-hand-a-node-over","grade":"understood","row":13564,"section":"What the driver does, in order, to hand a node over","state":"Done"}
+{"doc":"software/windows/opengl-occlusion-instruments.md#short-answers","grade":"named-only","row":13994,"section":"Short answers","state":"To do"}
 {"doc":"software/windows/icd-completion-points.md#1-completion-and-readback","grade":"named-only","row":14023,"section":"1. Completion and readback","state":"To do"}
 {"doc":"software/windows/w2k-icd-packet-wait.md#still-unknown-and-what-would-settle-it","grade":"named-only","row":14064,"section":"Still unknown, and what would settle it","state":"To do"}
 {"doc":"devices/cobalt-graphics/packet-pool-window.md#where-the-pool-lives","grade":"understood","row":17037,"section":"Where the pool lives","state":"Done"}
