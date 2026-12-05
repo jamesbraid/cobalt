@@ -53,27 +53,27 @@
     },
     {
       "address_unknown": 0,
-      "done": 1,
+      "done": 4,
       "grades": {
         "located": 1,
         "named-only": 22,
         "no-software-dependency": 0,
-        "understood": 1,
-        "undocumented": 3572
+        "understood": 4,
+        "undocumented": 3569
       },
       "multi_unit": 0,
       "out_of_scope": 0,
       "partial": 1,
-      "pct_done": "0.0",
-      "pct_mentioned": "0.7",
+      "pct_done": "0.1",
+      "pct_mentioned": "0.8",
       "pct_partial_or_done": "0.1",
       "reused": 0,
       "rows": 3596,
       "shared_address": 0,
       "table": "functions in nt4-5.2.4/sgcoicd.dll",
       "templated": 0,
-      "to_do": 3594,
-      "understood_distinct": 1,
+      "to_do": 3591,
+      "understood_distinct": 4,
       "understood_with_open": 0
     },
     {
@@ -689,14 +689,14 @@
     {
       "address_unknown": 0,
       "copies": 17832,
-      "copies_done": 23,
-      "done": 22,
+      "copies_done": 26,
+      "done": 25,
       "grades": {
         "located": 5,
         "named-only": 178,
         "no-software-dependency": 0,
-        "understood": 22,
-        "undocumented": 17552
+        "understood": 25,
+        "undocumented": 17549
       },
       "multi_unit": 0,
       "out_of_scope": 0,
@@ -710,30 +710,30 @@
       "shared_address": 0,
       "table": "functions",
       "templated": 0,
-      "to_do": 17730,
-      "understood_distinct": 17,
+      "to_do": 17727,
+      "understood_distinct": 20,
       "understood_with_open": 1
     },
     {
-      "done": 22,
+      "done": 25,
       "grades": {
         "located": 2,
         "named-only": 99,
         "no-software-dependency": 0,
-        "understood": 22,
-        "undocumented": 17159
+        "understood": 25,
+        "undocumented": 17156
       },
       "out_of_scope": 0,
       "partial": 2,
       "pct_done": "0.1",
       "pct_mentioned": "0.7",
-      "pct_partial_or_done": "0.1",
+      "pct_partial_or_done": "0.2",
       "reused": 0,
       "rows": 17282,
       "table": "functions (distinct names)",
       "templated": 0,
-      "to_do": 17258,
-      "understood_distinct": 17,
+      "to_do": 17255,
+      "understood_distinct": 20,
       "understood_with_open": 1
     },
     {

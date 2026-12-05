@@ -229,7 +229,7 @@ matrix. A model that implements texturing from tiled levels only still has to ho
 | Largest level, either dimension | 4096 | `gc+0x25b4` set in `__glCoCreateContext@0x69019596` | established |
 | Number of mipmap levels | 13 (`maxMipMapLevel`, `gc+0x25bc`) | same | established |
 | Texture units | 1 (`maxActiveTextures`, `numberOfTextureEnvs`) | same | established |
-| Border | supported: stored in the level, the map size field excludes it | `coComputeTexLevelSize` | established |
+| Border | the size, tile count and map size fields use the interior (`size - 2 * border`); no packet carries the border width, and the border colour word is sent only under `GL_CLAMP` ([borders](../../software/windows/opengl-texture-borders.md)) | `coComputeTexLevelSize` | established (sizes), inferred (no border texels for the engine) |
 | Non power of two | not supported; the size fields are log2 | the log2 helper `0x69075e5a` is used for both | inferred |
 | Three-dimensional textures | none (no wrap R, no depth) | | established |
 

@@ -62,8 +62,8 @@ builds (they carry their own `tilesPerRow` and tile size), so that alternative i
 `id + min(k, kc)`, with the common-tile row rule below for `k >= kc`.
 
 **Not decided.** Whether the engine clamps an out-of-range level number against the lod word's maximum before or after the
-add; what it does with a bordered level (the equality tests that route a level to the shared tile use the level record's
-width and height, and whether those include the border was not traced).
+add; what it does with a bordered level (the routing tests use the interior width and height, `size - 2 * border`:
+[borders](opengl-texture-borders.md#1-how-a-border-gets-from-the-application-to-the-engine)).
 
 The SGI patents read ([family-comparison.md](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period)) add nothing: one describes a cache tag table with an entry per mipmap level for a different engine (US 6,104,415, col. 16, ll. 49-54), none a shared tile for small levels or a level past the range.
 
@@ -134,8 +134,9 @@ The unified-memory patent (US 6,104,417, col. 2, ll. 40-44; col. 6, ll. 11-22) d
 
 - How the engine handles an out-of-range level number or a level between `kc` and the top when `kc` is zero (every level of a
   texture of 16 by 16 or less is in the shared tile).
-- Border storage: the descriptor holds the border texels inside the level; whether the engine's addressing offsets by the
-  border is not shown.
+- Border storage: the descriptor and the size fields describe the interior only, so nothing offsets the engine's addressing by
+  the border; where the extra texels of a bordered upload go is not shown
+  ([borders](opengl-texture-borders.md)).
 - The descriptor's tile geometry for the shared tile (`tilesPerRow` 1) against a texture whose big levels are wider than one tile
   (each level has its own descriptor, so each is consistent by itself).
 

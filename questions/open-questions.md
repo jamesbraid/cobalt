@@ -187,7 +187,7 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
 - **How the engine finds mip level k.** Inferred, not read: descriptor `id + min(k, kc)` and the small-level rows of the shared
   tile, from the driver's consecutive descriptors and its offset table
   ([opengl-texture-levels.md](../software/windows/opengl-texture-levels.md#question-4-how-the-engine-finds-level-k)). Open: level
-  numbers beyond the lod word's range, bordered levels, and a texture with a missing level. A model chooses. The patents read describe other engines' caches and add nothing.
+  numbers beyond the lod word's range, and a texture with a missing level (bordered levels: see the next entry). A model chooses. The patents read describe other engines' caches and add nothing.
 - **The unused transfer type codes 1 and 11 to 13**, and what type 5's decoder does with the packed 16-bit types. The channel order
   of types 4 and 5 is answered in [opengl-pixel-transfers.md](../software/windows/opengl-pixel-transfers.md#channel-order-of-types-4-and-5).
 - **Linear surfaces.** The driver addresses a pinned host buffer as a surface 2048 bytes wide through `(s, t)` and gives the
@@ -199,8 +199,14 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
 - **Primitive-mode bits 8 and 10:9** (set only by an overlapping copy) and **bit 3 of the render node's flags** (set by the
   screen-to-screen escape's argument `0x18`, never read in the window packet builder). Read as a scan direction and an
   unknown; a model may ignore the first when source and destination do not overlap.
+- **Texture borders.** The driver side is read ([borders](../software/windows/opengl-texture-borders.md)): sizes, tiles and the
+  map size fields use the interior (`size - 2 * border`), `GL_CLAMP` alone sends the border colour, and no border width or border
+  texel is described to the engine. Unknown: where the extra texels of a bordered upload land and whether the engine clips them,
+  and the filter blend at a border. Routes tried: both builds' level-size, parameter, upload and small-tile routines, the
+  extension string, the published SGIS clamp extension text. Next: the generic span conversion after the upload set-up. A
+  model samples the border colour under `GL_CLAMP` and ignores border texels.
 - **Sampling arithmetic.** Filter precision, the rounding of level selection, the effect of `lodFracSize`, how a border is
-  filtered, and perspective correction. No shipped routine depends on them, and the patents read add nothing.
+  filtered (colour blend at the edge, above), and perspective correction. No shipped routine depends on them, and the patents read add nothing.
 - **Rasterisation rules.** Coverage, fill convention, rounding of the 1/64 pixel position, attribute interpolation precision,
   line and point rules. The 0.492 and 0.508 viewport constants hint at a tie-break but do not state it.
 - **Blend and write-mask arithmetic.** Rounding of the blend products, behaviour of the 4-bit colour formats under blend. Nothing

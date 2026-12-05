@@ -38,11 +38,14 @@
 {"doc":"devices/cobalt-graphics/draw-and-buffers.md#viewport-and-coordinate-conventions","grade":"understood","row":571,"section":"Viewport and coordinate conventions","state":"Done"}
 {"doc":"devices/cobalt-graphics/textures.md#what-the-driver-sends","grade":"named-only","row":641,"section":"What the driver sends","state":"To do"}
 {"doc":"devices/cobalt-graphics/textures.md#gl-formats-to-storage","grade":"named-only","row":647,"section":"GL formats to storage","state":"To do"}
+{"doc":"software/windows/opengl-texture-borders.md#1-how-a-border-gets-from-the-application-to-the-engine","grade":"understood","row":670,"section":"1. How a border gets from the application to the engine","state":"Done"}
 {"doc":"software/windows/engine-readbacks.md#3-pixels-and-surfaces-read-back","grade":"named-only","row":951,"section":"3. Pixels and surfaces read back","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#3-pixels-and-surfaces-read-back","grade":"named-only","row":952,"section":"3. Pixels and surfaces read back","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1022,"section":"1. The packet node's first dword","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1023,"section":"1. The packet node's first dword","state":"To do"}
 {"doc":"software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword","grade":"named-only","row":1024,"section":"1. The packet node's first dword","state":"To do"}
+{"doc":"software/windows/opengl-texture-borders.md#2-which-wrap-modes-use-a-border-and-what-is-sent","grade":"understood","row":2089,"section":"2. Which wrap modes use a border, and what is sent","state":"Done"}
+{"doc":"software/windows/opengl-texture-borders.md#1-how-a-border-gets-from-the-application-to-the-engine","grade":"understood","row":2115,"section":"1. How a border gets from the application to the engine","state":"Done"}
 {"doc":"software/windows/opengl-expectations.md#identity-strings","grade":"named-only","row":2357,"section":"Identity strings","state":"To do"}
 {"doc":"references/windows-files.md#image-identity-the-nt-40-524-miniport","grade":"named-only","row":4076,"section":"Image identity: the NT 4.0 5.2.4 miniport","state":"To do"}
 {"doc":"software/windows/nt-swap-tile-flip.md#what-a-swap-does","grade":"named-only","row":4077,"section":"What a swap does","state":"To do"}
