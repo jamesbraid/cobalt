@@ -9,10 +9,12 @@ Supplemental Software Kit 5.1 driver, for the dither and offset routines; the co
 
 ## Short answers
 
+`gc` is the OpenGL context record the ICD passes around, and the `gc+0x...` offsets on this page are relative to it.
+
 - **Dither matrix: unknown.** No driver packet, register or table carries one, in any of the four builds. The matrices that do exist in
   the files are not the engine's: the host span store's 4 by 4 table (`0x690f6168`) and the display driver's 8 by 8 table for 8-bit palette
   brushes (`sgcodd.dll` from `0x30a04`, values 0 to 63) are CPU code. Established that nothing is sent; the matrix itself unknown.
-- **Dither is enabled by `GL_DITHER`, which a context starts with on.** The engine's pixel-pipe mode word (packet `0x80003020`) bit 25 is
+- **Dither is enabled by `GL_DITHER`, which a context has on from its first make-current validation; no creation-time path was found.** The engine's pixel-pipe mode word (packet `0x80003020`) bit 25 is
   that state and nothing else, at every colour depth and for every primitive. Established.
 - **No 3D draw into a window ever stores 4:4:4:4.** A window's pixel format comes from the display driver's plain list, which offers colour
   index (8 bits), 5:5:5 (15 bits) and 8:8:8:8 (32 bits) according to the desktop depth and never the 12-bit kind. Established.
@@ -33,7 +35,7 @@ Supplemental Software Kit 5.1 driver, for the dither and offset routines; the co
 | Item | NT 4.0 | Windows 2000 | April 1999 |
 |---|---|---|---|
 | State bit: enable word, bit 3 (`GL_DITHER`) | `gc+0x1c4c` | same | `gc+0x1a64` |
-| Initial value: bit set when the context is built | `0x690770d1` | `0x69076b7f` | `0x6907e234` |
+| set on first validation (make-current); single caller `0x6901a14b`; no creation-time path found | `0x690770d1` | `0x69076b7f` | `0x6907e234` |
 | Setter, `__glCoEnableDither` | `0x6902c9ba` | `0x6902d012` | `0x69030c90` |
 | Mode word it edits (bit 25, byte `+3` bit 1) | `gc+0x2db9c` (`+0x2db9f`) | same | `gc+0x2eac4` |
 | Last word sent | `gc+0x2dba0` | same | `gc+0x2eac8` |
@@ -69,7 +71,7 @@ The descriptor word `0x91aa0020` carries the colour type in bits 30:27 and the s
 
 | Writer of type 3 | What selects it | Address |
 |---|---|---|
-| `__glCoInitRGB` (draw buffer, `gc+0x2e30c`) | `gc+0x2460` (red bits) equals 4: clears bits 30:25 with `0x9bffffff` and sets `0x1a000000`. Red 5 gives `0x12000000` (type 2), 8 gives `0x24000000` (type 4), any other value leaves the field alone | NT 4.0 `0x69044b18`, stores at `0x69044cba`..`0x69044cc4` (Windows 2000 `0x69044cd9`) |
+| `__glCoInitRGB` (draw buffer, `gc+0x2e30c`) | `gc+0x2460` (red bits) equals 4: clears bits 30, 29 and 26 with `0x9bffffff`, then ORs `0x1a000000` (setting bits 28, 27 and 25). Red 5 gives `0x12000000` (type 2), 8 gives `0x24000000` (type 4), any other value leaves the field alone | NT 4.0 `0x69044b18`, stores at `0x69044cba`..`0x69044cc4` (Windows 2000 `0x69044cd9`) |
 | read-side format word `gc+0x2e314` | `gc+0x24b8`: 0 gives 0, 4 gives `0x1a000000`, 5 `0x12000000`, 8 `0x24000000` | NT 4.0 `0x690194ff`..`0x69019549` (Windows 2000 `0x6901aad2`..`0x6901ab12`) |
 | texture destination descriptor `gc+0x2db94` | bits 30:27 from the texture parameter's type field (`& 0xf`), 26:25 from its depth field (`& 3`): type 3 for RGB4, RGBA4, RGBA2 and R3_G3_B2 textures | `0x6902173f`..`0x690217ae` (the other stores of `gc+0x2db94`, `0x6901ef2a` and `0x69020962`, were not read) |
 
@@ -131,7 +133,7 @@ matching enable bit (18 point, 19 line, 20 fill, `0x6903595f`..`0x690359e5`) is 
 (`and byte [gc+0x2db9f], 0xef`, `0x6903517b`) and sets it (`or eax, 0x10000000`, `0x6903519d`) when any flag is set and the polygon-mode condition holds; otherwise the host generic triangle path applies
 the offset itself. Established.
 
-**What a model must do for each word.** Reading, inferred from the driver pre-multiplying `r` and passing the factor raw, which is OpenGL's `o = m * factor + r * units`:
+**What the engine must do for each word.** Reading, inferred from the driver pre-multiplying `r` and passing the factor raw, which is OpenGL's `o = m * factor + r * units`:
 with bit 28 set, add `m * word1 + word2` to each fragment's window depth (in `0..1` before any depth encode), `m` the triangle's larger depth slope, then clamp. Unknown: the
 slope measure, the number format, the clamp, the sign with a mirrored depth range.
 
@@ -139,7 +141,7 @@ slope measure, the number format, the clamp, the sign with a mirrored depth rang
 
 | Finding | Rating |
 |---|---|
-| `GL_DITHER` is mode word bit 25, sent through `0x98804000` + `0x80003020` + word, on at context creation, at all colour depths | established |
+| `GL_DITHER` is mode word bit 25, sent through `0x98804000` + `0x80003020` + word, on from the first make-current validation, at all colour depths | established |
 | The setter does the same in NT 4.0, Windows 2000, the April 1999 build (`0x69030c90`) and SSK 5.1 (bit set at `0x6902cee0`) | established |
 | Texture-destination transfers draw with mode word `0xc0000`, plus `0x100000` with the colour matrix on: no dither | established |
 | No dither matrix, seed or channel rule is in any driver | established (absence) |
@@ -150,7 +152,7 @@ slope measure, the number format, the clamp, the sign with a mirrored depth rang
 | Polygon offset words: `factor`, and `units * 2^-bits` as a single | established |
 | The engine's use of word 1, word 2 and bit 28 | unknown (inferred reading above) |
 
-## What a model of the engine must do to match
+## What the engine must do to match
 
 1. Accept `0x80003020` with bit 25 set or clear at every colour depth; treat it as a dither request for components under 8 bits (the published statement).
    Any ordered pattern that depends on pixel x and y and moves a component by at most one step is consistent with every shipped use; label it an approximation.

@@ -188,11 +188,14 @@ The other two doorbell writers (the engine's; the display block's `0x10008` is a
 | Site | Condition | Purpose in the code |
 |---|---|---|
 | `0x1891c` (drop queueing, `0x188c4`..) | node flag bit 1 set (immediate drop), `currentQueue` 2, node in hardware, `chunkCount` 0 | the drop can only run after the engine has stopped; afterwards, if the idle flag is set, an idle event is queued (`0x18956`..`0x18962`) |
-| `0x18642` (`CoSuspendRNode` `0x185c6`) | node is scheduled or in hardware (status byte 1 non-zero), `chunkCount` 0, no wake bit yet | the waiter (wait bits `0x10`, `0x20`, `0x40`) is released only by a stop with a non-zero cause (`0x178fc`) |
+| `0x18642` (`CoSuspendRNode` `0x185c6`) | node is scheduled or in hardware (status byte 1 non-zero), `chunkCount` not above 0 (signed `jg` at 0x185fe), no wake bit yet | the waiter (wait bits `0x10`, `0x20`, `0x40`) is released only by a stop with a non-zero cause (`0x178fc`) |
 
-All three writers are guarded by `chunkCount` 0 (no interrupt-flagged node that would stop the engine on its own), and the second and
-third need a stop interrupt with a non-zero cause to follow. That is the basis of "the doorbell asks the engine to stop and interrupt";
-it is inferred, because no document names the register and a "look at the link again" reading also satisfies the guards.
+The writers at `0x17b22` and `0x1891c` need `chunkCount` exactly 0; `0x18642` needs it not above 0. Each guard means no interrupt-flagged
+node would stop the engine on its own, and the second and third need a stop interrupt with a non-zero cause to follow. That is the basis
+of "the doorbell asks the engine to stop and interrupt"; it is inferred, because no document names the register and a "look at the link
+again" reading also satisfies the guards.
+
+`0x1b53c` also writes `0x10008`, but with a computed window value, so it is not a doorbell write.
 
 ## 7. What the PROM shows
 
@@ -235,7 +238,7 @@ in memory before the engine goes on" for the marker and "before this node's owne
 | The PROM never maps or writes the engine window | established (scan) |
 | What the flush marker and the sync flag do in hardware | unknown |
 
-## What a model of the engine must do to match
+## What the engine must do to match
 
 1. At a link whose target's owner bit is clear: do not advance, do not write memory, keep `0x10000` readable as that node's position.
    Waiting there without limit is enough (it is also what the family's published patent describes: the engine polls the ready bit
@@ -243,7 +246,7 @@ in memory before the engine goes on" for the marker and "before this node's owne
 2. Re-examine that bit **at least** when `0x10000` is written with bit 11 set and when `0x10008` is written with `0x400`. Looking more often
    (at the flush-view store, or every tick) is also safe: the miniport has a slower path for every case.
 3. Doorbell: stop at the next node boundary or at once if idle at an unowned link, record the position in `0x10000`, and raise the stop
-   interrupt (`0x10018` non-zero, interrupt mask `0x60000000`) with cause `0x20000000`, or `0x40000000` if a model has no way to tell:
+   interrupt (`0x10018` non-zero, interrupt mask `0x60000000`) with cause `0x20000000`, or `0x40000000` if the engine has no way to tell:
    the handler accepts both and differs only in the chunk decrement, which only matters while a drop is the current queue entry.
 4. A node flagged for interrupt: after its chain packet has written `0x185c0` and `0x185c8`, clear the owner bit, stop and raise cause
    `0x40000000` exactly once.
