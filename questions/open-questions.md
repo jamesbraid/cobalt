@@ -126,7 +126,7 @@ checked in the disassembly, the Windows 2000 5.2.4 display driver by header imme
 driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md).
 
 - **Engine side of every 2D word.** What the engine does with the descriptor, byte mask and columns of the rectangle clear when
-  the window origin is non-zero; with primitive type 6 (`vFillRectSpans`); with the direction bits of a copy; with the
+  the window origin is non-zero; with primitive type 6 (`vFillRectSpans`, now read: [rectangle-spans.md](../devices/cobalt-graphics/rectangle-spans.md), engine side inferred); with the direction bits of a copy; with the
   third-of-pixel field of the styled-line repeat word; with mode-word bits 26, 5 and 4 of the pixel-transfer window packet. Settles it: a model
   that chooses and documents a value, or a published description of the engine.
 - **What the engine does with span mode, a luminance draw buffer, and draws past a descriptor's tile columns.** Span mode (bit 18 of

@@ -1,3 +1,5 @@
+{"doc":"devices/cobalt-graphics/rectangle-spans.md#31-vfillrectspans","grade":"understood","row":71,"section":"3.1 `vFillRectSpans`","state":"Done"}
+{"doc":"devices/cobalt-graphics/rectangle-spans.md#31-vfillrectspans","grade":"named-only","row":72,"section":"3.1 `vFillRectSpans`","state":"To do"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#rectangle-clear","grade":"located","row":74,"section":"Rectangle clear","state":"Partial"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":81,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}
 {"doc":"devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns","grade":"understood","row":87,"section":"Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns","state":"Done"}

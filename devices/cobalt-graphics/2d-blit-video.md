@@ -28,7 +28,7 @@ appears in the display driver (`0x91ca1020` is its only header the OpenGL driver
 (`0x18a33060`, or `0x18a33068` with a texture coordinate) under primitive mode `0xa0000000` (type 5, a fan) or
 `0x80000000` (type 4, a strip); line segments are two port-A vertices under `0x20008000` (type 1, width field 1), polylines
 `0x40008000` (type 2), single points `0x8000` (type 0, one vertex per pixel; the brush cache fill) and `vFillRectSpans`
-uses `0xc0008000` (type 6; `bFillSetup@0x22b32` also stores it, at `0x22d71`, when its first argument exceeds the value at `0x340b8`, besides `0xa0000000` and the type 1 word `0x28008000` with bit 27 set at `0x22bfb`). A rectangle's x and y are integers converted to float; no 2D routine sends z. Fixed point
+uses `0xc0008000` (type 6, [the rectangle-span primitive](rectangle-spans.md); `bFillSetup@0x22b32` also stores it, at `0x22d71`, when its first argument exceeds the value at `0x340b8`, besides `0xa0000000` and the type 1 word `0x28008000` with bit 27 set at `0x22bfb`). A rectangle's x and y are integers converted to float; no 2D routine sends z. Fixed point
 GDI path coordinates (28.4) go through a table that divides by 16 exactly (`vInitFloatTable@0x1afd2`: entry `i` is the
 float `i` with `0x2000000` subtracted from its bit pattern, which lowers the exponent by 4). Established.
 
@@ -117,7 +117,7 @@ Packet order is as the routine writes it. "Mode" is the payload of `0x80003020`.
 |---|---|---|---|
 | Solid fill, rectangle, ROP2 `PATCOPY`, `BLACKNESS`, `WHITENESS`, no hardware clip needed | `vFillSolid@0x11cc6` reaches `vClearSolid@0x1199a` for a trivial clip or one that the rectangle covers (a complex clip can also reach it) | flush marker, then one `0x99ce00a0` per column group ([below](#rectangle-clear)) | established; engine inferred |
 | Solid fill, any other ROP2 or a complex clip | `vFillSolid` | [draw buffer], flush marker + `0x92ca9020` (ROP2 unless copy), mode `0` or `0x1000000`, window params, `0x18002020` `0xa0000000`, `0x18e84020` colour, four port-A vertices | established |
-| Fill spans | `vFillSpans@0x11384`, `vFillRectSpans@0x1153e` | window params, prim `0x20008000` (type 1, width 1) with two port-A vertices (left, right, same y) per span and the colour in `ulColor4I`; the rect form uses `0xc0008000` | established (both read in full); what type 6 does is unknown |
+| Fill spans | `vFillSpans@0x11384`, `vFillRectSpans@0x1153e` | window params, prim `0x20008000` (type 1, width 1) with two port-A vertices (left, right, same y) per span and the colour in `ulColor4I`; the rect form uses `0xc0008000` | established (both read in full); what type 6 draws: [rectangle-spans.md](rectangle-spans.md) (inferred) |
 | Pattern fill (8 by 8 colour brush) | `vFillPat@0x12846`, `vTexRealize@0x1718c`, `vPatRealize@0x176a2` | brush drawn once into the brush cache as 64 points (colour to `0x18e84020`, vertex to `0x18a33060`, mode `0` and prim `0x8000`), then a copy of the pattern with the brush origin's `x & 7`, `y & 7` rotation into the texture area, then the fill as a textured quad per clip rect: mode `0x40000 (\| 0x1000000)`, `0x93cc0080` word 1 `ulTexFormat`, word 2 `0x330000` (map height 3 and width 3: 8 by 8 texels), `0x91ea2040` `0x62000000` 0, bias `0` `0`, prim `0x80000000`, port A with texture, texture coordinate `(2 * x + 1) / 16` | established |
 | Stipple fill (mono brush, 8 by 8) | `vFillStip@0x12282` | `0x91ca1020` background colour, `0x04a42040` the 8 by 8 pattern as two words, mode `0xc000` (opaque stipple and polygon stipple) `\| 0x1000000` for a ROP2, `0x18e84020` foreground colour, quads | inferred (the first 190 lines of the routine and every immediate; the clip loop is the one of `vFillSolid`) |
 | Screen to screen copy | `vCopyBlt@0x12e30` | see [below](#screen-to-screen-copy) | established |
@@ -308,9 +308,9 @@ Windows 2000 build compared by routine name ([the comparison](../../software/win
   cross products that the outline is convex and monotone in y, returning failure otherwise (GDI's `EngFillPath` then draws it). It then calls `bFillSetup`,
   which sends (after a flush marker) the logic-operation packet `0x92ca9020` from `_lHWLogicOp` unless the ROP is the plain copy, the stipple or
   colour words (`0x91ca1020`, `0x91ea2040` and the pattern descriptor), and chooses the span routine: a polygon with more edges than a driver
-  limit gets `vStipTrapezoid` with the primitive mode word `0xc0008000`, a smaller one `vTriFanPoly` (or `vTriFanPatPoly` for a brush pattern) with `0xa0000000`.
+  limit gets `vStipTrapezoid` with the primitive mode word `0xc0008000` (monochrome brush; `vSolidTrapezoid` with `0x28008000` for a solid one, `vPatTrapezoid` with `0x20008000` for a colour pattern), a smaller one `vTriFanPoly` (or `vTriFanPatPoly` for a brush pattern) with `0xa0000000`. The limits are the data words `0x148` (solid and monochrome) and `0xc5` (colour pattern) at `0x340b8` and `0x340bc`, read from the file ([rectangle-spans.md](rectangle-spans.md#32-vstiptrapezoid)).
   The 16-bit colour is first spread to 32 bits (red 31:27, green 23:19, blue 15:11) for the colour register. Established for the call and
-  packet structure; the numeric limit and the convexity test read in part: inferred.
+  packet structure and the numeric limits; the convexity test read in part: inferred.
 - **`DrvFillPath@0x23612`.** A path is first tried with `bFastFill` (convex, one subpath, a solid or realised-pattern brush); otherwise it
   scan-converts itself: `PATHOBJ_vEnumStart`/`bEnum`, `ConstructGET` (global edge table), `MoveNewEdges`, `XSortAETEdges` and `AdvanceAETEdges` (active edge table), one
   span run per scan line, clipped through `CLIPOBJ_cEnumStart`/`bEnum`, and falls to `EngFillPath` (two sites) when the brush needs the
