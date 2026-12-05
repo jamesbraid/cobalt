@@ -371,6 +371,8 @@ face's polygon mode, computes `m` as the larger of `|dz/dx|` and `|dz/dy|` from 
 and adds `m * factor + r * units` to the window depth of all three vertices (the float at vertex `+0x48`), draws, and restores the
 vertices (`@0x690250b8`..`@0x69025112`, disassembly-read). Established. The offset is in window depth floats before any encoding.
 
+The words were re-read in all three OpenGL driver builds, with the `r` computation, in [the dither, 4:4:4:4 and polygon offset page](../../software/windows/opengl-dither-4444-polygon-offset.md#3-polygon-offset): the product in word 2 is formed in single precision and `r` exists only for a context with a hardware depth buffer.
+
 **What the engine does with the packet and the bit: inferred and unknown.**
 
 | Item | Rating |
@@ -400,7 +402,7 @@ pixel's x and y only; disabled means truncation; initially enabled; appendix A.4
 | No other emitted packet carries a dither pattern, seed, matrix or rounding control; the 52 header values the driver emits were classified and none is dither state | established for the driver |
 | The driver sets the bit the same way for every colour buffer kind it lists: 8:8:8:8 (32 bits), 5:5:5 (the 15-bit kind, no alpha), 4:4:4:4 (12 bits) and 8-bit colour index, and for every primitive type | established ([formats](../../software/windows/opengl-swap-points-formats-faces.md#the-display-drivers-pixel-format-list-escape-0x5d-and-the-accumulation-buffer)) |
 | The word's other stages are independent bits. Blend is bit 23, logic operation 24, alpha test 22, colour write mask 26 and 27, fog 21; none of those setters touches bit 25, so a draw can carry dither together with any of them | established |
-| Pixel transfers and copies that draw through the texture path keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)) | established |
+| Pixel transfers and copies that draw through the texture path to a colour buffer keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)). A host-to-tile transfer whose destination is a texture level builds the word from 0 (`0xc0000`, plus bit 20 with the colour matrix), so a texture upload is never dithered ([the page](../../software/windows/opengl-dither-4444-polygon-offset.md#1-dither)) | established |
 | The driver's own span stores (points drawn pixel by pixel) set the mode word to `word & 0x4000000`, which turns bit 25 off, and dither on the host with a generic 4 by 4 ordered table ([opengl-swap-points-formats-faces.md](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern)) | established; the table is generic code and says nothing of the engine |
 | SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)); the datasheet (page 2, section "COBALT GRAPHICS CHIPSET") lists "Dithering for 4-, 5-bit RGB components" and the product guide (page 12, specifications) lists "Dithering for 4- and 5-bit RGB components" | established as the published statements (the white paper's wording re-read for this page): the engine dithers 4-bit and 5-bit colour components. That these are the 12-bit (4:4:4:4) and 15-bit (5:5:5) formats is inferred: they are the only colour formats the driver lists with components under 8 bits |
 | The engine leaves a 32-bit (8-bit component) buffer undithered | inferred only from the three feature lists above, which name 4- and 5-bit components and nothing wider; no shipped software separates the formats (the driver sets the bit at 32 bits too) |
@@ -416,6 +418,9 @@ the display back end's register set (no dither field); the white paper, the data
 dither is GDI's 8-bit palette brush (`DrvDitherColor`), computed on the host. A dithered pixel from the engine was never
 published. Unknown: no shipped software or published source depends on the pattern. Next route: a published screenshot of a
 gradient drawn into a 15-bit buffer on a 320 or 540 (review articles, forum posts, archived demos), none found so far.
+
+Which colour buffers can be 4:4:4:4 (only an extended-list pbuffer, never a window), the two writers of colour type 3 and the setter's callers and
+initial state are in [the dither, 4:4:4:4 and polygon offset page](../../software/windows/opengl-dither-4444-polygon-offset.md).
 
 **Emulator choice, until then:** at 32 bits leave pixels undithered; for the 15-bit and 12-bit formats apply any ordered pattern that
 depends on x and y and moves each component by at most one step, as section 4.1.7 allows; leave the index format alone or

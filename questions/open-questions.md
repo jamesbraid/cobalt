@@ -216,7 +216,8 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   and values, the bits of each channel it touches, whether it changes a 32-bit buffer, whether it covers alpha, and its place against blend and the logic operation. The only published statements are the feature lists: the white paper's "dithering for
   5-bit RGB components" and the datasheet's "Dithering for 4-, 5-bit RGB components" and the product guide's "Dithering for 4- and 5-bit RGB components" (so the 12-bit format is dithered too; established as their words). Routes tried: all packet and mode-word writers in the three drivers, the register sets, the white paper,
   the datasheet, the product guide, and the [SGI patents of the period](../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) (no colour dither; their only "dithering" is of the level-of-detail fraction); next route: a published screenshot of a gradient in a 15-bit buffer from a 320 or 540, none found so
-  far. An emulator may leave 32-bit buffers undithered and apply an ordered pattern to the 15-bit format.
+  far. An emulator may leave 32-bit buffers undithered and apply an ordered pattern to the 15-bit format. Reachability of the 12-bit format and the
+  texture-upload case are in [the dither, 4:4:4:4 and polygon offset page](../software/windows/opengl-dither-4444-polygon-offset.md).
 - **Polygon offset in the engine.** The driver side is read ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#polygon-offset)):
   the packet is the factor and the units times 2^-16 or 2^-24, bit 28 follows the pick. Unknown: the slope measure the engine
   uses, the number format and rounding of the sum, the clamp, and the sign when the depth range is reversed. Routes tried: the NT 4.0
