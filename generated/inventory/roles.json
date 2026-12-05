@@ -73,7 +73,7 @@
 "coAllocCommonLevel":["one # kb page tile row # bytes descriptor bits first slot all ones id # tile width bit # page size code # so the tile is # bytes by # rows the driver keeps a # kb host staging image of it allocated with the context s allocator a request of id bytes aligned up to a page"],
 "coComputeTexLevelSize":["id it subtracts id from both sizes first id id", "id read in full"],
 "coInitTexImageStore":["id the texture upload selector and id the gldrawpixels selector choose a type from the host format and component type and the same pairs recur"],
-"coSetTexParam":["id builds id so", "id maps the stored wrap values like this established whole mapping read at id id", "id read in full runs when a texture is bound or its parameters change"],
+"coSetTexParam":["id builds id so", "id maps the stored wrap values like this established", "id read in full runs when a texture is bound or its parameters change"],
 "coTileToLinearSpans":["id pins the host buffer then marker and id with bit # set the destination format in # # and the pinned descriptor id in # # this is how the linear host destination is described the linear flag of the draw buffer descriptor id with the id inserted"],
 "ctrlstat":["id id and id across every writer rows v # and v #", "id is written whole never by read modify write", "the low nibble is read by the firmware as the chip revision a real # shows display engine #"],
 "dotclock":["every writer clears id and everything above bit # before it changes id id and id the prom id step # of the timing routine in prom init md linux id line # nt id and both windows # drivers"],
