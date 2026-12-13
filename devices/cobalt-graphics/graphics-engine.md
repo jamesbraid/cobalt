@@ -1,6 +1,7 @@
 # Cobalt rendering engine: register window, packet queue, interrupts
 
-How software feeds the Cobalt rendering engine. Back to the [overview](README.md). Everything here comes from one
+How software feeds the Cobalt rendering engine (also called the Cobalt 3D engine, 3D packet engine or graphics engine, in the
+SGI Visual Workstation 320 and 540 and the SG320 and SG540 system types). Back to the [overview](README.md). Everything here comes from one
 place, the Windows NT 4.0 miniport `sgcomp.sys` v5.2.4 and its symbols, read function by function; no public document
 describes this block and Linux never drove it (SGI's hardware OpenGL for Linux was a 1999 demonstration that was not
 released, per SGI engineers' posts in comp.sys.sgi.admin, 2004). Where a register is named below the name is mine unless
@@ -10,6 +11,130 @@ quoted as a symbol. Grades: see the overview.
 builds packets in memory (the memory is the same SDRAM the processors use), links them, and tells the engine which
 packet position to run from through one control register; completion and stalls come back as two interrupt causes. There is no
 register FIFO that the host pushes words into. Inferred (driver behaviour). The header-word count field and the chaining packet are now known ([below](#how-the-opengl-driver-builds-and-submits-packets-sgcoicddll-524)); the opcode set is only partly known (the constant headers are [listed below](#how-the-opengl-driver-builds-and-submits-packets-sgcoicddll-524)).
+
+## Questions answered here
+
+Direct answers to questions that readers bring to this page, each with its rating and where the evidence is. The detail
+is in the sections below and in the pages linked.
+
+**Is there a physical alias of main memory, or of the graphics carve-out, at `0x80000000`? Who decodes it, and who uses it?**
+No, not as a plain alias. The miniport maps four 16 MiB windows at `0x80000000 + (id << 24)`; each is a CPU view of an
+engine buffer ([section below](#cpu-aperture-windows-at-0x80000000)): id 0 is the packet pool, id 2 the front buffer and
+id 5 the 8-bit overlay; the fourth is id 6, the overlay's back buffer, in the April 1999 build and id 7, the stereo
+right-eye front buffer, in both 5.2.4 builds. Only
+`sgcomp.sys` uses the range. The two NT 4.0 HALs, the Windows 2000 HAL, the PROM and both Windows 2000 frame buffer
+drivers form no physical address in it: the `0x8xxxxxxx` operands in the HALs are kernel virtual addresses (the HAL's
+cache-disable helper edits the page tables of the virtual window `0x80000000` + physical address, so virtual `0x82000000`
+there is physical `0x2000000`). The PROM console and the Windows 2000 frame buffer drivers draw into plain RAM at a base
+taken from the firmware's descriptors or the registry. Text-mode Setup of NT 4.0 uses `sgcomp.sys` as its display driver
+(`TXTSETUP.SIF`), so it draws through the id 2 window, not into RAM. The driver side is established; that the window is a
+linear view of a tiled buffer is inferred. **Unknown:** which chip block decodes `0x80000000` and `0xc0000000`; the
+miniport touches no register of the memory controller or the CPU block for them. Would be settled by the Cobalt
+memory-controller specification, or by a read-back of a screen pixel at a known window address on a real machine.
+
+**Which physical window does the NT display driver map at `0x1c00000`, and how does the HAL choose its base after the
+graphics carve-out?** None. No constant `0x1c00000` exists in `sgcomp.sys`, `sgcodd.dll`, either HAL or the loader.
+The display driver reaches the screen through the miniport's id 2 window at `0x82000000` (not a RAM address), and the
+HAL's boot frame buffer sits at the physical base of the first loader memory descriptor of type `0x16` that is big enough
+for it. The firmware places those descriptors: PROM 1.1005 carves 32 MiB steps from `0x2000000`, so a base such as
+`0x1c00000` comes from a different firmware or from the descriptor list a stand-in firmware hands over. Established for
+the absence and for the HAL's rule ([HAL page in chips](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#memory-banks-and-the-graphics-split));
+inferred that this is where `0x1c00000` came from. Would be settled by the `GraphicsMemory` and `BankAddrNN` registry
+values the HAL writes, or the descriptor list of the firmware in use.
+
+**Does the engine continue past a link word with the interrupt flag (link value 3)? What does sync (link value 7) do, stop or
+wait and continue?** The software expects a stop: after a node linked 3 or 7 the engine stops, raises the stop interrupt
+and leaves the position register at the next node; the miniport or the OpenGL driver then restarts it. Four independent
+drivers' behaviours need this ([link word flags](#link-word-flags-what-the-software-expects-of-the-engine)), so it is a
+software expectation (inferred). The sync flag alone (link 5) is a barrier that publishes bit 31 of the node's first dword
+and does not stop; link 7 adds the interrupt flag, so it stops, and either reading of "sync" is satisfied. **Unknown in
+hardware:** no document or shipped routine describes the engine's own reading, and a 1997 SGI packet-interface patent
+describes an engine that does not stop at such a packet. Would be settled by the engine's specification.
+
+**Does the 32-byte header with the link word and the length count match what the miniport and the OpenGL driver expect, or is the
+count off by one?** It matches. A node has a 32-byte header and its data starts at `+0x20`. The link word is
+`next position << 12 | units << 3 | flags | 1`, where `units` counts the 32-byte units after the header. The authoritative copy is
+dword 0, stored through the second window at `0xc0000000` + pool offset; the OpenGL and display drivers also copy it to dword
+2, and the miniport's own nodes never write dwords 2 and 3 ([command interface](#command-interface-in-main-memory), [pool
+page](packet-pool-window.md#what-the-driver-does-in-order-to-hand-a-node-over)). The earlier off-by-one was a misreading.
+Established for what every writer stores; that the engine reads exactly `units` units after the header is inferred.
+
+**What do chain packets do when the miniport's long chain carries a resume position?** The long chain packet `0x97000060`
+has three payload dwords: the resume position shifted left 12, zero and the node's texture id. As register writes they load
+`0x185c0` with the resume position, `0x185c8` with zero and `0x185d0` with the texture id. In every chain read, the position
+equals the `next` field of the link word of the node that holds it, so following the link word or loading the chain
+registers reaches the same node. Established for the stores. **Unknown:** whether the engine follows the link, the chain
+position or both. Would be settled by the engine's specification, or by any packet stream in which the two disagree.
+
+**Does the context dump written to `0x18800` save engine state on the real engine, or only signal that a dump was requested?**
+The driver expects a real save: it writes the position of the outgoing node's saved-state data, then polls `0x10018` bit 31,
+acknowledges with `0x7fffffff`, reads back no engine register to save state, and later edits dwords 200 and 201 of the image,
+which only makes sense if the engine filled it ([starting a node and the context-switch page](#command-interface-in-main-memory)).
+Inferred (software expectation). **Unknown:** which registers the engine writes at the dump offset, in what packet form, and
+how many of the 208 dwords it covers. Would be settled by the engine's specification or a dump of the saved-state node after a
+real context switch.
+
+**Is a chained node with no kick noticed from the previous node's link alone? What does the engine do on a link whose target owner
+bit is not yet set: re-poll, how often, any timeout?** The OpenGL driver chains ordinary nodes without a kick and relies on a
+running engine that notices later nodes by their owner bit. The software tolerates both a continuous poll and a wait ended by
+the start-word write or the doorbell `0x10008 = 0x400` (rung from a 10 ms tick). **Unknown:** the poll interval, any count and any timeout; nothing the
+drivers do depends on them (every wait is unbounded or retried). Detail and the restart path:
+[restart and idle page](../../software/windows/miniport-restart-and-idle.md#short-answers). Would be settled by the engine's
+specification.
+
+**Is the owner or link dword store a physical window separate from the node views? Which view does the poll at `0x6901c734` read?**
+By address, yes: the node views are physical `0x80000000 + X` and the flush view is `0xc0000000 + X`, separate mappings of
+the physical-memory section with different protections. That both reach the same pool bytes is inferred from what the
+drivers need. The poll reads the node pointer its caller passes, which is the node view; only the link word, as dword 0, goes
+through the flush view, as the last store of a node ([pool page](packet-pool-window.md#the-two-views-the-opengl-driver-gets),
+[owner bit](../../software/windows/icd-completion-points.md#the-flush-view-and-the-owner-bit)). **Unknown:** the decode and whether
+the flush view differs from the node view in more than caching. Would be settled by the memory-controller specification.
+
+**What does the hardware do with a draw into tiles the translation table does not map?** Unknown. The drivers load a table entry
+before any draw that uses it, so no shipped software depends on the response; an unmapped-tile draw seen in an emulator trace
+most likely means the emulator's table is behind the guest's, because a flip or bind reload was not applied (inferred). Would be
+settled by the engine's specification or a trace on real hardware
+([the swap flip page](../../software/windows/nt-swap-tile-flip.md#what-happens-to-a-draw-into-a-tile-with-no-table-entry)).
+Emulator choice: drop the pixels and log it.
+
+**Does the flush marker `0x98804000`, or the sync flag in the ICD's node close, flush any engine texture or pixel cache? Does the ICD issue it after
+texture uploads or rewrites? If not, is texture memory read live?** The ICD stores the marker 86 times (the same count in each build), almost
+always before a draw-mode or buffer-descriptor change that earlier primitives still use, and never after a texture upload,
+a texture rewrite, a swap or a clear on its own; the OpenGL driver writes texture and buffer memory only through engine
+transfers, so it has no CPU rewrite to flush. No texture cache needing a flush was found, and the only cache operation in the
+packs is escape `0x50`, a flush of the CPU's cache over a pinned host buffer. Established for the stores; the reading that
+texture memory is read live, with ordering in stream order, is inferred. **Unknown:** what the engine does with the marker (read as
+"finish earlier pixel writes") and whether it has any cache. Would be settled by the engine's specification
+([the flush marker and the sync flag](../../software/windows/icd-completion-points.md#the-flush-marker-and-the-sync-flag)).
+
+**What packet stream does the run-time generated code (for example the routine at `0x01af2ee7`) emit per vertex and per primitive, and
+does the hardware fetch linked lists or vertex arrays from RAM?** Per vertex, one header dword (`0x18a33060` or `0x18c33060` plus the
+attribute mask) and the attributes the mask names, 3 to 14 dwords (12 to 56 bytes); per `glBegin`, the mode packet `0x18002020`
+with one payload dword unless the last mode word is unchanged. The generated code lives in the process heap (the driver imports no
+`VirtualAlloc`), so an address like `0x01af2ee7` is a heap address, not an image address, and the generator's back end that turns its
+intermediate records into x86 was not read, so the byte template of the routine itself is unknown. The hardware fetches the
+linked list of nodes in the pool by DMA; no packet the driver emits carries an index list or a vertex-array address, so
+vertices always go through the pool. Established for what the driver stores; the engine's capabilities beyond the driver's use are
+unknown ([vertex stream page](../../software/windows/w2k-icd-vertex-stream.md#short-answers)). Would be settled by reading the
+generator's back end, or a dump of a generated routine from a running guest.
+
+**Which accesses sit on the hot paths, with widths, ordering and posted-write dependence?** Every register access of the NT drivers is a
+32-bit uncached load or store, with no barrier; byte loads appear only on the display back end's live-copy and freeze bits.
+Start of a chain: the start word at `0x10000` is the last write. Doorbell: `0x10008 = 0x400`. Engine interrupt: a discarded load
+of `0x10000`, a read of `0x10018`, write 0 and a re-read until the masked bits change, which is the one read-after-write that
+matters. Retrace interrupt: read `0xca000000` and write its complement, with no re-read. The table is in
+[framebuffer-driver-floor.md](framebuffer-driver-floor.md#4-hot-paths). The OpenGL driver touches no register: its only
+doorbell is an escape to the miniport. The HAL's interrupt, timer and inter-processor paths belong to the platform: see the
+[HAL hot-path page](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-hot-path.md) and the
+[audio page](https://github.com/jamesbraid/chips/blob/main/devices/lithium/audio.md) in chips.
+
+**Do Cobalt packet formats (header words, ring, ownership bit, translation table, chained packets) match another SGI family's?**
+No, not bit for bit. Cobalt's header carries a class, a window address, a register index and a dword count, and software
+links nodes with an ownership bit that the engine clears. CRIME has no packet header (the register offset is the address), and
+IMPACT shares only the idea of a chained list and the pixel pipeline's state codes, which are a general SGI convention. The
+chain packet and the engine-side translation table have no counterpart; one 1997 queue-protocol patent matches the ownership
+bit and completion interrupt on five points. Driver-written values compared, so inferred
+([family comparison, section 1](family-comparison.md#1-packet-and-command-formats)).
 
 ## Register window at `0xc8000000` (`0x19000` bytes)
 

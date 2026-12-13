@@ -22,6 +22,21 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
 - **Plain RAM-backed window.** Sufficient for every ordering the driver depends on, if both views alias the same bytes and
   the owner-bit store is made visible after the stores before it. Inferred, with the conditions in
   [the last section](#what-a-plain-ram-backed-window-has-to-provide).
+- **CPU window details: alias, cacheability, remap granularity, ordering, flush and read-back.** Alias: physical `0x80000000 + X`
+  (node view) and `0xc0000000 + X` (flush view), both indexed by the engine's translation table at one entry per 1 MiB of pool.
+  Inferred; which chip block decodes them is unknown. Cacheability: the Windows 2000 miniport maps the node view read-write with
+  write-combining requested and the flush view plain read-write; the NT 4.0 build maps both plain. The memory type the
+  kernel really gives them on a Pentium II is unknown: the PROM sets write-back ranges only below 2 GiB and the pack writes
+  no MTRR. Remap granularity: 1 MiB; entries are written at start-up and when the pool grows, at most 16 times in all, never
+  per frame. Ordering: no fence, locked instruction or cache flush in the packet path; the only ordering device is storing
+  the link word last, through the flush view. Flush and read-back: the driver never reads back packet data it wrote, and the
+  dword at `0xc0000020` that the miniport hands the display driver as `FlushKvAddr` is read by no routine. Established for
+  what the drivers do, as marked in the sections below.
+- **Is the owner or link dword store through the flush view a window separate from the node views? Which view does the poll at
+  `0x6901c734` read?** Separate by address (a second `ZwMapViewOfSection` at a different physical range), the same bytes by
+  inference. The poll reads the node pointer its caller passes, which is the node view; the flush view carries only the link
+  word as dword 0, the last store of a node. Established for the code, inferred for the decode. Unknown: whether the two views
+  differ in anything but caching; would be settled by the memory-controller specification.
 
 ## Where the pool lives
 
