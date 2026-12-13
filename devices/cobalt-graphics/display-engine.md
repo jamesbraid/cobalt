@@ -18,6 +18,79 @@ Evidence per row: **L** = Linux `sgivwfb.c` and `sgivw.h` (public); **N** = the 
 writes it (read in full); both agree where both are named. Grades are the overview's. No reset value is established for
 any register: neither driver reads one before writing, and both only ever see a post-firmware state.
 
+## Questions answered here
+
+**What is the minimum Arsenic behaviour a guest needs to show a console: linear scan-out only, VGA text, or more?** Linear
+scan-out only. No shipped Cobalt console, firmware or driver drives a VGA text mode on this block: the PROM's text console, the
+Windows 2000 boot video driver and the Linux console all draw pixels with the CPU into a frame buffer; the PROM's "Enable VGA Mode"
+string is a boot-menu entry that touches none of the block's registers, and the second video device a Windows registry export lists
+(`mnmdd`, not SGI's, claiming only legacy VGA ranges: [board data](board-data.md#the-registry-export)) does not show that this chip has a VGA text mode. The floor is the identity word `0x666` at `+0x14`, the
+live-copy words following the shadow words, a linear (`frm_control` bit 1) or tile-list fetch with `frm_size_tile` and
+`frm_size_pixel`, the timing windows, and for 8 bits per pixel a colour map whose FIFO word reports free entries
+([README](README.md#what-an-emulator-needs-for-a-console-and-for-the-nt-or-linux-display),
+[the floor page](framebuffer-driver-floor.md#1-registers-a-frame-buffer-driver-needs)). Established for what the drivers need; the
+hardware's reading is inferred.
+
+**What is the 16 and 32 bpp byte order, and how is a 15-bit pixel widened to eight bits at scan-out?** 16 bit: a little-endian word
+with red at the top, agreed by every writer. 32 bit: NT's pixel-format table and the Windows 2000 frame buffer driver (GDI
+composing under masks red `0xff000000`, green `0x00ff0000`, blue `0x0000ff00`) put red in the top byte; Linux's declaration puts
+it in the low byte. Established for the drivers' expectation, inferred for the hardware (red in the top byte). No shipped
+routine, table or document states the 15-bit widening. Inferred by analogy with the O2 display chip, whose specification states bit
+replication before the colour map: replicate the top bits (white `0xfffe` shows `0xffffff`). Would be settled by the Arsenic
+specification, or a screenshot of the Windows 2000 desktop at 32 bits on a real machine
+([floor page, section 5](framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
+
+**When the visible width is narrower than the tiled frame width, what does the display back end do? Is 640 or 800 visible over a
+1024-byte tiled pitch the expected case, and what sets the visible rectangle?** Yes, it is the expected case: at 8 bits per pixel
+640 and 800 pixels are both two 512-byte tile columns (1024 bytes) apart per line, and the PROM's 640 by 480 mode writes 640
+active pixels against a 1024-byte stride. The visible rectangle is set by the pixel-enable windows `vt_hpixen` and `vt_vpixen`
+(active width is `(OFF - ON) mod total + 2`), not by the tile registers; the frame starts at its first byte at the first active
+pixel and there is no pan or offset register ([below](#overlay-normal-plane-did), the paragraph on frame width). Established for
+what each writer programs; inferred that fetch pitch and shown width are independent.
+
+**Does sgibvid boot-video drawing step rows by the mode width (a 640-byte pitch at 640 by 480 by 8) or by the 1024-byte stride, and which
+reading is right?** `sgibvid.dll` steps every row by the mode width, 640 bytes at 640 by 480 by 8 and 1600 at the flat panel's
+1600 by 1024 (the two row-indexing instructions are at `0x80010d78` and `0x80010e09`); it allocates the frame rounded up to whole
+columns (1024 bytes a row at 640) but does not use that as its pitch. It writes the width register with remainder 0.
+Established for the driver. That the hardware's pitch with remainder 0 is the visible width is inferred from the rule below; no
+document states it.
+
+**Is the width-register rounding rule "whole tile columns apart when the register has a remainder, the visible width when it has none"?**
+It is the one rule that fits every shipped writer (the firmware, `sglfb.sys` and `sglfb.dll` write a remainder and lay lines out
+whole columns apart; `sgibvid.dll` and Linux write none and lay lines out the visible width apart). Established for each writer;
+inferred as the hardware's rule. **Unknown:** the mechanism, that is where the hardware takes the visible width from when the
+remainder is 0 (the only per-mode width in the block is the `vt_hpixen` window), and whether the shipped Windows 2000 boot video
+and Linux console displayed correctly on a real machine. Would be settled by the Arsenic specification, or a report of
+`sgibvid.dll`'s boot screens on a real machine.
+
+**What is the flat-panel EDID layout, and what do the `0x50` device, the gamma and the colour sensor do?** The miniport uses only
+the version, the checksum and the size bytes of the EDID (bytes `0x15` and `0x16` in version 1); nothing in the Windows software
+depends on the rest ([EDID](#the-panels-four-devices)). The `0x50` device is two 6-bit digital potentiometer channels
+whose command bytes match the X9221 family exactly (inferred identity); the library calls them brightness, the ColorLock guide
+says they set the backlight intensity, and which lamp bank each dims is unknown. Gamma is not on that bus: it is the two gamma maps
+in the display block (`0x60000`, `0x68000`), loaded through the miniport's gamma request. The ColorLock sensor is at `0x30`
+and `0x31`: one command byte (0 in the presence test, `0x0a` to measure), then four bytes back; the chip, the command's
+meaning and the unit are unknown. Would be settled by the panel's design description or a read from a real panel.
+
+**What is the DDC behaviour on the CRT bus, and what are the mode timings and pixel clocks?** The CRT's bus is the `i2c` register
+(`+0x08`: bit 0 SDA, bit 1 SCL, a 1 pulls the line low). The miniport reads the EDID from device `0xa2` (256 bytes), then `0xa6`
+(256), then `0xa0` (128), writing the start offset first and reading after a repeated start, three tries each, and re-reads it
+when the `EnableDDCSupport` registry value changes; the mode table is not filtered by what the monitor reports. Established. The
+mode table (27 rows, clocks, totals and PLL values) is [below](#mode-table); the dot clock is inferred to be 27 MHz times
+`M/N` divided by `2^P`, which fits 26 of the 27 rows to 1.4 percent. **Unknown:** PLL lock time and what the `RUN` bit does to
+scan-out; would be settled by the Arsenic specification or a read on a real machine.
+
+**Which SGI flat-panel EDID dumps exist (1600SW and other panels), with IDs and detailed timings; does the 1600SW report 1600 by 1024
+at 60 Hz?** No dump read from a panel's own EDID store is held for any SGI flat panel. One public dump exists for the 1600SW read
+through the Multi-Link Adapter, which has its own microcontroller and was probably in analog mode, so it describes the adapter
+and not the panel (observed, as published; [source](../../references/documents/INDEX.md#panel-and-owner-documentation)): manufacturer
+`SGI` (bytes 8 and 9 `0x4c 0xe9`), product `0x1600`, EDID version 1.3, analog input, 16 by 10 cm, a first detailed timing of
+1600 by 1024 at 60 Hz with a 108 MHz clock (1704 by 1056 total, active 1600 by 1024, horizontal front porch 16 and sync 48,
+vertical front porch 1 and sync 3, both syncs negative), a second of 1280 by 1024 at 74 Hz, and the monitor name "SGI Multilink". So yes, the
+adapter reports 1600 by 1024 at 60 Hz, but the NT miniport's own flat-panel row is 106,913 kHz with totals 1670 by 1080 (a
+digital timing with no front porch), which that dump does not reproduce. No dump of a 1024 by 768 or 1280 by 1024 SGI panel was
+found. Would be settled by an EDID read from a panel's store over the panel connector.
+
 ## General block
 
 | Offset | Name (Linux) | What | Evidence | Grade |
@@ -386,7 +459,7 @@ device address that answered, the version, the width, height, gamma (the byte pl
 and tries three times for a block whose checksum byte is right before it reports an error (`ColorLock.exe@0x407df9`). Established for all of the above. **The panel's actual EDID bytes are
 in no file held here**: the layout beyond the version, checksum and size fields (manufacturer, product, timing descriptors, whether the second block is an extension) is unknown for the 1600SW and for any other panel, and so is whether a DDC monitor on bus 0
 on a machine without the panel sits at `0xa0`; nothing in the Windows software depends on it. Routes tried: the fixed eight-byte EDID header was searched for in the extracted payload files of patches SG0003106, SG0003239 and SG0003443 on the IRIX 6.3 1600SW patch disc (the O2 PROM image, two X servers and the display driver, the kernel graphics objects, `setmon`, `gfxinit` and the OpenGL cores); its five matches are tables and fill patterns, not
-EDID blocks. The public EDID collections searched (a community EDID archive at its January 2026 state, and a web EDID gallery) hold no entry from this vendor. Two leads, neither a dump. A forum posting is reported to quote 40 bytes of an EDID read through the 1600SW's MultiLink Adapter (manufacturer SGI, product `0x1600`, EDID 1.3, a size of 16 by 10 centimetres); it was not retrievable, so it is unverified, and an adapter with its own microcontroller is the source of those bytes, not the panel's store (unknown).
+EDID blocks. The public EDID collections searched (a community EDID archive at its January 2026 state, and a web EDID gallery) hold no entry from this vendor. Two leads, neither a dump of the panel's own store. A public forum thread (3 March 2014) posts a full 128-byte EDID read through the 1600SW's Multi-Link Adapter, probably in analog mode; an adapter with its own microcontroller is the source of those bytes, not the panel's store, so it is observed output for the adapter and unknown for the panel (its fields are in the answer at the top of this page).
 Cross-checks from the O2 side, which show what to expect and are not evidence for this panel: the O2 kernel's EDID helpers accept the manufacturer words `0x4ce9` ("SGI") and `0x4cf8` ("SGX") at bytes 8 and 9 (`crime_i2c.o`, helper at `0x830`), and the X server's per-panel size table gives 370 by 237 for the 1600SW (below), which is what 1600 pixels at 0.231 millimetre and 1024 rows give. If the panel's own store agrees, bytes `0x15` and `0x16` would read 37 and 24 (inferred); the miniport uses only those.
 
 **Colour sensor (`0x30`, `0x31`).** One byte written to `0x30` (a command: 0 in the presence test, `0x0a` in a measurement), a
