@@ -14,6 +14,25 @@ names are descriptions. Every address is an image address (the load address of `
 `0x10000`, of `opengl32.dll` `0x69510000`). Grades as in [AGENTS.md](../../AGENTS.md); nothing here was observed on hardware.
 A reading marked established covers every instruction of the named routine.
 
+## Questions answered here
+
+**What releases a swap in the Windows 2000 5.2.4 driver when no table write and no copy node is sent?** Nothing is sent to be
+released. On a guest with a graphics patch and no Supplemental Software Kit registry subkey, the OpenGL driver's registry value
+has no `Flags`, so `opengl32`'s `wglSwapBuffers` takes the `GdiSwapBuffers` route and never calls the OpenGL driver's
+`DrvSwapBuffers`. The display driver's own `DrvSwapBuffers` returns TRUE and does nothing while any OpenGL context is current on the
+window, so `SwapBuffers` returns TRUE with no swap escape (`0x48`), no tile flip and no copy node. With the subkey (`Flags` = 1) or
+through `wglSwapLayerBuffers`, the OpenGL driver sends escape `0x48` itself and the miniport's flip and copy run as on NT 4.0
+([flip page](nt-swap-tile-flip.md)). Established for the code in both Windows builds; inferred for what an installed kit writes (see the
+table below).
+
+**What does the Windows 2000 OpenGL driver's window lookup key on, and can it miss for a window whose pixel format went through
+`GdiSetPixelFormat`?** It keys on the window handle: both swap exports pass `WindowFromDC(hdc)` and a record with a non-zero handle
+matches on that alone. The format having gone through `GdiSetPixelFormat` does not matter, because the driver's `DrvSetPixelFormat`
+is only a forwarder to it. A record exists only after a context was made current on the window with this driver, so the lookup
+misses in three cases: no context was ever made current, every context was since released, or `WindowFromDC` returned a different or
+null handle for the DC. A miss makes `DrvSwapBuffers` and `DrvSwapLayerBuffers` return FALSE with no error code. Established
+(`__wglFindDrawablePrivate@0x6901638e`, details [below](#the-opengl-drivers-two-swap-exports)).
+
 ## Answers in one table
 
 | Question | Answer | Grade |

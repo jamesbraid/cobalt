@@ -17,6 +17,7 @@ Addresses are image addresses. Grades as in [AGENTS.md](../../AGENTS.md).
 | Tile flip, source and destination descriptors, or damaged tiles? | A tile flip of every tile wholly inside the window, plus an engine copy from the back buffer (descriptor 3) to the front buffer (descriptor 2) of the rest of the window's area. The copy rectangles are not "damaged tiles"; they are the window's copy region. | established for the flip, the copy and the choice of tiles |
 | For a window context that never swaps, what loads its front-buffer tiles' entries? | Nothing per context. The global front's entries load once after mode set, again only after a flip or a bind of that buffer; a window's `SETCONTEXT` binds no buffer | established (NT 4.0 miniport read in full); the emulator's miss is unexplained |
 | Does the driver ever grow the entries? | No tile is added to a global buffer after the mode is set. The descriptor and table loads are re-sent whenever the set of bound buffers changes or a flip marks a buffer. | inferred |
+| What does the hardware do with a draw into tiles the translation table does not map? | Unknown: the drivers load an entry before any draw that uses it, so no shipped software depends on the response ([below](#what-happens-to-a-draw-into-a-tile-with-no-table-entry)). Would be settled by the engine's specification or a trace on real hardware. A draw into an unmapped tile in an emulator trace most likely means the emulator's table is behind the guest's (inferred) | unknown |
 
 ## What a swap does
 
@@ -135,4 +136,4 @@ conversion fault in the model.
 **Unknown: no shipped software depends on it.** The drivers load an entry before any draw that uses it, and the OpenGL driver sends no draw by design whose pixels fall outside the
 descriptor's tile rows ([clip page](engine-clip-degenerate-and-line-ends.md#5-do-fills-and-clears-ever-run-past-the-descriptors-tile-columns)). A draw into an unmapped tile in an emulator trace
 therefore most likely means the emulator's table is behind the guest's: a reload not applied (a flip's reload byte, a bind) or a descriptor not yet loaded. That reading is inferred.
-An emulator choice: drop the pixels and log it, as the model does. Not searched: a driver path that sends a draw before its table load, in either Windows build.
+Would be settled by the engine's specification or a trace of such a draw on real hardware. An emulator choice: drop the pixels and log it, as the model does. Not searched: a driver path that sends a draw before its table load, in either Windows build.

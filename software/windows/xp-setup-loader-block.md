@@ -17,6 +17,19 @@ Grades as in [AGENTS.md](../../AGENTS.md): a field the shipped reader dereferenc
 what it means is inferred from how it is used unless a public header states it, and the public header agrees with every
 offset below (the name column is that header's, see the last section).
 
+## The Windows 2000 Setup idle wait in `setupdd.sys` (mailbox, writer, caller chain)
+
+Not a graphics question, so the full reading is in the chips repository
+([Windows 2000 text-mode Setup: the wait in `setupdd.sys`](https://github.com/jamesbraid/chips/blob/main/software/visws/w2k-setupdd-wait.md)).
+The spin that looks like a hang at the Welcome screen is Setup's idle wait for a keystroke, not a wait for the video miniport or
+the HAL. **Who writes the mailbox, and in what context?** The only non-zero writer is the completion routine of an asynchronous
+`ZwReadFile` on `\Device\KeyboardClass0`, run as a kernel APC at passive level on the same Setup thread that is spinning; it is not
+an interrupt routine, DPC, timer, work item or second thread (inferred from the static reading; the routine's identity was observed
+on a stalled guest). **What does the caller chain do before the wait?** It reaches the wait from the Welcome screen routine through a
+keypress wait that returns on ENTER, ESC, F3 or the repair key; video initialisation and the keyboard open were already done. **What does
+the setter need?** A keystroke delivered through the keyboard class driver (on the 320 and 540, USB HID input), and nothing from the
+video miniport or the HAL (inferred; observed in a model run where one ENTER let Setup move on).
+
 ## Answer
 
 **Established: our earlier notes did not hold the XP layout.** SGI's loader allocates 0x32c bytes and sets the flags dword at
