@@ -13,6 +13,45 @@ Grades are the repository's three. **established** means the routine was read in
 **inferred** means the hardware's reading of the words (no document or public driver describes the engine) or a partial
 read of the routine, said in the row; **unknown** means nothing shipped decides it.
 
+## Questions answered here
+
+**What does colour-format bit 18 (span mode) do on a pixel-transfer line?** It marks the draw buffer as a flat host buffer drawn
+as one-row lines; exactly three display-driver routines and two OpenGL transfer routines set it
+([the section below](#host-buffer-transfers-span-mode-and-the-and-and-xor-passes)). Established for the writers. **Unknown:**
+what the engine does differently with it; no shipped path sends a textured pixel-transfer line with the bit clear or a quad
+with it set. Emulator choice: ignore the bit and draw every textured pixel-transfer line as a span. Would be settled by the
+engine's specification.
+
+**How does an AND then XOR copy from a flat host buffer produce the NT 4.0 radio-button interior?** Pass 1 (`SRCAND`) ANDs the screen
+with the mask bitmap, which is all ones where the background shows and zero over the shape, so the shape is cleared. Pass 2
+(`SRCINVERT`) XORs the image bitmap, which is zero outside the shape and the shape's own colours inside, so every shape pixel, the white
+interior included, is the image bitmap's texel. The engine adds nothing the two bitmaps do not hold. Established for the packets;
+the reading of the two bitmaps from the ROP pair is inferred. A black disc means the image bitmap's interior was zero in host
+memory when the engine read it; the cause after a mode change from an 8 bpp boot is open (inferred: bitmaps built while the
+screen was 8 bpp), see [the open questions](../../questions/open-questions.md).
+
+**What does the engine do with fills and clears that run past the descriptor's tile columns (clamp, wrap or ignore)?**
+**Unknown.** The driver never sends one except in the whole-buffer clears at a mode change, and nothing reads the memory
+those touch outside the buffer, so all three readings fit
+([the clip page, section 5](../../software/windows/engine-clip-degenerate-and-line-ends.md#5-do-fills-and-clears-ever-run-past-the-descriptors-tile-columns)).
+Emulator choice: write the columns the descriptor has, drop the rest, log it. Would be settled by the engine's specification.
+
+**Does the window-parameter clip packet (`0x98250160`, valid mask and min/max pairs) cut writes to a flat host bitmap, for example during a
+screen-to-host readback, and in which coordinates?** No driver asks it to. A readback sends the packet with valid mask 0, which the
+drivers use to mean "no clip rectangle active"; OpenGL transfers send one rectangle spanning the whole addressable range
+(minimum `0xf800f800`, maximum `0x07ff07ff`, x and y from -2048 to 2047 as signed 16-bit halves) and a scissor of 0 to 4095.
+Established for what is sent. **Unknown:** whether the engine applies the clip to a flat destination and whether the rectangle
+is in coordinates before or after the origin; nothing shipped depends on either
+([clip page, section 1](../../software/windows/engine-clip-degenerate-and-line-ends.md#1-does-the-window-parameter-clip-cut-writes-to-a-flat-host-bitmap)).
+Emulator choice: apply the clip and scissor only to the colour and depth buffers, treat mask 0 as unclipped.
+
+**Does the hardware draw anything for a fan with collinear vertices, or a zero-width rectangle on the fan path?** The drivers do
+not filter either: the OpenGL triangle path tests only the sign of the area for culling (a zero area counts as one face and is
+sent unless that face is culled), and the display driver builds four-vertex fans from GDI rectangles with no emptiness test
+(GDI does not hand it empty ones). Established. **Unknown:** what the engine draws for a zero-area fan; nothing shipped
+depends on it. Emulator choice: draw nothing and log it. Would be settled by the engine's specification
+([clip page, section 3](../../software/windows/engine-clip-degenerate-and-line-ends.md#3-collinear-fans-and-zero-width-rectangles-does-the-driver-filter-them)).
+
 ## 1. There is no 2D engine
 
 Every 2D operation of the NT display driver (fills, copies, mono expansion, patterns, lines, text, stretches, host

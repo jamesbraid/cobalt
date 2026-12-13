@@ -7,6 +7,51 @@ rows marked so. A statement about what a routine does is **established** where i
 unless the SGI white paper ([board-data.md](board-data.md)) names it, and then the white paper is cited only as
 agreement.
 
+## Questions answered here
+
+**Does the dither enable (pixel-pipe mode bit 25) change a 32-bit colour buffer?** The driver sets the bit for every colour
+depth, 32 bits included, so no shipped software separates them ([dither](#dither)). The only published statements are feature
+lists naming dithering for 4- and 5-bit colour components, so a 32-bit buffer is inferred to stay undithered. **Unknown** in
+hardware; would be settled by a screenshot of a gradient from a 320 or 540 or the engine's specification. Emulator choice:
+leave 32-bit colour undithered.
+
+**What does the engine's dither do (matrix size and values, channel bits, depths, interaction with blend and alpha), and can it
+be derived from the host span path's table?** No shipped driver packet, register or table carries a matrix, a seed or a channel
+rule: unknown, established as an absence in all four OpenGL driver builds. The host span path's 4 by 4 table (`0x690f6168`) and
+the display driver's 8 by 8 table for palette brushes are CPU code and are not evidence for the engine: the host path turns every
+engine stage off, bit 25 included, for the spans it stores. Sent independently of blend and alpha (bit 25 is separate from the
+blend, logic-operation, alpha-test and write-mask bits), so a draw can carry dither with any of them; the engine's order against
+blend and the logic operation, and whether alpha is dithered, are unknown. Texture uploads are never dithered (mode word
+`0xc0000`). Would be settled by a published read-back of a gradient in a 12- or 15-bit buffer, or the engine's specification.
+Full table: [dither, 4:4:4:4 and polygon offset](../../software/windows/opengl-dither-4444-polygon-offset.md#short-answers).
+
+**What is the layout of the polygon-offset packet at register `0x499`, and how does the engine turn it into a depth offset?**
+Header `0x932ac040`, two payload words, both IEEE singles: word 1 is the `factor` argument unscaled; word 2 is `units`
+multiplied by `r`, the depth buffer's smallest step, `2^-16` for a 16-bit and `2^-24` for a 24-bit depth buffer. There is no
+fixed-point field. The enable is not in the packet: it is bit 28 of the pixel-pipe mode word, set by the driver when depth test
+is on, an offset enable is on and the factor or units is non-zero ([polygon offset](#polygon-offset)). Established for the
+packet. **Unknown:** the engine's slope measure (the larger of the two partial derivatives, as the host path uses, or another),
+the number format and rounding of the sum, the clamp and the sign with a reversed depth range. Inferred reading: add
+`m * word 1 + word 2` to window depth. Would be settled by a published coplanar-decal screenshot or depth read-back, or the
+engine's specification.
+
+**Which overlay planes, clip IDs, occlusion counting, line, point and stipple behaviours and texture formats does the driver emit?**
+Overlay: an 8-bit plane (descriptor id 5, back buffer id 6), fetched by the display back end and drawn by the engine as an
+ordinary buffer ([display-engine.md](display-engine.md#overlay-normal-plane-did)). Clip IDs: the window-parameter packet carries a
+clip-ID word beside five clip rectangles; descriptor id 10 is the clip-ID plane the display driver uses for windows with more than
+five rectangles ([family comparison](family-comparison.md#1-packet-and-command-formats)). Occlusion: one bit per retired sync-flagged node,
+no count ([occlusion page](../../software/windows/opengl-occlusion-instruments.md#short-answers)). Texture formats: type codes 0, 2 to 10, 14 and 15 are
+written ([type codes](textures.md#type-codes)). Stipple: the line pattern and repeat words and the opaque-stipple mode bits are
+sent by the 2D paths ([2d-blit-video.md](2d-blit-video.md#mono-colour-expansion)); a polygon stipple the driver cannot reduce to
+8 by 8 is drawn on the host. Line and point coverage rules, fill convention and attribute precision are **unknown** (see
+[the open questions](../../questions/open-questions.md#texture-and-pixel-pipeline-what-the-shipped-software-does-not-settle)).
+What the engine does with the clip-ID test, overlay priority and stipple words is inferred or unknown in each page cited.
+
+**Can the engine expose a fragment or occlusion counter?** Nothing in the drivers reads a counter, a status word or a register for
+one, so the software view is a single bit: bit 31 of the first dword of a retired sync-flagged node, read as a running latch
+(inferred). Whether the hardware could count more is **unknown**. A constant 0 satisfies every caller. Would be settled by the
+engine's specification ([occlusion page](../../software/windows/opengl-occlusion-instruments.md#4-what-the-engine-counts)).
+
 ## Who does what
 
 The driver transforms and clips on the host and also has a path that leaves the transform to the engine. Which one runs
