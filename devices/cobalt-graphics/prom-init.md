@@ -1,6 +1,6 @@
 # Cobalt display back end: what the system firmware programs
 
-The firmware of the 320 and 540 drives the display back end (Arsenic, `0xd0000000`) itself, for its text console, menus and
+The firmware (PROM, system firmware or flash image; 1.0006, 1.1005) of the 320 and 540 drives the display back end (Arsenic, `0xd0000000`) itself, for its text console, menus and
 boot screens, before any driver runs. This page records what two shipped releases, PROM 1.0006 (July 1999) and PROM 1.1005
 (July 2000), write and check, in order. It is the only account here of a driver other than SGI's NT miniport and the Linux
 frame buffer that sets the block up from nothing, so the values are a third, independent witness for the registers in
@@ -13,6 +13,39 @@ how addresses are cited is in [the firmware page](https://github.com/jamesbraid/
 routine in 1.1005 (loaded at `0x1100000`), and `1.0006:test+0x96f7` an offset in the firmware's self-test module.
 The routines were read in Ghidra (x86, 32-bit flat) and cross-checked with objdump. Nothing here was run on hardware or in a
 model; a register value that the firmware writes is what the firmware writes, not what the chip needs.
+
+## Questions answered here
+
+The firmware's flash, boot and processor start-up belong to the platform and are written up in the chips repository
+([firmware](https://github.com/jamesbraid/chips/blob/main/software/visws/firmware.md),
+[boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md)); the short answers follow so a reader
+looking for them here finds them. This page holds the display half.
+
+**What are the PROM flash image's layout, size, checksum and reference release?** The flash is 512 KiB (`0x80000` bytes). The
+update package's `prom<serial>.bin` is 524,800 bytes: a `0x200`-byte text header (serial, the minimum and maximum hardware
+revisions the image accepts, date) then the flash image. Flash offsets: `0x00000` to `0x6aa0f` the `SHDR` module table and
+compressed modules (main module, data modules, a small block); `0x6aa10` to `0x73fff` erased; `0x74000` to `0x79fc0` the self-test
+module; `0x79fe8` to `0x79fff` the trailer of the whole image; `0x7a000` to `0x7bfff` the ARC environment sector; `0x7c000` to
+`0x7ffff` the boot block and reset vector. The whole-image checksum is a 32-bit little-endian word sum of the covered bytes that
+must be zero, and the boot block refuses to run the image otherwise (an endless floppy-recovery loop). The reference
+release is PROM 1.1005 (July 2000), the version a real 320's registry reports; 1.0006 (July 1999) is the second image read. Established
+(images read in full).
+
+**Does release 1.1005 differ in hardware behaviour from 1.0006?** Yes, in a few places, and the boot block, reset vector and
+environment sector are byte-identical. In 1.1005 the text console's frame buffer is physical `0x2000000` (32 MiB), not `0xa00000`;
+the first 32 MiB, not 16 MiB, are descriptor type 2; the bank step counts only 128 MiB banks; the graphics-memory allocator
+limits an entry to 12 MiB and aligns pieces to 4 MiB; the display mode table has 26 rows, not 24; an ACPI root and fixed table
+and board types 2 and 3 are added. The display register sequence, the panel probe and the flat-panel values are unchanged
+([the section at the end](#what-changed-between-the-two-releases) and the [chips comparison](https://github.com/jamesbraid/chips/blob/main/software/visws/firmware.md#from-10006-to-11005)). Established.
+
+**Where is the flash mapped at reset, what is the first instruction sequence, and which registers, ports and PCI configuration reads
+happen before the console?** The processor fetches `0xfffffff0`, a near jump to flash offset `0x7c000`; the whole flash must read
+back at `0xfff80000` to `0xffffffff`, with the last 64 KiB also at `0xffff0000`. Which chip select decodes it is unknown (inferred:
+the PIIX4's default BIOS decode). The boot block then runs real-mode set-up steps, reads MSR `0x2a` and port `0xfb1` (bit 7 asks
+for floppy recovery), copies the flash to RAM, checks the whole-image record, posts codes to port `0x80`, and calls the main module,
+which in order writes the `0xfb7` line, probes the flash ID, loads the environment, sets up Cobalt, Lithium and the PIIX4
+(configuration cycles through `0xcf8` and `0xcfc`), and only then reaches the display start-up below. The full ordered list,
+with what each access must return, is in the chips boot-path page. Established for 1.1005; inferred for the parts not read.
 
 ## When it runs
 

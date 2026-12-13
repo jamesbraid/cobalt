@@ -39,6 +39,11 @@ decodes `0xc8000000`; the engine's use of any header. Nothing in it contradicts 
 
 ## Published performance figures
 
+**Short answer.** The only throughput figures for a real 320 or 540 are SGI's own sustained rates and the SPEC ViewPerf result in the
+table below (180 M smooth-shaded z-buffered pixels/s, 3.5 M 25-pixel smooth triangles/s, a DX-05 composite of 36.21 on a 320 with a 550 MHz
+Pentium III). **Unknown:** a measured triangle or pixel rate and a Quake II demo1 frame rate on a real 320 or 540; none was found
+in the sources listed under "Not found" below (a further web search on 2026-12-13 found none either). Would be settled by a published timedemo or benchmark run on a real machine.
+
 Every figure here is a published number with its conditions. None was measured in this workspace, and no Quake II
 result was found.
 
