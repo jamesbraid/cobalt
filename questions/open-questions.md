@@ -3,7 +3,7 @@
 Question. What are the packet formats and register meanings of the Cobalt rendering engine, and which blocks sit on
 which of the chip set's ASICs?
 
-Status: **unknown** for everything below. What is established and what software expects is in
+Status: **unknown** for each open question above. Answered questions are below, each with a link to the page that holds the answer. What is established and what software expects is in
 [the Cobalt graphics pages](../devices/cobalt-graphics/README.md).
 
 - **Packet semantics.** The headers are catalogued ([packet-set.md](../devices/cobalt-graphics/packet-set.md)): 52
@@ -40,7 +40,7 @@ Status: **unknown** for everything below. What is established and what software 
   table node is re-armed by escape `0x59`. Routes tried: both builds of the miniport and OpenGL driver, the PROM and HAL pages in chips for the
   carve-out. Next: no shipped software or document decides the hardware items; a model chooses (both views alias the pool through the
   table, the engine walks until it finds a clear owner bit and polls again). The software items are listed at the end of each of the three pages and of [the completion points](../software/windows/icd-completion-points.md#still-unknown-and-what-would-settle-it) (the engine's reading of the flush marker, the sync flag and an unowned link; `glDrawPixels` host-buffer timing; the guard word `0x690f2868`).
-- **Host setup versus engine setup.** Answered for the driver's side
+- **Host setup versus engine setup.** Partly answered, for the driver's side
   ([draw-and-buffers.md](../devices/cobalt-graphics/draw-and-buffers.md#who-does-what)): transform is the engine's only
   when the clip-volume hint is `GL_FASTEST`, the user enables it or a variable forces it, and the primitive is not drawn by
   a host fill routine; lighting is the engine's for up to four lights unless a light, colour material or the soft-lighting
@@ -76,7 +76,7 @@ Status: **unknown** for everything below. What is established and what software 
   every program on the OEM discs (none carries the capture block's address; the ColorLock application and the control panel reach the gamma maps through the same two miniport requests),
   the ColorLock User's Guide (the gamma is a correction curve loaded on the controller), and a search of the held kernels. Emulator choice: store the words, honour cursor control bit 0 and a signed 12-bit position, draw the 2-bit glyph per the O2's layout,
   treat the 10-bit map as 1024 independent correction words, and make the capture words plain storage. Settles it: the Arsenic specification, or the O2 chip's field tables confirmed on this chip by a capture of a cursor on a real machine.
-- **PLL and clock.** Answered as far as software goes: [`ctrlstat`, `dotclock` and `sysclk` across every writer](../devices/cobalt-graphics/display-engine.md#general-block). `sysclk` (`+0x0c`) is touched by no shipped writer. The one-second PLL restart in NT's mode set
+- **PLL and clock.** Partly answered, as far as software goes: [`ctrlstat`, `dotclock` and `sysclk` across every writer](../devices/cobalt-graphics/display-engine.md#general-block). `sysclk` (`+0x0c`) is touched by no shipped writer. The one-second PLL restart in NT's mode set
   is read in full and has no stated purpose. `ctrlstat` bit 25 is read only by the firmware and Linux, as a gate for selecting the internal clock (a "PLL ready" reading fits and is inferred); bit 26 is set only by the firmware with a flat panel
   and cleared by every Windows writer. Unknown: the PLL's lock behaviour and what each of those bits does to the hardware. Settles it: the Arsenic specification, or a first read of `ctrlstat` and `dotclock` on a real machine from the PROM monitor before and after a mode set (read-only).
 - **Pixel order and the scan-out expansion.** Whether 32-bit pixels are red-first in memory (Linux's declaration: red 7:0) or red in
@@ -128,7 +128,7 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
 - **Engine side of every 2D word.** What the engine does with the descriptor, byte mask and columns of the rectangle clear when
   the window origin is non-zero; with primitive type 6 (`vFillRectSpans`, now read: [rectangle-spans.md](../devices/cobalt-graphics/rectangle-spans.md), engine side inferred); with the direction bits of a copy; with the
   third-of-pixel field of the styled-line repeat word; with mode-word bits 26, 5 and 4 of the pixel-transfer window packet. Settles it: a model
-  that chooses and documents a value, or a published description of the engine.
+  that chooses and documents a value, or a published description of the engine. Also open: the engine's side of the 32-bit gradient packets of the Windows 2000 display driver (`bGradientRect_H_32bpp` and `_V_32bpp`, [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29)).
 - **What the engine does with span mode, a luminance draw buffer, and draws past a descriptor's tile columns.** Span mode (bit 18 of
   a colour-format word) is set only on the host-buffer row transfers; no shipped path shows a difference. Emulator choice: draw every
   textured pixel-transfer line as an end-exclusive span either way. A draw buffer of colour type 6 (text at 8 bpp) takes its index from bits
@@ -149,7 +149,7 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
 - **Which way a model should treat mask bit 27 clipping.** The copy, stretch and transfer routines send a valid mask of 0 and
   draw exact rectangles, so clipping by the valid mask is exercised only by the solid and stipple fills, and then
   redundantly. Settles it: nothing in the shipped drivers depends on it.
-- **The map of the CPU window.** Answered 2026-11-29 for the driver's side: the miniport does not lay tiles into rows. The map-video-memory request (`0x230458`, `CobaltStartIO`) writes one buffer descriptor (`+0xc010`) and the tile table from slot 32 (one first-page-frame number per 64 KiB tile, later slots padded with the pool's first tile), then maps physical `0x82000000` for `height * stride` bytes
+- **The map of the CPU window.** Partly answered 2026-11-29, for the driver's side: the miniport does not lay tiles into rows. The map-video-memory request (`0x230458`, `CobaltStartIO`) writes one buffer descriptor (`+0xc010`) and the tile table from slot 32 (one first-page-frame number per 64 KiB tile, later slots padded with the pool's first tile), then maps physical `0x82000000` for `height * stride` bytes
   ([graphics-engine.md](../devices/cobalt-graphics/graphics-engine.md#cpu-aperture-windows-at-0x80000000)); the 8 KiB row pitch is the window's fixed address format. Unknown: the engine's own translation of a window address to a tile byte (inferred as tile column, tile row, 512-byte rows of 128 lines). Settles it: the Cobalt engine or memory-controller specification, or a read-back of a screen pixel at a known window address on a real machine.
 - **Video input and output.** Four windows (`0xf8000000` to `0xfb000000`, `0x80` bytes mapped each, plus an 8-byte pair each and
   the 8-byte system time counter at `0xff001200`, both in the Lithium audio page) are driven by `sgilivid.sys` (digital media pack 5.2.2, NT 4.0 and Windows 2000 builds). The register
@@ -157,17 +157,11 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
   decoded here; `viddiag.exe` and `sgivcp.cpl` reach the hardware through `sgidmedia.dll` or `sgival.dll`, not directly. The sibling chips repository has since read
   the driver's registers, DMA and interrupts (its `software/visws/video-io.md`) and records the 540's SD1100 serial digital card and the DA1100 audio card (its
   `software/visws/option-cards.md`); those pages own the video input and output facts, so this item stays only for what the graphics engine side adds.
-- **Texture type codes.** Answered for what the drivers write: the full table of GL formats to type codes, the filter, wrap
-  and level-of-detail codes and the environment word are in [textures.md](../devices/cobalt-graphics/textures.md); what is left
-  is under [the texture and pixel pipeline](#texture-and-pixel-pipeline-what-the-shipped-software-does-not-settle).
-- **Windows 2000 display driver 2D routines.** Answered 2026-11-29: the extra header sites are the new gradient-fill and replicate routines, and the alpha-blend hook reaches the engine through the existing copy routines
-  ([the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29), [alpha blend in 2D](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
-  Left: the engine's side of the new packets' use in the gradient routines (what the 32-bit gradient columns look like on screen), a model run's job.
 - **Trapezoid and path fills, glyph fast paths.** Read 2026-11-29 ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#polygon-path-glyph-and-host-transfer-routines-read-for-the-remaining-2d-unknowns)):
   the trapezoid routines (solid read in full), the fill set-up and fast-fill structure, the path fill's call structure, the glyph-run routines' shape and the host-transfer routines' call sequence.
   Left, each with the route: the numeric edge-count limit of `bFillSetup` (the data word at 0x340b8 in the display driver), the convexity test's last lines, the glyph routines' per-width row
   arithmetic, and `DrvFillPath`'s complex-path loop were read in part only. Next: finish those four reads from the decompile in the same way.
-- **Alpha blend in 2D.** Answered 2026-11-29: no routine of the NT 4.0 display driver writes the alpha-blend fields (every operand with the three displacements listed), and the Windows 2000
+- **Alpha blend in 2D.** Partly answered 2026-11-29: no routine of the NT 4.0 display driver writes the alpha-blend fields (every operand with the three displacements listed), and the Windows 2000
   display driver's `vAlphaBlend` turns it on with constant alpha for same-size blends that have a device surface ([2d-blit-video.md](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
   Left: whether DirectDraw or GDI on NT 4.0 reaches it by another route (none found in the binary), and the engine's blend rounding.
 
@@ -224,7 +218,7 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   OpenGL driver (the packet emitter, dither setter and bit 28 clear matched in the Windows 2000 build), the display driver
   (never sets bit 28), the miniport, OpenGL 1.2.1 for the meaning; next route: a published depth read-back or screenshot of
   coplanar decals from a 320 or 540, none found so far; the patents read say nothing about depth offset. An emulator may add `max(|dz/dx|, |dz/dy|) * factor + units` (the packet's word 2) to window depth before the encode.
-- **Depth.** Answered for the driver's side in [opengl-depth-stencil-fog.md](../software/windows/opengl-depth-stencil-fog.md): the
+- **Depth.** Partly answered, for the driver's side in [opengl-depth-stencil-fog.md](../software/windows/opengl-depth-stencil-fog.md): the
   16-bit word is a three-bit-exponent code the driver decodes with a table, the 24-bit depth is fixed point in the low three bytes
   with stencil in the top byte, and the clears write raw values. Open: the engine's encode rounding, the 16-bit depth with stencil,
   and the `equal_range` field of the depth word, never set; the patents read add only that the O2 design keeps depth and stencil in one buffer. A model encodes on the depth path only and stores raw words as sent.
@@ -243,7 +237,7 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   end vertex of a line that is not horizontal is exclusive. Routes tried: every transfer, fill and triangle routine of the OpenGL
   and display drivers and the miniport's window packet builders. Emulator choices: no window clip on flat destinations and mask 0
   unclipped; draw nothing for a degenerate fan and log it; a horizontal line with integer ends covers `x0` to `x1 - 1`.
-- **Windows 2000 builds, routine by routine.** Answered 2026-11-29 for all three binaries by vendor name from the Windows 2000 program databases (PDB 2.00 procedure records read with an own
+- **Windows 2000 builds, routine by routine.** Partly answered 2026-11-29: the routine names of all three binaries, by vendor name from the Windows 2000 program databases (PDB 2.00 procedure records read with an own
   reader): [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29). Left: the operands of the 85 OpenGL and 38 display-driver pairs that differ,
   and a comparison that keeps three- and four-digit immediates.
 - **How NT 4.0's `opengl32.dll` reads the driver registration.** The NT 4.0 and Windows 2000 patches both write one `OpenGLDrivers` value (`SGI` = `sgcoicd.dll`); only the Windows 2000
@@ -294,7 +288,6 @@ Next: the Windows 2000 build of the OpenGL driver, by header constants, only rep
   scalar; the lighting-word specular-only bit (never set by the driver).
 - **Diffuse block instance 1.** The generator's selector is traced (two-sided lighting off and a front or back colour-material face; [triangle path](../software/windows/opengl-triangle-path.md)); what the
   engine does with instance 1 stays inferred (also sets the ambient colour of that side). Settles it: the engine description.
-- **Guest-visible items ranked.** [The gaps page](../software/windows/guest-observable-gaps.md) lists every item an NT 4.0 or Windows 2000 guest can observe that stays unknown, with the driver and address that first reaches it and the route for each; the HAL's interrupt-level writes are in [their page](../software/windows/hal-irql-apic-writes.md#still-unknown-and-what-would-settle-it).
 
 ## Cross-repo items and blocked rows (2026-12-09)
 
@@ -305,3 +298,11 @@ Found while answering peer questions on the HAL, the clock and the escapes. The 
 - **KVM hot paths: 8259 and timer access counts.** The per-interrupt cost of 4 to 7 port exits on the 8259 path and the three accesses per Cobalt timer tick are not on any cobalt page. The LAPIC TPR and EOI costs are on [hal-irql-apic-writes.md](../software/windows/hal-irql-apic-writes.md). Next route: count the accesses in the handler code, then write them there.
 - **Escape 0x62 (WAIT_FOR_HARDWARE).** [opengl-escapes.md](../software/windows/opengl-escapes.md) says the escape asks the miniport whether to sleep and gives the conditions for answer 0. The "waits for the next node load" reading is not on that page. Unknown whether it matches the miniport's wake condition; next route: the miniport routine that the page names.
 - **Blocked: V-2, V-10 and V-14.** The question text the peer sent names no content, and no page in this repo answers these ids. Needs the question wording before it can be checked.
+
+## Answered
+
+Moved here from the open list above, one line each with the page that holds the answer. Items still partly open stay above.
+
+- **Texture type codes.** [textures.md](../devices/cobalt-graphics/textures.md) has the full table of GL formats to type codes, the filter, wrap and level-of-detail codes and the environment word. The unused codes 1 and 11 to 13 stay open above.
+- **Windows 2000 display driver 2D routines.** The extra routines are the gradient-fill and replicate routines, and the alpha-blend hook reaches the engine through the existing copy routines: [the Windows 2000 comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29) and [alpha blend in 2D](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on).
+- **Guest-visible items, ranked.** [The gaps page](../software/windows/guest-observable-gaps.md) lists every item an NT 4.0 or Windows 2000 guest can observe that is still unknown, ranked by how directly a shipped driver reaches it.
