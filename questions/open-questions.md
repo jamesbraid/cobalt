@@ -3,7 +3,7 @@
 Question. What are the packet formats and register meanings of the Cobalt rendering engine, and which blocks sit on
 which of the chip set's ASICs?
 
-Status: **unknown** for each open question above. Answered questions are below, each with a link to the page that holds the answer. What is established and what software expects is in
+Status: **unknown** for everything below. What is established and what software expects is in
 [the Cobalt graphics pages](../devices/cobalt-graphics/README.md).
 
 - **Packet semantics.** The headers are catalogued ([packet-set.md](../devices/cobalt-graphics/packet-set.md)): 52
@@ -298,11 +298,3 @@ Found while answering peer questions on the HAL, the clock and the escapes. The 
 - **KVM hot paths: 8259 and timer access counts.** The per-interrupt cost of 4 to 7 port exits on the 8259 path and the three accesses per Cobalt timer tick are not on any cobalt page. The LAPIC TPR and EOI costs are on [hal-irql-apic-writes.md](../software/windows/hal-irql-apic-writes.md). Next route: count the accesses in the handler code, then write them there.
 - **Escape 0x62 (WAIT_FOR_HARDWARE).** [opengl-escapes.md](../software/windows/opengl-escapes.md) says the escape asks the miniport whether to sleep and gives the conditions for answer 0. The "waits for the next node load" reading is not on that page. Unknown whether it matches the miniport's wake condition; next route: the miniport routine that the page names.
 - **Blocked: V-2, V-10 and V-14.** The question text the peer sent names no content, and no page in this repo answers these ids. Needs the question wording before it can be checked.
-
-## Answered
-
-Moved here from the open list above, one line each with the page that holds the answer. Items still partly open stay above.
-
-- **Texture type codes.** [textures.md](../devices/cobalt-graphics/textures.md) has the full table of GL formats to type codes, the filter, wrap and level-of-detail codes and the environment word. The unused codes 1 and 11 to 13 stay open above.
-- **Windows 2000 display driver 2D routines.** The extra routines are the gradient-fill and replicate routines, and the alpha-blend hook reaches the engine through the existing copy routines: [the Windows 2000 comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29) and [alpha blend in 2D](../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on).
-- **Guest-visible items, ranked.** [The gaps page](../software/windows/guest-observable-gaps.md) lists every item an NT 4.0 or Windows 2000 guest can observe that is still unknown, ranked by how directly a shipped driver reaches it.
