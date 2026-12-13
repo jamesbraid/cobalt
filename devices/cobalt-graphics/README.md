@@ -33,6 +33,13 @@ The system side is covered by pages in the [chips repository](https://github.com
 (processor interface, interrupt controller, timer) and [Lithium](https://github.com/jamesbraid/chips/blob/main/devices/lithium/README.md) (PCI bridges, audio). This one stops
 at the graphics blocks and says where it leans on them.
 
+Other names for the parts: the machines are the SGI 320 and 540 (PROM system types SG320 and SG540, "Visual Workstation", "VisWS");
+"Cobalt" is the core-logic chip set, whose rendering engine is also called the Cobalt 3D engine or packet engine and whose
+platform half (memory controller, interrupt controller, processor interface) is documented in the chips repository; "Arsenic" is the
+display back end (the DBE of the Linux driver, the `as` routines of NT's miniport); "Lithium" is the pair of PCI bridges with the
+audio and video ports; the Windows drivers are `sgcomp.sys`, `sgcodd.dll` and `sgcoicd.dll` (NT 4.0 and Windows 2000) and
+`sglfb.sys`, `sglfb.dll` and `sgibvid.dll` (Windows 2000 frame buffer and boot video).
+
 ## Grades
 
 Every fact carries one of the repository's three ratings ([AGENTS.md](../../AGENTS.md)). Nothing is unlabelled.
@@ -175,6 +182,32 @@ Enough to run the NT display driver's 2D and the OpenGL driver:
 
 Not needed to show a console: video capture and video out, the cursor (the miniport does not program it; the NT display driver does,
 [display-engine.md](display-engine.md#colour-map-gamma-cursor-video-capture)), I2C, flat-panel logic, DDC, the audio, 1394 and USB blocks.
+
+## Where a specific question is answered
+
+| Question | Page |
+|---|---|
+| PROM flash image layout, checksum, 1.0006 against 1.1005, reset mapping | [prom-init.md](prom-init.md#questions-answered-here) (detail in chips) |
+| `0x80000000` and `0xc0000000` windows, the `0x1c00000` frame-buffer base, the link-word flags, node layout, `0x18800` dump, unowned links, flush marker, generated vertex code | [graphics-engine.md](graphics-engine.md#questions-answered-here) |
+| Packet pool location, CPU window cacheability and ordering, flush view | [packet-pool-window.md](packet-pool-window.md#short-answers) |
+| Span mode, AND then XOR copies, fills past tile columns, clip packet on flat buffers, degenerate fans | [2d-blit-video.md](2d-blit-video.md#questions-answered-here) |
+| Dither, polygon offset, overlay planes, clip IDs, occlusion count | [draw-and-buffers.md](draw-and-buffers.md#questions-answered-here) |
+| Console minimum (no VGA text), pixel order, 15-bit expansion, visible width against pitch, DDC and EDID, panel EDID dumps | [display-engine.md](display-engine.md#questions-answered-here) |
+| Whether Cobalt packets match another SGI family | [family-comparison.md](family-comparison.md#short-answer) |
+| Windows 2000 swap release and the ICD window lookup; draws into unmapped tiles | [w2k-swap-path.md](../../software/windows/w2k-swap-path.md#questions-answered-here), [nt-swap-tile-flip.md](../../software/windows/nt-swap-tile-flip.md#answers) |
+| Throughput and Quake II figures | [board-data.md](board-data.md#published-performance-figures) |
+| Windows 2000 `setupdd.sys` keyboard wait | [xp-setup-loader-block.md](../../software/windows/xp-setup-loader-block.md#the-windows-2000-setup-idle-wait-in-setupddsys-mailbox-writer-caller-chain) |
+
+Questions that belong to the platform, not the graphics, and are answered in the [chips repository](https://github.com/jamesbraid/chips):
+how the PROM wakes the other processors, its boot devices and loader hand-off, the V86 BIOS skip test, the P6 backside-cache test
+registers, `hinv -v` on the 540 monitor, the second serial port and PS/2 controller, power-off after "safe to turn off"
+([PROM pages](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md),
+[legacy I/O, power and `hinv`](https://github.com/jamesbraid/chips/blob/main/software/visws/prom-super-io-power-l2-hinv.md)); the
+HAL's interrupt-controller, timer and inter-processor paths
+([HAL hot paths](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-hot-path.md)); the AD1843 audio codec and Lithium audio
+([audio](https://github.com/jamesbraid/chips/blob/main/devices/lithium/audio.md)); video input and output formats
+([video-io](https://github.com/jamesbraid/chips/blob/main/software/visws/video-io.md)); and the SD1100 serial digital option
+([option cards](https://github.com/jamesbraid/chips/blob/main/software/visws/option-cards.md)).
 
 ## Open
 
