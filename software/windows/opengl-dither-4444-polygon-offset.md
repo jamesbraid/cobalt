@@ -27,8 +27,12 @@ Supplemental Software Kit 5.1 driver, for the dither and offset routines; the co
   texture memory, written by transfer draws that carry **mode word `0x000c0000`, so no dither**. Established.
 - **Polygon offset words.** Packet `0x932ac040`: word 1 = the `factor` argument, as given (an IEEE single); word 2 = the `units`
   argument multiplied, as a single, by `r = 1 / 2^bits`, where `bits` is the depth buffer's bit count: `r` is `2^-16` for 16 bits and
-  `2^-24` for 24. `glPolygonOffsetEXT(factor, bias)` stores `bias / r` as the units, so word 2 is `bias` again. Established. What the engine
-  does with the words is unknown (inferred reading: `m * word1 + word2` added to depth when mode word bit 28 is set).
+  `2^-24` for 24. `glPolygonOffsetEXT(factor, bias)` stores `bias / r` as the units, so word 2 is `bias` again. Established. What the packet
+  applies to: depth only, and only for primitives drawn with pixel-pipe mode word bit 28 set (established: the driver sets the bit for filled
+  triangles when depth test and an offset enable are on and a word is non-zero, and the display driver never sets it). That the engine adds
+  `m * word1 + word2` to window depth is inferred, from the driver pre-multiplying `r` and passing the factor raw. Unknown: the slope measure
+  `m`, the number format and rounding of the sum, the clamp and the sign with a reversed depth range. No shipped software or document states
+  them; they would be settled by a published depth read-back or coplanar-decal screenshot from a 320 or 540, or the engine's specification.
 
 ## 1. Dither
 
