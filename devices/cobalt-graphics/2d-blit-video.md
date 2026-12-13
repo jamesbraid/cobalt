@@ -41,9 +41,12 @@ screen-to-host readback, and in which coordinates?** No driver asks it to. A rea
 drivers use to mean "no clip rectangle active"; OpenGL transfers send one rectangle spanning the whole addressable range
 (minimum `0xf800f800`, maximum `0x07ff07ff`, x and y from -2048 to 2047 as signed 16-bit halves) and a scissor of 0 to 4095.
 Established for what is sent. **Unknown:** whether the engine applies the clip to a flat destination and whether the rectangle
-is in coordinates before or after the origin; nothing shipped depends on either
+is in coordinates before or after the origin; nothing shipped depends on either, so no driver, table or document can settle it. Would be settled by the engine specification,
+or by a hardware test: send a readback with a non-zero valid mask and a rectangle smaller than the flat destination, then see whether
+lines outside it are dropped; repeat with a non-zero origin to see which coordinates the rectangle uses
 ([clip page, section 1](../../software/windows/engine-clip-degenerate-and-line-ends.md#1-does-the-window-parameter-clip-cut-writes-to-a-flat-host-bitmap)).
-Emulator choice: apply the clip and scissor only to the colour and depth buffers, treat mask 0 as unclipped.
+Emulator choice (our emulator's decision, not observed hardware behaviour): apply the clip and scissor only to the colour and depth
+buffers, treat mask 0 as unclipped.
 
 **Does the hardware draw anything for a fan with collinear vertices, or a zero-width rectangle on the fan path?** The drivers do
 not filter either: the OpenGL triangle path tests only the sign of the area for culling (a zero area counts as one face and is

@@ -27,10 +27,14 @@ descriptor is a flat marker and the row pitch is 2048 bytes.
   of lines the driver draws.
 
 **Engine side. Unknown for coordinates; inferred for effect.** No shipped path wants a flat bitmap write cut by the window clip, and a
-cut at the window rectangle would drop readback lines when the host bitmap is wider or taller than the window. **Emulator choice:** apply
+cut at the window rectangle would drop readback lines when the host bitmap is wider or taller than the window. **Emulator choice (ours, not hardware behaviour; no source states what the engine does):** apply
 the window clip and scissor only to the colour or depth buffers they describe; do not cut writes whose destination is a flat buffer,
 and treat mask 0 as unclipped. Which coordinates the clip rectangle is expressed in (before or after the origin) is not decided by
 any driver (the question stays in [open-questions.md](../../questions/open-questions.md)).
+
+**Would be settled by** the engine specification, or by a hardware test: send a screen-to-host readback under a window-parameter packet with a non-zero
+valid mask and a rectangle smaller than the flat destination, and check whether the lines outside it arrive (the clip reaches flat
+buffers) or not; repeat with a non-zero origin to learn whether the rectangle is in coordinates before or after it.
 
 ## 2. Flat row pitch
 

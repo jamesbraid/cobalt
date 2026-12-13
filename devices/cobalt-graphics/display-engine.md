@@ -35,7 +35,7 @@ hardware's reading is inferred.
 with red at the top, agreed by every writer. 32 bit: NT's pixel-format table and the Windows 2000 frame buffer driver (GDI
 composing under masks red `0xff000000`, green `0x00ff0000`, blue `0x0000ff00`) put red in the top byte; Linux's declaration puts
 it in the low byte. Established for the drivers' expectation, inferred for the hardware (red in the top byte). No shipped
-routine, table or document states the 15-bit widening. Inferred by analogy with the O2 display chip, whose specification states bit
+routine, table or document states the 15-bit widening. Inferred by analogy with the O2 display chip, whose specification ("GBE ASIC spec for REV1.1", 18 July 1996, no document number printed; page 17 and its diagram 1 on page 18) states bit
 replication before the colour map: replicate the top bits (white `0xfffe` shows `0xffffff`). Would be settled by the Arsenic
 specification, or a screenshot of the Windows 2000 desktop at 32 bits on a real machine
 ([floor page, section 5](framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
