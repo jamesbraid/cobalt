@@ -22,7 +22,7 @@ loader and kernel use it in place of the stock VGA `bootvid.dll`. Its own messag
   the earlier inference that the block is Arsenic into the vendor's naming (the chip's name in SGI software; hardware-level identity still comes from no document).
 - It does not use the firmware's frame buffer. It allocates its own 8-bit-per-pixel buffer from contiguous memory (sized with rows rounded up to 512 bytes, 64 KiB aligned,
   filled with `0xff`; it draws with rows the mode width apart, 640 bytes at 640 by 480, not the rounded size, see
-  [the line pitch](../../devices/cobalt-graphics/display-engine.md#frame-width-line-pitch-and-the-visible-rectangle)), allocates a second small row buffer, and programs the display back end from scratch. It tells a 1600 by 1024 flat panel
+  [the line pitch](../../devices/cobalt-graphics/display-engine.md#overlay-normal-plane-did)), allocates a second small row buffer, and programs the display back end from scratch. It tells a 1600 by 1024 flat panel
   apart from a CRT by what the firmware left behind: the flat-panel horizontal drive's low 12 bits equal `0x640` (1600) and the vertical drive's `0x401`. With the
   panel it uses the 1600 by 1024 timing (1670 by 1080 total); otherwise 640 by 480 (800 by 525 total). The text is drawn into a 640 by 480 virtual screen
   and scaled to the mode by an integer factor, centred.

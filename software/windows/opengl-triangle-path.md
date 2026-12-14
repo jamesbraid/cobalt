@@ -59,7 +59,7 @@ Three more writers of vertices bear on the question:
 - The miniport's default context image carries the header `0x00210440` (the block that holds the draw flags, the matrix,
   the normal matrix, the viewport and the bias: 34 payload dwords) at dword 167, and its payload is not in the table
   (`sgcomp.sys`, `initialCxShadow` at file offset `0xddd8`, a list of header and position pairs; the image page is zeroed
-  first, per [graphics-engine.md](../../devices/cobalt-graphics/graphics-engine.md#per-context-shadow)). So a new
+  first, per [graphics-engine.md](../../devices/cobalt-graphics/graphics-engine.md#command-interface-in-main-memory)). So a new
   context starts with draw flags `00`. Inferred (the zero fill is the existing reading of `CoInitShadowRam`, not
   re-read here).
 

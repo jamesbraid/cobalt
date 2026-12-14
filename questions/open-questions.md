@@ -106,7 +106,7 @@ Status: **unknown** for everything below. What is established and what software 
   - Why the linear form's line pitch follows the width register's remainder. Whole columns apart when the register has a
     remainder (the firmware, `sglfb.sys` and `sglfb.dll`) and the visible width apart when it has none (`sgibvid.dll`, whose row
     step is the mode width, and Linux) fits every shipped writer
-    ([display-engine.md](../devices/cobalt-graphics/display-engine.md#frame-width-line-pitch-and-the-visible-rectangle));
+    ([display-engine.md](../devices/cobalt-graphics/display-engine.md#overlay-normal-plane-did));
     what is not known is the mechanism, where the hardware takes the visible width from when there is no remainder (the
     `vt_hpixen` window is the only per-mode width in the block), and whether the shipped Windows 2000 boot video and the Linux
     console displayed correctly on the machine (no report says so for `sgibvid.dll`). New 2026-11-29: the Windows 2000 frame buffer driver is a GDI bitmap written by the CPU at the exact-form pitch, which rules out "always the visible width" (the other direction, "always whole columns", is ruled out only by `sgibvid.dll` and Linux being right). Routes tried: every shipped writer (NT

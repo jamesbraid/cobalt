@@ -177,7 +177,7 @@ the hardware accepts more than one order.
   columns times 512 bytes when the register has a remainder (the firmware at `1.1005@0x113154e`, `sglfb.sys` and `sglfb.dll`), the
   visible width in bytes when it has none (`sgibvid.dll`, whose row step is the mode width, and Linux).
   Layout software expectation, hardware reading inferred. Per-mode register values and the visible-rectangle rule:
-  [display-engine.md](display-engine.md#frame-width-line-pitch-and-the-visible-rectangle).
+  [display-engine.md](display-engine.md#overlay-normal-plane-did).
 - Pixel formats per depth. Three programmers pick the same hardware type for each depth: the window-table word is `3` (buffer
   mode 3, type 0, an 8-bit index) at 8 bits per pixel, `0x1b` (type 6, RGBA5) at 16 and `0x17` (type 5, RGB8) at 32. NT's display driver writes those three
   values (`bSetModeAndWarmupHardware@0x20b84`), `sglfb.sys` writes `3` and `0x17`, and Linux's `sgivwfb_set_par` stores `DBE_CMODE_I8`,
