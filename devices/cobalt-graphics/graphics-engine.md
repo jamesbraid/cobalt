@@ -580,6 +580,14 @@ family, none naming Cobalt). It has no sync flag, second cause, chain packet, do
 not stop at an interrupt-flagged packet: it goes on to the next pointer and waits there only if that packet is not ready. The stop after an
 interrupt flag therefore rests on the miniport's expectations alone, as above; the model keeps it.
 
+**What shipped games send to the engine. Observed (guest software replayed on an emulator model; no physical Visual Workstation was measured).**
+Quake II (timed demo1, 689 frames) sends about 2,300 triangles, 24 pixel-transfer rectangles (lightmap uploads, 128 by 128 in strips) and 18
+clears a frame in a replayed slice, and the interrupt-flag stops come 6.5 times a frame under TCG and 9.9 under KVM, so the stop
+count follows the driver's timing and is not fixed per frame. GL Doom (glboom 2.2.6, timed demo) is not triangle bound: a frame is 20 clear packets,
+about 650 nodes (78 finish or sync, 162 with the interrupt flag, in one recorded trace) and about 4,000 pixel-transfer lines, because it re-sends its textures
+every frame through the pixel-transfer path (63 uploads of 64 lines) and never touches a buffer aperture; it stops the engine 137 to 158 times a frame. Quake II
+frames differ from run to run because the guest sends different light values, so a pixel comparison uses a fixed test program, not a game screenshot.
+
 ## What is not known
 
 The engine's use of every header in [packet-set.md](packet-set.md) (the register-file rows are tied to registers only by three matches); the contents of `0x00000` to `0x07fff` and `0x0c200` to `0x17fff`; what `0x8000` entries
