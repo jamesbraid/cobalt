@@ -223,9 +223,9 @@ The subsystem is two units: the display back end ([arsenic](../arsenic/README.md
 | Section | Answer |
 |---|---|
 | register map | [Physical map](#physical-map-graphics-related-windows-only), [display back end](display-engine.md#general-block) and [rendering engine window](graphics-engine.md#register-window-at-0xc8000000-0x19000-bytes) |
-| reset values | Unknown: no shipped software reads a register before writing it, in either unit; would be settled by the Cobalt and Arsenic specifications or a register dump from a real machine (see [arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages), [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages)) |
-| bring-up sequence | [Register writes in order](prom-init.md#register-writes-in-order-graphics-console) and [what an emulator needs](#what-an-emulator-needs-for-a-console-and-for-the-nt-or-linux-display) |
-| interrupts | [Interrupts](graphics-engine.md#interrupts) |
+| reset values | Unknown: the reads software makes in either unit follow its own writes, apart from the fixed identity word, so none shows a power-on value; would be settled by the Cobalt and Arsenic specifications or a register dump from a real machine (see [arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages), [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages)) |
+| bring-up sequence | Software expectation (NT driver and PROM code, not a hardware source): [Register writes in order](prom-init.md#register-writes-in-order-graphics-console) and [what an emulator needs](#what-an-emulator-needs-for-a-console-and-for-the-nt-or-linux-display) |
+| interrupts | Inferred (driver behaviour): [Interrupts](graphics-engine.md#interrupts) |
 | DMA and descriptor formats | [Command interface in main memory](graphics-engine.md#command-interface-in-main-memory) and [tile lists](display-engine.md#overlay-normal-plane-did) |
 | byte order | [Arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages) and [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages) |
 | error behaviour | [Arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages) and [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages) |

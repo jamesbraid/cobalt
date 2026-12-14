@@ -16,7 +16,7 @@ is not shown by any code and unknown. Offsets below are from `0xd0000000`.
 
 Evidence per row: **L** = Linux `sgivwfb.c` and `sgivw.h` (public); **N** = the routine in NT `sgcomp.sys` v5.2.4 that
 writes it (read in full); both agree where both are named. Grades are the overview's. No reset value is established for
-any register: neither driver reads one before writing, and both only ever see a post-firmware state.
+any register: neither driver reads one to learn it (the identity word is a fixed identifier), and both only ever see a post-firmware state.
 
 ## Questions answered here
 

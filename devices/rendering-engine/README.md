@@ -4,7 +4,7 @@ The Cobalt chip set's 3D and 2D drawing unit in the Visual Workstation 320 and 5
 
 ## Behaviour not on the other pages
 
-**Reset values.** Unknown for every register of the window. No shipped software reads one before writing it. Would be settled by the Cobalt engine specification, not held, or a register dump from a real machine. The model's choice is documented in the QEMU manual page for the engine.
+**Reset values.** Unknown for every register of the window. The reads shipped software makes (cause, bit 31 poll, position) come after the driver has written the window, so none shows a power-on value. Would be settled by the Cobalt engine specification, not held, or a register dump from a real machine. The model's choice is documented in the QEMU manual page for the engine.
 
 **Byte order.** The host is little-endian x86. Nodes and their link words are 32-bit little-endian dwords written by the CPU into the pool; the pool is reached through CPU windows at `0x80000000 + (id << 24)` and a second view at `0xc0000000`, with the store order the OpenGL driver relies on described in [packet-pool-window.md](../cobalt-graphics/packet-pool-window.md). Colour order in memory: red in the top byte at 32 bits ([textures.md type codes](../cobalt-graphics/textures.md#type-codes) for the two orders of texel data). Established for what the drivers store; the engine's own byte-lane handling is unknown.
 
@@ -19,9 +19,9 @@ The Cobalt chip set's 3D and 2D drawing unit in the Visual Workstation 320 and 5
 | Section | Answer |
 |---|---|
 | register map | [Registers](registers.md#registers) and [the register window](../cobalt-graphics/graphics-engine.md#register-window-at-0xc8000000-0x19000-bytes) |
-| reset values | Unknown: no software reads a register before writing it; would be settled by the Cobalt engine specification or a register dump from a real machine |
-| bring-up sequence | [Startup and platform dependencies](../cobalt-graphics/nt-software.md#startup-and-platform-dependencies) and [the emulator checklist](../cobalt-graphics/nt-software.md#emulator-checklist) |
-| interrupts | [Interrupts](../cobalt-graphics/graphics-engine.md#interrupts) |
+| reset values | Unknown: the software's reads of the window (the interrupt cause at `+0x10018`, its bit 31 poll and the position at `+0x10000`) come after the driver has written the window, so none shows a power-on value; would be settled by the Cobalt engine specification or a register dump from a real machine |
+| bring-up sequence | Software expectation (NT driver and PROM code, not a hardware source): [Startup and platform dependencies](../cobalt-graphics/nt-software.md#startup-and-platform-dependencies) and [the emulator checklist](../cobalt-graphics/nt-software.md#emulator-checklist) |
+| interrupts | Inferred (driver behaviour): [Interrupts](../cobalt-graphics/graphics-engine.md#interrupts) |
 | DMA and descriptor formats | [Command interface in main memory](../cobalt-graphics/graphics-engine.md#command-interface-in-main-memory) and [pool and windows](../cobalt-graphics/packet-pool-window.md#where-the-pool-lives) |
 | byte order | [Behaviour not on the other pages](#behaviour-not-on-the-other-pages) |
 | error behaviour | [Behaviour not on the other pages](#behaviour-not-on-the-other-pages) |
@@ -31,6 +31,6 @@ The Cobalt chip set's 3D and 2D drawing unit in the Visual Workstation 320 and 5
 | pixel formats and arithmetic | [Colour, depth and stencil buffers](../cobalt-graphics/draw-and-buffers.md#colour-depth-and-stencil-buffers), [texture formats](../cobalt-graphics/textures.md#gl-formats-to-storage) and [what must be exact](../cobalt-graphics/draw-and-buffers.md#what-must-be-exact-and-what-may-be-approximated) |
 | algorithms | [Polygon offset](../cobalt-graphics/draw-and-buffers.md#polygon-offset), [dither](../cobalt-graphics/draw-and-buffers.md#dither) and [the ROP table](../cobalt-graphics/2d-blit-video.md#5-the-rop2-table-and-the-rop3-reduction) |
 | errata and driver workarounds | [Behaviour not on the other pages](#behaviour-not-on-the-other-pages) |
-| board wiring | [Interrupt pins 24 and 25 and the physical map](../cobalt-graphics/graphics-engine.md#interrupts) |
+| board wiring | Inferred (driver behaviour): [Interrupt pins 24 and 25 and the physical map](../cobalt-graphics/graphics-engine.md#interrupts) |
 
 Checklist: complete

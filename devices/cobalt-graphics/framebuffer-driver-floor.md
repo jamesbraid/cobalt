@@ -301,7 +301,7 @@ Display firmware context: the PROM's legacy BIOS placement is established in
 The 1.1005 image carries the strings "Enable VGA Mode" (a boot-menu entry) and "Monitor, Mini DB15 VGA with DDC2B Control" (a
 device name table entry), neither of which touches the display back end's registers.
 
-Still unknown, with the route tried: reset values (no shipped software reads one before writing it); what `ctrlstat` bit 25
+Still unknown, with the route tried: reset values (no shipped software reads one to learn it); what `ctrlstat` bit 25
 means and when it reads set; what `RUN` going low does to scan-out (the NT 4.0 HAL clears it with one write and sets it with the
 next, with no wait); the exact live-copy delay; what the hardware does with Linux's layout (line length equal to the visible width) for a width that is not a multiple of 512 bytes;
 the write semantics of `0xca000000` beyond the inference above. [questions/open-questions.md](../../questions/open-questions.md)
