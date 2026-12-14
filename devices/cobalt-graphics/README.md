@@ -215,3 +215,26 @@ The unknowns are in [the open questions](../../questions/open-questions.md): the
 engine's unread register range, the cursor and video-capture programming, what the chip set's second interrupt
 register at `0xca000000` carries, the reset values of every register, and which ASIC hosts the display
 back end (Arsenic is inferred).
+
+## Behaviour checklist
+
+The subsystem is two units: the display back end ([arsenic](../arsenic/README.md)) and the rendering engine ([rendering-engine](../rendering-engine/README.md)). Each has its own checklist with the sections the pages here do not answer; this table points at the pages that answer each question for the whole subsystem.
+
+| Section | Answer |
+|---|---|
+| register map | [Physical map](#physical-map-graphics-related-windows-only), [display back end](display-engine.md#general-block) and [rendering engine window](graphics-engine.md#register-window-at-0xc8000000-0x19000-bytes) |
+| reset values | Unknown: no shipped software reads a register before writing it, in either unit; would be settled by the Cobalt and Arsenic specifications or a register dump from a real machine (see [arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages), [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages)) |
+| bring-up sequence | [Register writes in order](prom-init.md#register-writes-in-order-graphics-console) and [what an emulator needs](#what-an-emulator-needs-for-a-console-and-for-the-nt-or-linux-display) |
+| interrupts | [Interrupts](graphics-engine.md#interrupts) |
+| DMA and descriptor formats | [Command interface in main memory](graphics-engine.md#command-interface-in-main-memory) and [tile lists](display-engine.md#overlay-normal-plane-did) |
+| byte order | [Arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages) and [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages) |
+| error behaviour | [Arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages) and [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages) |
+| timing and ordering | [Link word flags](graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine) and [the dot clock start sequence](display-engine.md#general-block) |
+| revision differences | [Physical map (revision nibble)](#physical-map-graphics-related-windows-only) and [what changed between the two firmware releases](prom-init.md#what-changed-between-the-two-releases) |
+| software expectations | [NT and Linux software](nt-software.md) and [the frame-buffer floor](framebuffer-driver-floor.md) |
+| pixel formats and arithmetic | [Draw and buffers](draw-and-buffers.md), [textures](textures.md) and [the mode table](display-engine.md#mode-table) |
+| algorithms | [Polygon offset](draw-and-buffers.md#polygon-offset), [dither](draw-and-buffers.md#dither) and [the ROP table](2d-blit-video.md#5-the-rop2-table-and-the-rop3-reduction) |
+| errata and driver workarounds | [Arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages) and [rendering engine](../rendering-engine/README.md#behaviour-not-on-the-other-pages) |
+| board wiring | [Physical map](#physical-map-graphics-related-windows-only) and [interrupt pins](graphics-engine.md#interrupts) |
+
+Checklist: complete
