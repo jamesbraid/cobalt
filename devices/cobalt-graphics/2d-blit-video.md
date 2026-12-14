@@ -396,12 +396,12 @@ The logic-operation word `0x92ca9020` has the hardware operation in bits 31:28. 
 The value in bits 31:28 is the GL logic-operation code (GL enum minus `0x1500`: clear 0, and 1, and-reverse 2, copy 3,
 and-inverted 4, no-op 5, xor 6, or 7, nor 8, equiv 9, invert 0xa, or-reverse 0xb, copy-inverted 0xc, or-inverted 0xd, nand 0xe,
 set 0xf) with the pen or source as the GL source: every entry above is the GL code that computes the named R2 function.
-Established (table read; the mapping to GL names is checked entry by entry; the engine implementing GL semantics is inferred).
+Software expectation (table read; the mapping to GL names is checked entry by entry; the engine implementing GL semantics is inferred).
 
 The drivers reduce a ROP3 `r` to an R2 index by `((r >> 2) & 0xc) + 1 + (r & 3)` for fills (the operation does not
 depend on the source) and `(r & 0xf) + 1` for copies (which do not depend on the pattern); `PATCOPY` (`0xf0`) gives 13,
 `BLACKNESS` 1, `WHITENESS` 16, `DSTINVERT` (`0x55`) 6, `NOP` (`0xaa`) 11; `vFillSolid` returns without a packet for it, while `vCopyBlt`, `vFillPat` and `vFillStip` send `0x50000000`. The ROP2
-packet is skipped for index 13 and the mode word's bit 24 (logic operation) is set otherwise. Established
+packet is skipped for index 13 and the mode word's bit 24 (logic operation) is set otherwise. Software expectation
 (`vFillSolid@0x11cc6`, `vCopyBlt@0x12e30`, `vFillPat@0x12846`, `vFillStip@0x12282`, `DrvBitBlt@0x10726`).
 
 ## 6. DirectDraw, overlay and video

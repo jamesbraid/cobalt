@@ -254,7 +254,7 @@ or more). The writes into `0x82000000` and above are the frame-buffer clears and
   The decompile drops the discarded load, so an earlier version of this page said the routine never touches `+0x1001c`; a model must treat that read as an access that
   may have side effects. It then queues a
   retrace event, or counts one more when one is already queued, which the deferred routine uses to run the swaps and queued
-  work that were waiting for retrace. Established (the routine read in full in the typed decompile); the hardware's reading is inferred. The
+  work that were waiting for retrace. Software expectation (the routine read in full in the typed decompile); the hardware's reading is inferred. The
   write-back of the complement clears the bits that were set only if a written 0 clears, so the register is
   write-0-to-clear (inferred); the Cobalt timer status bit is cleared the same way ([chips](https://github.com/jamesbraid/chips/blob/main/devices/cobalt/registers.md), `cpu_stat`).
 
@@ -304,7 +304,7 @@ engine never needs the host's cache.
   this is hardware, but it shows what the hardware cannot do: there is no hardware context queue, only one running
   context at a time, started by writing a packet position to `+0x10000`.
 
-**Starting a node: `pCoContextSwitch@0x16610`. Established (read in full); the engine's side is inferred.**
+**Starting a node: `pCoContextSwitch@0x16610`. Software expectation (read in full); the engine's side is inferred.**
 The routine takes the adapter and the incoming rendering node.
 
 1. The node in hardware (`inHwRNode`, `+0xe4`) is the outgoing one, unless it is a GDI node (`gfxType` 4). When there is an
@@ -327,7 +327,7 @@ The routine takes the adapter and the incoming rendering node.
    context-switch page.
 
 
-**The context-switch page and the saved state. Established as driver behaviour (`sgcomp.sys@0x14d96`, `@0x16610`, `@0x16a7a`, `@0x17f88`); the engine's side is inferred.**
+**The context-switch page and the saved state. Software expectation as driver behaviour (`sgcomp.sys@0x14d96`, `@0x16610`, `@0x16a7a`, `@0x17f88`); the engine's side is inferred.**
 Each render node owns one 4 KB page of the packet pool, with a node view and a flush view of it (`+0x4e4`, `+0x4e8`; page position `+0x4f0`). Three nodes live in it:
 
 | Page bytes | Node | What it holds | Link word |
@@ -339,7 +339,7 @@ Each render node owns one 4 KB page of the packet pool, with a node view and a f
 The dump offset the miniport keeps (`+0x500`) is the position of the first data unit of the saved-state node (page position plus 5). A switch-in starts the engine at the page start, so
 it runs the restore node, the table node and the saved-state node and then continues at the resume position; a restart of the node already in the hardware skips all of this and starts at the saved position.
 
-**What the long chain packet does. Established for what is written; the engine's side inferred.** The `0x97000060` packet carries three payload dwords: the resume position shifted left 12, zero, and the render node's current texture id. The packet header class is the
+**What the long chain packet does. Software expectation for what is written; the engine's side inferred.** The `0x97000060` packet carries three payload dwords: the resume position shifted left 12, zero, and the render node's current texture id. The packet header class is the
 register-write class of the other chain packets, whose payload dwords land in the chain registers `0x185c0`, `0x185c8` and `0x185d0` ([packet-set.md](packet-set.md)), so the long packet leaves the next-position register
 holding the resume position, the node-and-serial register zero, and the texture register holding the node's texture id. The miniport rewrites it at every real switch-in (the incoming node differs from the one in the hardware), so whatever an
 engine dump left at dwords 202 to 205 does not matter. The resume position comes from the stop handler (`@0x17f88`): on every stop it reads the position in `0x10000` bits 31:12, falling back to the chain register when that is zero; a position inside one of the
@@ -360,10 +360,10 @@ Not known: which registers the engine writes, in what packet form, and how many 
 ## How the OpenGL driver builds and submits packets (`sgcoicd.dll` 5.2.4)
 
 Read in Ghidra from the shipped 5.2.4 NT 4.0 package with SGI's symbols (the ICD `sgcoicd.dll`, the display driver `sgcodd.dll`
-and `sgcomp.sys`), checked against the miniport reading above. Grades: *established* is what the driver code does, read in full for
+and `sgcomp.sys`), checked against the miniport reading above. Grades: *software expectation* is what the driver code does (the page's old label "established"), read in full for
 the routine named; the hardware's reading of any word is inferred, as above.
 
-**The path, end to end. Established.**
+**The path, end to end. Software expectation.**
 
 1. The OpenGL driver runs in the application's process. It writes packets straight into packet-buffer memory that the kernel
    side mapped for it (it never touches an engine register; those are at physical addresses only the miniport maps).
@@ -377,7 +377,7 @@ the routine named; the hardware's reading of any word is inferred, as above.
    `0x10000` write), not by the escape.
 4. Completion is learned by the application polling the packet buffer (below), blocking on a kernel event, or both.
 
-**ICD escape codes, 5.2.4 build. Established (`DrvOpenGLEscape` in `sgcodd.dll` 5.2.4, and the call sites in `sgcoicd.dll` 5.2.4; name, input size in bytes).**
+**ICD escape codes, 5.2.4 build. Software expectation (`DrvOpenGLEscape` in `sgcodd.dll` 5.2.4, and the call sites in `sgcoicd.dll` 5.2.4; name, input size in bytes).**
 The display driver tests the code and the sizes with `checkargs` before it acts. Every input size below was read in the display driver
 and equals the size the ICD passes at each of its 33 call sites of `__glCoExtEscape` (all read from the disassembly); the output size
 the ICD supplies equals the driver's requirement, or is larger where the driver asks for none. An escape also takes an output size,
@@ -411,10 +411,10 @@ and `0x3f`, belong to the OpenGL-presence query (`OPENGL_GETINFO`, input 4, outp
 call sites in the ICD, none sends `0x60` or `0x61`: the gamma pair is sent by another component. ALLOC_PACKET_BUFFER and
 FREE_PACKET_BUFFER forward to the miniport as video IOCTLs `0x2320b4` and `0x2320b8`. An earlier version of this table gave the
 three codes `0x60` to `0x62` as WAIT_FOR_HARDWARE, ALLOC_PACKET_BUFFER and FREE_PACKET_BUFFER in an unmatched order, and had no
-gamma pair: the list above is the corrected assignment. Established.
+gamma pair: the list above is the corrected assignment. Software expectation.
 
 **ICD escape codes, 1999 build (`sgcodd.dll` 334,704 bytes, build 1999-04-27; byte-identical on the SGI 320 NT 4.0 install CD, Disk 1, and
-Recovery CD-2 v1.1). Established, read in Ghidra at the jump table of the dispatch routine (`0x1a6e0`, table `0x1c02c`, 36 entries from
+Recovery CD-2 v1.1). Software expectation, read in Ghidra at the jump table of the dispatch routine (`0x1a6e0`, table `0x1c02c`, 36 entries from
 `0x40`).** The codes are different, not just the sizes: the 1999 build has no FINISH, no texture-table packets and no escape at `0x48`,
 but has DISPATCHCHUNK and SERIALIZE, and every code from `0x4c` up is shifted by one or two. Name, input size, output size:
 
@@ -441,7 +441,7 @@ size at each agree with this table, except two sites in `__glCoCreateTexLevel` t
 have ([the 1999 build](../../software/windows/nt-opengl-icd.md#the-april-1999-build)). The two builds therefore must not be mixed: an ICD and display driver of one build share one numbering. A
 model that implements only the miniport's video IOCTLs is unaffected, since the miniport never sees these codes.
 
-**Packet buffers. Established.** `InitCoPktBuffer` (`0x690186f2`) links a ring of nodes (a 40-byte descriptor each, count and size from the
+**Packet buffers. Software expectation.** `InitCoPktBuffer` (`0x690186f2`) links a ring of nodes (a 40-byte descriptor each, count and size from the
 context) over one block of memory. In each node's buffer the data starts `0x20` bytes in, the last `0x180` bytes are held back as slack,
 and the descriptor carries the next node and the node's position in 32-byte units counted from a base the context records (whether that
 base is physical address zero or the pool's start was not determined; the units are 20 bits wide in the words below). The first words of
@@ -460,13 +460,13 @@ constant 0 (it is not "one texture-level word"); and `0x9400014f` is not a heade
 20 headers and the remark that the pass-state targets were "two fields that step together" are superseded by the
 address reading, in which the first field is an address and the step is the previous block's payload count.
 
-**Closing a buffer and chaining. Established (`DispatchCurrentPkt` `0x6901a83a`, `ClosePacket` `0x69062118`).** The ICD ends the data in a node with a
+**Closing a buffer and chaining. Software expectation (`DispatchCurrentPkt` `0x6901a83a`, `ClosePacket` `0x69062118`).** The ICD ends the data in a node with a
 three-dword packet: header `0x97000040`, a dword with the next node's position in bits 31:12 and, in the low bits, a field built from the running sequence
 number, and a dword with this node's position in bits 31:12 and the low twelve bits of the sequence number. (The display-list builder's variant writes
 the same header and the two positions without the sequence number.) The node is then padded with zero dwords to a 32-byte boundary, and the link word
 below is stored. A fixed packet (`0x09280080` plus four dwords the context keeps together) is appended to the new node after a dispatch.
 
-**Node layout and link words. Established as software writes; the engine's use is inferred.**
+**Node layout and link words. Software expectation for what software writes; the engine's use is inferred.**
 A node is one 32-byte header unit followed by packet data in whole 32-byte units. The OpenGL driver, the miniport and the display driver all
 start the data at node byte `0x20` (the display driver puts a three-dword chain packet first, so its own packets start at `0x2c`). The link word is
 `(next node position << 12) | (units << 3) | flags | 1`: bit 0 set means the engine owns the node, bits 2:1 are the interrupt and sync flags the caller chooses
@@ -493,7 +493,7 @@ owner bit sit in node dword 0. Inferred (the drivers are the witness; what the e
 dword 2" describes only the OpenGL and display drivers' extra copy; the word the miniport's chains depend on, and the word every driver waits on, is dword 0. I found no code that reads dword 2 back in the routines
 examined; the rest were not searched.
 
-**Waiting. Established (OpenGL driver `0x6901aa0b`, `0x6901b50c` and `0x690614c2`).** All three loops exit when bit 0 of node dword 0 reads clear, and on nothing else: not dword 2, not dword 3. A fourth, a bare spin with no ladder that no call site reaches, is in `DispatchCurrentPkt` (`0x6901a99a`); the Windows 2000 sites and what the hot loop waits for are in [the wait page](../../software/windows/w2k-icd-packet-wait.md).
+**Waiting. Software expectation (OpenGL driver `0x6901aa0b`, `0x6901b50c` and `0x690614c2`).** All three loops exit when bit 0 of node dword 0 reads clear, and on nothing else: not dword 2, not dword 3. A fourth, a bare spin with no ladder that no call site reaches, is in `DispatchCurrentPkt` (`0x6901a99a`); the Windows 2000 sites and what the hot loop waits for are in [the wait page](../../software/windows/w2k-icd-packet-wait.md).
 They step through an 18-entry table of busy-wait counts. At the last step, unless the variable that disables blocking is set, the loop asks the kernel (escape `0x62`, wait for hardware) whether the node has yet to be loaded onto the engine
 for that serial and, if so, sleeps on an event the miniport signals when it next loads the node ([escapes](../../software/windows/opengl-escapes.md#what-wait_for_hardware-really-waits-for)); then it restarts the table. The serial it sends is dword 3 of the node, read just before the call
 (sixth input dword of the escape). The two loops inside the dispatch and display-list code reset their remembered value to all ones each time the table step is reloaded (`0x6901a9e9`, `0x690614a0`), so the compare against it skips the call only
@@ -503,14 +503,14 @@ when the serial is `0xffffffff`; the loop at `0x6901b50c` keeps the value across
 each dispatch from a global counter, and both at ring set-up. The engine is not expected to write it. The miniport reads it in one case: a stop whose chain-register serial lacks the
 `0x800000` marker (the chain packets of the display-list builders lack it), where it takes dword 3 of the node whose position the stop reports. The kernel's wait compares the low 20 bits of the serial the OpenGL
 driver sends with the last serial its stop handler recorded for the render node, so dword 3, the chain packet and the escape must carry one series. A replacement engine therefore has to clear bit 0 of node dword 0
-when it finishes a node, write the chain registers when it executes a chain packet, and raise the stop interrupt. Inferred for the engine, established for the drivers' side.
+when it finishes a node, write the chain registers when it executes a chain packet, and raise the stop interrupt. Inferred for the engine, software expectation for the drivers' side.
 `Finish` is escape `0x4c` followed by a wait on a second event. `__glCoIcdKickScheduler` is escape `0x4d` with the
 closed node's position as its one argument.
 
 ## Link word flags: what the software expects of the engine
 
 The low three bits of a link word are the owner bit (value 1), the interrupt flag (2) and the sync flag (4), so the values the
-drivers write are 1 (owner only), 3 (interrupt), 5 (sync only) and 7 (both). Which driver writes which, established from the
+drivers write are 1 (owner only), 3 (interrupt), 5 (sync only) and 7 (both). Which driver writes which, software expectation from the
 call sites (NT 4.0 5.2.4; the Windows 2000 OpenGL driver has the same request values at the same sites):
 
 - **OpenGL driver.** `DispatchCurrentPkt@0x6901a83a` takes a request word in `edx` and stores `(request & 6) | 1` as the link flags, so
@@ -536,7 +536,7 @@ sync flag) added in the record's `+0x1c` field. Escape `0x59` (`SET_READY_TEXTLB
 nothing else than store that second copy over the link word, for each id it is given: the node goes from link 1 to link 5. So the escape
 **arms the sync flag on the link that leads into the texture-table load**, and the OpenGL driver (which chains the node between its own nodes) sends
 it once the packets that must precede the load are in place. That the two records are one structure rests on the field offsets agreeing in both
-routines. Established for the stores; the engine's reaction to the sync flag on a non-occlusion node is the open question of the sync flag
+routines. Software expectation for the stores; the engine's reaction to the sync flag on a non-occlusion node is the open question of the sync flag
 below. Correction: the sync flag alone is therefore not only the occlusion closer of the instrument routines; the texture-table node carries it after this escape.
 
 **After an interrupt flag the engine has stopped, and the miniport or the OpenGL driver restarts it. Inferred (software expectation,

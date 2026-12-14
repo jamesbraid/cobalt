@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 b94d819c56b0b2e00593b2902ee6f33fe1ffe21518c6fe56dfae5f93dae4cdd8 */
+/* input sha256 f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533 */
 /* Arsenic display back end register block */
 #ifndef ARS_GEN_H
 #define ARS_GEN_H
@@ -26,9 +26,9 @@
 #define ARS_DID_PIXEL_TYPE_RGB10                     7 /* inferred */
 
 /* enum frame_depth */
-#define ARS_FRAME_DEPTH_BPP8                         0 /* established */
-#define ARS_FRAME_DEPTH_BPP16                        1 /* established */
-#define ARS_FRAME_DEPTH_BPP32                        2 /* established */
+#define ARS_FRAME_DEPTH_BPP8                         0 /* inferred */
+#define ARS_FRAME_DEPTH_BPP16                        1 /* inferred */
+#define ARS_FRAME_DEPTH_BPP32                        2 /* inferred */
 #define ARS_FRAME_DEPTH_RESERVED                     3 /* unknown */
 
 /*
@@ -97,11 +97,11 @@
  */
 /* i2c: rw32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows NT
  * 4.0, display miniport, bit-bang routines and the EDID reader */
-#define ARS_I2C_OFFSET                               0x8u /* established */
-#define ARS_I2C_SCL_SHIFT                            1 /* established */
+#define ARS_I2C_OFFSET                               0x8u /* inferred */
+#define ARS_I2C_SCL_SHIFT                            1 /* inferred */
 #define ARS_I2C_SCL_MASK                             0x1u
 #define ARS_I2C_SCL_INPLACE (ARS_I2C_SCL_MASK << ARS_I2C_SCL_SHIFT)
-#define ARS_I2C_SDA_SHIFT                            0 /* established */
+#define ARS_I2C_SDA_SHIFT                            0 /* inferred */
 #define ARS_I2C_SDA_MASK                             0x1u
 #define ARS_I2C_SDA_INPLACE (ARS_I2C_SDA_MASK << ARS_I2C_SDA_SHIFT)
 
@@ -129,11 +129,11 @@
 /* i2cfp: rw32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows NT
  * 4.0, display miniport, bit-bang routines and the flat-panel status routines
  */
-#define ARS_I2CFP_OFFSET                             0x10u /* established */
-#define ARS_I2CFP_SCL_SHIFT                          1 /* established */
+#define ARS_I2CFP_OFFSET                             0x10u /* inferred */
+#define ARS_I2CFP_SCL_SHIFT                          1 /* inferred */
 #define ARS_I2CFP_SCL_MASK                           0x1u
 #define ARS_I2CFP_SCL_INPLACE (ARS_I2CFP_SCL_MASK << ARS_I2CFP_SCL_SHIFT)
-#define ARS_I2CFP_SDA_SHIFT                          0 /* established */
+#define ARS_I2CFP_SDA_SHIFT                          0 /* inferred */
 #define ARS_I2CFP_SDA_MASK                           0x1u
 #define ARS_I2CFP_SDA_INPLACE (ARS_I2CFP_SDA_MASK << ARS_I2CFP_SDA_SHIFT)
 
@@ -141,8 +141,8 @@
  * Device id. The NT miniport compares the whole dword with the value in the ID
  * constant and does not attach otherwise; the Windows 2000 drivers compare the
  * low 16 bits; the firmware self-test compares the whole dword. A read of that
- * value passes every reader (established as the check; what the value means is
- * inferred).
+ * value passes every reader (software expectation as the check; what the value
+ * means is inferred).
  */
 /* id: r32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0,
  * display miniport, adapter attach check; the firmware self-test */
@@ -355,13 +355,13 @@
  * less one, and line 1 at the height plus one (plus two with the flat-panel
  * timing flag of the mode record). The allowance is (field rate / 1000) *
  * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640
- * by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (established).
- * The firmware's hand-over routine parks both and writes 0x1fff. The only
- * shipped consumer is the miniport's retrace handler, which sees the interrupts
- * through retrace_status; no routine reads these lines back except the writer's
- * own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0
- * and 1 of retrace_status is inferred from the order and position of the two
- * lines.
+ * by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (software
+ * expectation). The firmware's hand-over routine parks both and writes 0x1fff.
+ * The only shipped consumer is the miniport's retrace handler, which sees the
+ * interrupts through retrace_status; no routine reads these lines back except
+ * the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what
+ * set bits 0 and 1 of retrace_status is inferred from the order and position of
+ * the two lines.
  */
 /* vt_intr01: rw32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows
  * NT 4.0, display miniport, interrupt routines; SGI Visual Workstation PROM
@@ -626,17 +626,17 @@
  * back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4
  * for Windows NT 4.0, display miniport, mode-set routine; SGI Visual
  * Workstation PROM 1.1005, display start-up code */
-#define ARS_FRM_SIZE_TILE_OFFSET                     0x30000u /* established */
-#define ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_SHIFT       15 /* established */
+#define ARS_FRM_SIZE_TILE_OFFSET                     0x30000u /* inferred */
+#define ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_SHIFT       15 /* inferred */
 #define ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_MASK        0x1u
 #define ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_INPLACE (ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_MASK << ARS_FRM_SIZE_TILE_FRM_FIFO_RESET_SHIFT)
-#define ARS_FRM_SIZE_TILE_FRM_DEPTH_SHIFT            13 /* established */
+#define ARS_FRM_SIZE_TILE_FRM_DEPTH_SHIFT            13 /* inferred */
 #define ARS_FRM_SIZE_TILE_FRM_DEPTH_MASK             0x3u
 #define ARS_FRM_SIZE_TILE_FRM_DEPTH_INPLACE (ARS_FRM_SIZE_TILE_FRM_DEPTH_MASK << ARS_FRM_SIZE_TILE_FRM_DEPTH_SHIFT)
-#define ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_SHIFT       5 /* established */
+#define ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_SHIFT       5 /* inferred */
 #define ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_MASK        0xffu
 #define ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_INPLACE (ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_MASK << ARS_FRM_SIZE_TILE_FRM_WIDTH_TILE_SHIFT)
-#define ARS_FRM_SIZE_TILE_FRM_RHS_SHIFT              0 /* established */
+#define ARS_FRM_SIZE_TILE_FRM_RHS_SHIFT              0 /* inferred */
 #define ARS_FRM_SIZE_TILE_FRM_RHS_MASK               0x1fu
 #define ARS_FRM_SIZE_TILE_FRM_RHS_INPLACE (ARS_FRM_SIZE_TILE_FRM_RHS_MASK << ARS_FRM_SIZE_TILE_FRM_RHS_SHIFT)
 
@@ -648,8 +648,8 @@
  * display back end, register block header and driver; SGI Cobalt Graphics
  * Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI
  * Visual Workstation PROM 1.1005, display start-up code */
-#define ARS_FRM_SIZE_PIXEL_OFFSET                    0x30004u /* established */
-#define ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_SHIFT       16 /* established */
+#define ARS_FRM_SIZE_PIXEL_OFFSET                    0x30004u /* inferred */
+#define ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_SHIFT       16 /* inferred */
 #define ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_MASK        0xffffu
 #define ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_INPLACE (ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_MASK << ARS_FRM_SIZE_PIXEL_FB_HEIGHT_PIX_SHIFT)
 
@@ -812,8 +812,8 @@
  * driver write the identity ramp (i times 0x01010100). The NT miniport copies
  * dwords from the registry value and from the private gamma control request,
  * and reads the table back for that request. What the hardware does with the
- * words is inferred. The driver writes are established; the grade is for what
- * the hardware does with them.
+ * words is inferred. The driver writes are software expectations; the grade is
+ * for what the hardware does with them.
  */
 /* gmap: rw32, reset unknown; Linux frame buffer driver for the display back
  * end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for
@@ -835,8 +835,8 @@
 /*
  * 10-bit gamma map, 1024 dwords. The same two NT paths write it when the size
  * selector is 10 or the registry value is 4096 bytes long. The field layout of
- * an entry is unknown. The driver writes are established; the grade is for what
- * the hardware does with them.
+ * an entry is unknown. The driver writes are software expectations; the grade
+ * is for what the hardware does with them.
  */
 /* gmap10: rw32, reset unknown; Linux frame buffer driver for the display back
  * end, register block header and driver (name only); SGI Cobalt Graphics Driver
@@ -851,7 +851,8 @@
  * with the value of the cursor park constant. Every other writer only writes 0.
  * What the hardware does with the hot-spot-adjusted position is inferred from
  * the O2 display back end. The firmware self-test walks all 32 bits. The driver
- * writes are established; the grade is for what the hardware does with them.
+ * writes are software expectations; the grade is for what the hardware does
+ * with them.
  */
 /* crs_pos: rw32, reset unknown; Linux frame buffer driver for the display back
  * end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for
@@ -869,8 +870,8 @@
  * Cursor control. The display driver writes 1 to show and 0 to hide; the NT 4.0
  * HAL's stop clears bit 0 with a read-modify-write; every other writer writes
  * 0. The firmware self-test walks bits 1:0, so bit 1 is implemented and unused.
- * The driver writes are established; the grade is for what the hardware does
- * with them.
+ * The driver writes are software expectations; the grade is for what the
+ * hardware does with them.
  */
 /* crs_ctl: rw32, reset unknown; Linux frame buffer driver for the display back
  * end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for
@@ -889,8 +890,8 @@
  * 31:24, green in 23:16 and blue in 15:8 (the colour list's entries 1 to 3 go
  * to these three words) and at start-up sets the second to 0 and the third to
  * 0xffffff00; the firmware writes 0xffffff00 and 0xff000000 to the first two.
- * The firmware self-test walks bits 31:8. The driver writes are established;
- * the grade is for what the hardware does with them.
+ * The firmware self-test walks bits 31:8. The driver writes are software
+ * expectations; the grade is for what the hardware does with them.
  */
 /* crs_cmap: rw32, reset unknown; Linux frame buffer driver for the display back
  * end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for
@@ -917,8 +918,8 @@
  * pointer in software. Pixel x of row y is field px(x mod 16) of dword 2y + x
  * div 16, so px0 is the leftmost pixel of a dword and sits in bits 31:30. The
  * scan order and the colour index are inferred from the O2 display back end.
- * The driver writes are established; the grade is for what the hardware does
- * with them.
+ * The driver writes are software expectations; the grade is for what the
+ * hardware does with them.
  */
 /* crs_glyph: rw32, reset unknown; Linux frame buffer driver for the display
  * back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4
@@ -1092,8 +1093,8 @@
  * counter is 1) and queues the whole word, not only the bits it counted: it
  * takes a record from the free list, stores the word in it and links it behind
  * the pending ones, and queues the deferred routine; if a record is already
- * pending, the word is dropped and only a counter grows (established). The
- * deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no
+ * pending, the word is dropped and only a counter grows (software expectation).
+ * The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no
  * other bit; what the other bits are is unknown. The firmware's hand-over
  * routine writes the complement of the word the same way. The name is ours: the
  * register has no public name.
@@ -1161,7 +1162,7 @@
  * normal plane (the current one flips by exclusive-or with 1) and list 4 to the
  * overlay. That the engine reads an entry this way is inferred from the O2
  * display back end, whose tile pointer is 16 bits. The driver writes are
- * established; the grade is for what the hardware does with them.
+ * software expectations; the grade is for what the hardware does with them.
  */
 /* word TILE_LIST_ENTRY: 16 bits; SGI Cobalt Graphics Driver 5.2.4 for Windows
  * NT 4.0, display miniport, frame start and flip routines */
@@ -1170,10 +1171,9 @@
 #define ARS_TILE_LIST_ENTRY_TILE_NUMBER_MASK         0xffffu
 #define ARS_TILE_LIST_ENTRY_TILE_NUMBER_INPLACE (ARS_TILE_LIST_ENTRY_TILE_NUMBER_MASK << ARS_TILE_LIST_ENTRY_TILE_NUMBER_SHIFT)
 
-#define ARS_BLOCK_SIZE_DECLARED                      0x80024u /* established */
-/* established */
-#define ARS_BLOCK_SIZE_LINUX                         0x1000000u
-#define ARS_BLOCK_SIZE_MAPPED                        0x80020u /* established */
+#define ARS_BLOCK_SIZE_DECLARED                      0x80024u /* inferred */
+#define ARS_BLOCK_SIZE_LINUX                         0x1000000u /* inferred */
+#define ARS_BLOCK_SIZE_MAPPED                        0x80020u /* inferred */
 #define ARS_CHIPID_REAL_320                          0x2u /* inferred */
 #define ARS_CLOCK_REF_KHZ                            0x6978u /* inferred */
 #define ARS_CMAP_BANK_ENTRIES                        0x100u /* inferred */
@@ -1185,10 +1185,10 @@
 #define ARS_CURSOR_GLYPH_ROW_DWORDS                  0x2u /* inferred */
 #define ARS_CURSOR_PARK_POS                          0xfe00fe0u /* inferred */
 #define ARS_ID_VALUE                                 0x666u /* inferred */
-#define ARS_NORMAL_TILE_LISTS                        0x4u /* established */
-#define ARS_TILE_BYTES                               0x10000u /* established */
-#define ARS_TILE_HEIGHT_LINES                        0x80u /* established */
-#define ARS_TILE_LIST_ALIGN                          0x200u /* established */
-#define ARS_TILE_WIDTH_BYTES                         0x200u /* established */
+#define ARS_NORMAL_TILE_LISTS                        0x4u /* inferred */
+#define ARS_TILE_BYTES                               0x10000u /* inferred */
+#define ARS_TILE_HEIGHT_LINES                        0x80u /* inferred */
+#define ARS_TILE_LIST_ALIGN                          0x200u /* inferred */
+#define ARS_TILE_WIDTH_BYTES                         0x200u /* inferred */
 
 #endif /* ARS_GEN_H */

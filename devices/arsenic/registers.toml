@@ -2,7 +2,7 @@ unit = "arsenic"
 prefix = "ARS"
 block = "ARS"
 title = "Arsenic display back end register block"
-doc = "The display back end of the graphics subsystem: the register block the NT 4.0 miniport and display driver, the Windows 2000 display drivers, the firmware and the Linux frame buffer driver program. Offsets are from the start of the block, which the display miniport maps; all accesses are 32 bits wide and uncached, with a few byte loads of live words noted per register. The retrace latch is a separate 32-bit window outside the block and sits in its own address space. Access records what the drivers do to the register. Reset values are unknown for every register: no shipped software reads one to learn it, and both drivers only ever see a post-firmware state. A register's grade is the grade of its hardware meaning; what the drivers write is recorded in its doc, and where a doc says the driver writes are established, that holds whatever the grade says. Register names are the ones the public Linux header uses, which the miniport symbol tables also carry; field names are the Linux header names where it defines one and our own plain description otherwise."
+doc = "The display back end of the graphics subsystem: the register block the NT 4.0 miniport and display driver, the Windows 2000 display drivers, the firmware and the Linux frame buffer driver program. Offsets are from the start of the block, which the display miniport maps; all accesses are 32 bits wide and uncached, with a few byte loads of live words noted per register. The retrace latch is a separate 32-bit window outside the block and sits in its own address space. Access records what the drivers do to the register. Reset values are unknown for every register: no shipped software reads one to learn it, and both drivers only ever see a post-firmware state. A register's grade is the grade of its hardware meaning; what the drivers write is recorded in its doc, and where a doc says the driver writes are software expectations, that holds whatever the grade says. Register names are the ones the public Linux header uses, which the miniport symbol tables also carry; field names are the Linux header names where it defines one and our own plain description otherwise."
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
 public_from = ["SGI Cobalt Graphics Driver 5.2.4", "Linux frame buffer driver", "SGI Visual Workstation PROM 1.1005"]
 name_source = "ours"
@@ -13,7 +13,7 @@ doc = "The 32-bit retrace latch window, a mapping separate from the main block; 
 
 # Enums
 [enums.frame_depth]
-values = { bpp8 = { value = 0, grade = "established" }, bpp16 = { value = 1, grade = "established" }, bpp32 = { value = 2, grade = "established" }, reserved = { value = 3, grade = "unknown", doc = "no driver writes it; behaviour unknown" } }
+values = { bpp8 = { value = 0, grade = "inferred" }, bpp16 = { value = 1, grade = "inferred" }, bpp32 = { value = 2, grade = "inferred" }, reserved = { value = 3, grade = "unknown", doc = "no driver writes it; behaviour unknown" } }
 
 [enums.did_pixel_type]
 doc = "Pixel type of a window in the per-window mode table: the values the Linux header names. Which hardware path each selects is inferred from the O2 display back end."
@@ -53,12 +53,12 @@ run = { bits = [20, 20], grade = "inferred", doc = "PLL run" }
 offset = 0x8
 width = 32
 access = "rw"
-grade = "established"
+grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader"
 doc = "CRT I2C lines (DDC). One register is both the write and the read-back location. Writing a bit as 1 pulls the line low and writing 0 lets it float high; a read returns 1 when the line is low. With no device both lines read 0. The EDID reader tries device write addresses 0xa2, 0xa6 and 0xa0 in that order."
 [registers.i2c.fields]
-sda = { bits = [0, 0], grade = "established", doc = "data line" }
-scl = { bits = [1, 1], grade = "established", doc = "clock line" }
+sda = { bits = [0, 0], grade = "inferred", doc = "data line" }
+scl = { bits = [1, 1], grade = "inferred", doc = "clock line" }
 
 [registers.sysclk]
 offset = 0xc
@@ -72,12 +72,12 @@ doc = "System clock PLL. Neither driver, the firmware nor the HAL touches it; th
 offset = 0x10
 width = 32
 access = "rw"
-grade = "established"
+grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines"
 doc = "Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is set for normal operation and cleared for power save (the miniport's power-state routine and `sgiFP_PowerSave` both set it for the on state; [display-engine.md](../cobalt-graphics/display-engine.md#the-panels-four-devices)). The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one."
 [registers.i2cfp.fields]
-sda = { bits = [0, 0], grade = "established", doc = "data line" }
-scl = { bits = [1, 1], grade = "established", doc = "clock line" }
+sda = { bits = [0, 0], grade = "inferred", doc = "data line" }
+scl = { bits = [1, 1], grade = "inferred", doc = "clock line" }
 
 [registers.id]
 offset = 0x14
@@ -85,7 +85,7 @@ width = 32
 access = "r"
 grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, adapter attach check; the firmware self-test"
-doc = "Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (established as the check; what the value means is inferred)."
+doc = "Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (software expectation as the check; what the value means is inferred)."
 
 [registers.config]
 offset = 0x18
@@ -212,7 +212,7 @@ width = 32
 access = "rw"
 grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, interrupt routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (established). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines."
+doc = "Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (software expectation). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines."
 [registers.vt_intr01.fields]
 intr1_y = { bits = [11, 0], grade = "inferred", doc = "line of scan-line interrupt 1" }
 intr0_y = { bits = [23, 12], grade = "inferred", doc = "line of scan-line interrupt 0" }
@@ -375,24 +375,24 @@ ovr_tile_ptr = { bits = [31, 9], grade = "inferred", doc = "address bits 31:9 of
 offset = 0x30000
 width = 32
 access = "rw"
-grade = "established"
+grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
 doc = "Normal plane width and depth. Whole tile columns in 12:5 and the remainder in 32-byte units in 4:0, depth in 14:13, FIFO reset in bit 15 pulsed. A tile is 512 bytes by 128 lines, so a 32-bit mode has 128 pixels per tile column and a 16-bit mode 256. The NT miniport writes the value twice around the reset pulse; the firmware does the same. Linux, NT and the O2 display back end page agree.  The writers disagree on the width: the NT miniport, the Windows 2000 frame buffer miniport and the firmware write the exact line length in bytes (whole columns plus the remainder in 32-byte units, 0x24 for 640 pixels at 8 bits), while Linux and the Windows 2000 boot video driver write the length rounded up to whole columns with a zero remainder (0x40 for 640 and for 800 pixels at 8 bits; 0x60 for 1280). All of these are read from the writers. The register is not the visible width: every writer also programs the pixel-enable windows (`vt_hpixen`, `vt_vpixen`), whose lengths are the visible width less 2 and the visible height. The register is also what selects the linear form's line pitch (see `frm_control`). What the fetch does with the bytes past the exact length is inferred (shown pixels come from the windows). The firmware self-test walks bits 15:0."
 [registers.frm_size_tile.fields]
-frm_width_tile = { bits = [12, 5], grade = "established", doc = "whole 512-byte tile columns" }
-frm_rhs = { bits = [4, 0], grade = "established", doc = "remainder in 32-byte units" }
-frm_depth = { bits = [14, 13], grade = "established", enum = "frame_depth", doc = "pixel depth; the value 3 is not used by any driver" }
-frm_fifo_reset = { bits = [15, 15], grade = "established", doc = "FIFO reset, pulsed set then clear" }
+frm_width_tile = { bits = [12, 5], grade = "inferred", doc = "whole 512-byte tile columns" }
+frm_rhs = { bits = [4, 0], grade = "inferred", doc = "remainder in 32-byte units" }
+frm_depth = { bits = [14, 13], grade = "inferred", enum = "frame_depth", doc = "pixel depth; the value 3 is not used by any driver" }
+frm_fifo_reset = { bits = [15, 15], grade = "inferred", doc = "FIFO reset, pulsed set then clear" }
 
 [registers.frm_size_pixel]
 offset = 0x30004
 width = 32
 access = "rw"
-grade = "established"
+grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
 doc = "Normal plane height in lines, in 31:16. The firmware self-test walks only those bits."
 [registers.frm_size_pixel.fields]
-fb_height_pix = { bits = [31, 16], grade = "established", doc = "height in lines" }
+fb_height_pix = { bits = [31, 16], grade = "inferred", doc = "height in lines" }
 
 [registers.frm_inhwctrl]
 offset = 0x30008
@@ -485,7 +485,7 @@ count = 256
 stride = 4
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, gamma routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Gamma map, 256 dwords. Linux, the firmware and the Windows 2000 boot video driver write the identity ramp (i times 0x01010100). The NT miniport copies dwords from the registry value and from the private gamma control request, and reads the table back for that request. What the hardware does with the words is inferred. The driver writes are established; the grade is for what the hardware does with them."
+doc = "Gamma map, 256 dwords. Linux, the firmware and the Windows 2000 boot video driver write the identity ramp (i times 0x01010100). The NT miniport copies dwords from the registry value and from the private gamma control request, and reads the table back for that request. What the hardware does with the words is inferred. The driver writes are software expectations; the grade is for what the hardware does with them."
 [registers.gmap.fields]
 red = { bits = [31, 24], grade = "inferred" }
 green = { bits = [23, 16], grade = "inferred" }
@@ -499,7 +499,7 @@ count = 1024
 stride = 4
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver (name only); SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, gamma routines"
-doc = "10-bit gamma map, 1024 dwords. The same two NT paths write it when the size selector is 10 or the registry value is 4096 bytes long. The field layout of an entry is unknown. The driver writes are established; the grade is for what the hardware does with them."
+doc = "10-bit gamma map, 1024 dwords. The same two NT paths write it when the size selector is 10 or the registry value is 4096 bytes long. The field layout of an entry is unknown. The driver writes are software expectations; the grade is for what the hardware does with them."
 
 [registers.crs_pos]
 offset = 0x70000
@@ -507,7 +507,7 @@ width = 32
 access = "rw"
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Cursor position. The display driver writes the pointer position less the hot spot, masked to 12 bits, x in 11:0 and y in 27:16; a hidden cursor is parked with the value of the cursor park constant. Every other writer only writes 0. What the hardware does with the hot-spot-adjusted position is inferred from the O2 display back end. The firmware self-test walks all 32 bits. The driver writes are established; the grade is for what the hardware does with them."
+doc = "Cursor position. The display driver writes the pointer position less the hot spot, masked to 12 bits, x in 11:0 and y in 27:16; a hidden cursor is parked with the value of the cursor park constant. Every other writer only writes 0. What the hardware does with the hot-spot-adjusted position is inferred from the O2 display back end. The firmware self-test walks all 32 bits. The driver writes are software expectations; the grade is for what the hardware does with them."
 [registers.crs_pos.fields]
 x = { bits = [11, 0], grade = "inferred", doc = "horizontal position less hot spot, a 12-bit two's complement number: the display driver masks x minus the hot spot with 0xfff. Sign extension from bit 11 by the hardware is inferred from the park value, which puts 0xfe0 (minus 32) in both fields to move the cursor off screen" }
 y = { bits = [27, 16], grade = "inferred", doc = "vertical position less hot spot, 12-bit two's complement as for x" }
@@ -518,7 +518,7 @@ width = 32
 access = "rw"
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Cursor control. The display driver writes 1 to show and 0 to hide; the NT 4.0 HAL's stop clears bit 0 with a read-modify-write; every other writer writes 0. The firmware self-test walks bits 1:0, so bit 1 is implemented and unused. The driver writes are established; the grade is for what the hardware does with them."
+doc = "Cursor control. The display driver writes 1 to show and 0 to hide; the NT 4.0 HAL's stop clears bit 0 with a read-modify-write; every other writer writes 0. The firmware self-test walks bits 1:0, so bit 1 is implemented and unused. The driver writes are software expectations; the grade is for what the hardware does with them."
 [registers.crs_ctl.fields]
 show = { bits = [0, 0], grade = "inferred", doc = "cursor visible" }
 bit1 = { bits = [1, 1], grade = "unknown", doc = "stored but no shipped writer sets it" }
@@ -531,7 +531,7 @@ count = 3
 stride = 4
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Cursor colours, three entries. The display driver writes each as red in 31:24, green in 23:16 and blue in 15:8 (the colour list's entries 1 to 3 go to these three words) and at start-up sets the second to 0 and the third to 0xffffff00; the firmware writes 0xffffff00 and 0xff000000 to the first two. The firmware self-test walks bits 31:8. The driver writes are established; the grade is for what the hardware does with them."
+doc = "Cursor colours, three entries. The display driver writes each as red in 31:24, green in 23:16 and blue in 15:8 (the colour list's entries 1 to 3 go to these three words) and at start-up sets the second to 0 and the third to 0xffffff00; the firmware writes 0xffffff00 and 0xff000000 to the first two. The firmware self-test walks bits 31:8. The driver writes are software expectations; the grade is for what the hardware does with them."
 [registers.crs_cmap.fields]
 red = { bits = [31, 24], grade = "inferred" }
 green = { bits = [23, 16], grade = "inferred" }
@@ -545,7 +545,7 @@ count = 64
 stride = 4
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Cursor glyph, 64 dwords: a 32 by 32 pointer, two dwords per row, 2 bits per pixel packed from the top of the dword, 0 for transparent and 1 to 3 for the entry of the cursor colour list. The display driver rewrites all 64 for a pointer of at most 32 by 32 pixels and three colours and draws any other pointer in software. Pixel x of row y is field px(x mod 16) of dword 2y + x div 16, so px0 is the leftmost pixel of a dword and sits in bits 31:30. The scan order and the colour index are inferred from the O2 display back end. The driver writes are established; the grade is for what the hardware does with them."
+doc = "Cursor glyph, 64 dwords: a 32 by 32 pointer, two dwords per row, 2 bits per pixel packed from the top of the dword, 0 for transparent and 1 to 3 for the entry of the cursor colour list. The display driver rewrites all 64 for a pointer of at most 32 by 32 pixels and three colours and draws any other pointer in software. Pixel x of row y is field px(x mod 16) of dword 2y + x div 16, so px0 is the leftmost pixel of a dword and sits in bits 31:30. The scan order and the colour index are inferred from the O2 display back end. The driver writes are software expectations; the grade is for what the hardware does with them."
 [registers.crs_glyph.fields]
 px0 = { bits = [31, 30], grade = "inferred" }
 px1 = { bits = [29, 28], grade = "inferred" }
@@ -643,16 +643,16 @@ access = "rw"
 space = "retrace"
 grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, retrace interrupt routine; SGI Visual Workstation PROM 1.1005, display start-up code"
-doc = "Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (established). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name."
+doc = "Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (software expectation). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name."
 [registers.retrace_status.fields]
-release_copies = { bits = [0, 0], grade = "inferred", doc = "the deferred routine releases the held swap copies, only while the live line is in [line 0, height - 3) or the mode is stereo (established for the software); that the bit is the scan-line interrupt 0 latch is inferred" }
+release_copies = { bits = [0, 0], grade = "inferred", doc = "the deferred routine releases the held swap copies, only while the live line is in [line 0, height - 3) or the mode is stereo (software expectation); that the bit is the scan-line interrupt 0 latch is inferred" }
 frame_end = { bits = [1, 1], grade = "inferred", doc = "a frame has ended; the deferred routine flips the display tile list (in a mono mode only while a swap copy is pending) and signals the vertical-blank wait event; tested only when bit 0 is clear" }
 
 [words.TILE_LIST_ENTRY]
 width = 16
 grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, frame start and flip routines"
-doc = "One entry of a tile list in main memory: the tile's first 4 KB page frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no bit is an attribute. All four routines that write a list store exactly this. A list is 512-byte aligned, non-cached and (height + 127) / 128 rows of one entry per 64 KB tile; lists 0 to 3 belong to the normal plane (the current one flips by exclusive-or with 1) and list 4 to the overlay. That the engine reads an entry this way is inferred from the O2 display back end, whose tile pointer is 16 bits. The driver writes are established; the grade is for what the hardware does with them."
+doc = "One entry of a tile list in main memory: the tile's first 4 KB page frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no bit is an attribute. All four routines that write a list store exactly this. A list is 512-byte aligned, non-cached and (height + 127) / 128 rows of one entry per 64 KB tile; lists 0 to 3 belong to the normal plane (the current one flips by exclusive-or with 1) and list 4 to the overlay. That the engine reads an entry this way is inferred from the O2 display back end, whose tile pointer is 16 bits. The driver writes are software expectations; the grade is for what the hardware does with them."
 [words.TILE_LIST_ENTRY.fields]
 tile_number = { bits = [15, 0], grade = "inferred", doc = "64 KB tile number" }
 
@@ -680,19 +680,19 @@ blue = { bits = [5, 1], grade = "inferred" }
 alpha = { bits = [0, 0], grade = "inferred" }
 
 [constants]
-ID_VALUE = { value = 1638, grade = "inferred", doc = "value the id register must read; the check is established, what the value means is inferred" }
+ID_VALUE = { value = 1638, grade = "inferred", doc = "value the id register must read; the check is a software expectation, what the value means is inferred" }
 CRS_MAGIC = { value = 54, grade = "inferred", doc = "Linux's name for the cursor start offset" }
 CLOCK_REF_KHZ = { value = 27000, grade = "inferred", doc = "dot clock reference, from the Linux header and the formula that fits the NT mode table" }
-TILE_WIDTH_BYTES = { value = 512, grade = "established", doc = "tile width" }
-TILE_HEIGHT_LINES = { value = 128, grade = "established", doc = "tile height" }
-TILE_BYTES = { value = 65536, grade = "established", doc = "memory per tile, one list entry each" }
-TILE_LIST_ALIGN = { value = 512, grade = "established", doc = "alignment of a tile list" }
-NORMAL_TILE_LISTS = { value = 4, grade = "established", doc = "tile lists the NT miniport keeps for the normal plane" }
+TILE_WIDTH_BYTES = { value = 512, grade = "inferred", doc = "tile width" }
+TILE_HEIGHT_LINES = { value = 128, grade = "inferred", doc = "tile height" }
+TILE_BYTES = { value = 65536, grade = "inferred", doc = "memory per tile, one list entry each" }
+TILE_LIST_ALIGN = { value = 512, grade = "inferred", doc = "alignment of a tile list" }
+NORMAL_TILE_LISTS = { value = 4, grade = "inferred", doc = "tile lists the NT miniport keeps for the normal plane" }
 CURSOR_PARK_POS = { value = 266342368, grade = "inferred", doc = "value the display driver writes to the cursor position to hide it" }
 COLOR_MAP_FIFO_FREE = { value = 63, grade = "inferred", doc = "value that satisfies every shipped reader of the colour map FIFO status" }
-BLOCK_SIZE_MAPPED = { value = 524320, grade = "established", doc = "bytes the NT miniport maps and claims for the block, ending at the last capture word" }
-BLOCK_SIZE_DECLARED = { value = 524324, grade = "established", doc = "size of the register structure in the miniport's program database, the last capture word included; no source gives a larger size such as a page-rounded 0x81000, which is a model choice" }
-BLOCK_SIZE_LINUX = { value = 16777216, grade = "established", doc = "size the Linux frame buffer driver reserves for the block" }
+BLOCK_SIZE_MAPPED = { value = 524320, grade = "inferred", doc = "bytes the NT miniport maps and claims for the block, ending at the last capture word" }
+BLOCK_SIZE_DECLARED = { value = 524324, grade = "inferred", doc = "size of the register structure in the miniport's program database, the last capture word included; no source gives a larger size such as a page-rounded 0x81000, which is a model choice" }
+BLOCK_SIZE_LINUX = { value = 16777216, grade = "inferred", doc = "size the Linux frame buffer driver reserves for the block" }
 CHIPID_REAL_320 = { value = 2, grade = "inferred", doc = "chip revision a real 320 reports (registry export: Display Engine 002); that it is the low nibble of the control and status register is inferred" }
 CMAP_BANK_ENTRIES = { value = 256, grade = "inferred", doc = "entries in one colour map bank, from the eight index bits of an 8-bit pixel and the O2 display back end specification; the NT drivers write indices 0 to 255" }
 CURSOR_GLYPH_ROWS = { value = 32, grade = "inferred", doc = "rows in the cursor glyph" }

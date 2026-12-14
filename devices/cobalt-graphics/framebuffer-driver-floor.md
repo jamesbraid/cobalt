@@ -7,7 +7,7 @@ the answer comes from. Back to the [overview](README.md). The display back end's
 from them and adds what the NT drivers ask of the operating system.
 
 Ratings are the repository's three ([AGENTS.md](../../AGENTS.md)): a statement about what a shipped routine does is
-**established** when the routine was read in full (the NT 4.0 5.2.4 miniport `sgcomp.sys` and display driver `sgcodd.dll`,
+**software expectation** when the routine was read in full (the NT 4.0 5.2.4 miniport `sgcomp.sys` and display driver `sgcodd.dll`,
 read in Ghidra with the vendor's symbols and types applied); what the hardware does in response is **inferred**; anything
 not stated is **unknown**. No register has a known reset value. The Windows 2000 CD drivers (`sgibvid.dll`, `sglfb.sys`,
 `sglfb.dll`) are described in [their own page](../../software/windows/w2k-display-drivers.md) and were not re-read for this one.
@@ -22,20 +22,20 @@ firmware, the NT 4.0 HAL and `sglfb.sys` test the freeze bit with a byte load of
 | Need | Registers and what the NT driver does | Known | Source |
 |---|---|---|---|
 | Identify the part | `id` (`+0x14`) must read `0x666`; the SGI miniport compares the whole dword (`cmp dword [eax+0x14],0x666` at `sgcomp.sys@0x1196f`), the Windows 2000 CD drivers only the low 16 bits; anything else and the driver does not attach | established (the check), inferred (what the chip is) | `CobaltInitialize`; both Windows 2000 drivers ([page](../../software/windows/w2k-display-drivers.md)) |
-| Mode set, order | stop the interrupt, normal, overlay and DID fetches; dot clock sequence; the timing window words; `config`; the tile and frame size words; `ctrlstat` = `0x30000000` last | established (the order the NT driver writes), inferred (hardware effect) | `asSetConfigAndTiming`, [display-engine.md](display-engine.md#video-timing-block-0x10000) |
-| Pixel clock | `dotclock` (`+0x04`): `((N-1) << 8) \| (P << 14) \| (M-1)`, then `RUN` (bit 20) after 40 ms; 27 MHz times `M/N` divided by `2^P` fits 26 of the 27 table rows to 1.4 percent. No lock bit is read. The one-second restart dance is reproduced, its purpose unknown | established (writes), inferred (formula) | `asSetConfigAndTiming`; table `cobaltVTimings` |
-| Timing | `vt_xymax`, `vt_vsync`, `vt_hsync`, `vt_vblank`, `vt_hblank`, `vt_hpixen`, `vt_vpixen`, `vt_hcmap`, `vt_vcmap`, `did_start_xy`, `crs_start_xy`, `vc_start_xy`, `fp_*`, `vt_f2rf_lock`, from the 27-row mode record | established (every field written), inferred (field meanings from the O2's display back end) | `asSetConfigAndTiming`, [mode table](display-engine.md#mode-table) |
-| Configuration | `config` (`+0x18`): `0xe5`, `0xe7` for sync on green, `0x08` always set, bit 0 cleared when a flat panel answered; a model should accept any value | established (writes), inferred (bits) | `asSetConfigAndTiming` |
-| Scan-out base and stride | `frm_size_tile` (whole 512-byte tile columns in `[12:5]`, remainder in 32-byte units in `[4:0]`, depth in `[14:13]`, FIFO reset bit 15, written twice around the pulse), `frm_size_pixel` (height in `[31:16]`), `frm_control` (`+0x3000c`): tile-list physical address, bit 0 DMA enable, optionally bit 1 linear (physical address >> 9 when set) | established (NT writes the tile list form; Linux and the Windows 2000 drivers write the linear form), inferred (hardware reading) | `asStartFrm`; [display-engine.md](display-engine.md#overlay-normal-plane-did) |
-| Tile list in memory | five non-cached lists of 16-bit entries, 512-byte aligned, one entry per 64 KB tile (`tileAndBank >> 4`, the tile's first 4 KB frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no other bit is an attribute; all four routines that write a list, `sgcomp.sys@0x1c094`, `0x1c1d8`, `0x1c2c8` and `0x1c386`, store that and nothing else, and none ORs in `0x8000` or any address offset), `(height + 127) / 128` rows of `widthintiles` entries; lists 0 to 3 are the normal plane's (the current index is flipped with an XOR of 1), list 4 is the overlay's | established (what is built), inferred (the engine's reading, taken from the O2's display back end) | `asStartFrm`, `CobaltInitialize` |
-| Page flip and its completion | rewrite the list, write `frm_control`; completion is the live copy `frm_inhwctrl` (`+0x30008`) matching the value written, polled by `ddrvalUpdateFlipStatus` | established, inferred | `asFlipTiles`, `DdFlip`, `ddrvalUpdateFlipStatus` |
-| Stop fetch | clear bit 0 of the control word (bit 16 for the DID), poll the live word up to 20,000 times with a 10 microsecond stall | established | `asStopNormal`, `asStopOverlay`, `asStopDID` |
+| Mode set, order | stop the interrupt, normal, overlay and DID fetches; dot clock sequence; the timing window words; `config`; the tile and frame size words; `ctrlstat` = `0x30000000` last | software expectation (the order the NT driver writes), inferred (hardware effect) | `asSetConfigAndTiming`, [display-engine.md](display-engine.md#video-timing-block-0x10000) |
+| Pixel clock | `dotclock` (`+0x04`): `((N-1) << 8) \| (P << 14) \| (M-1)`, then `RUN` (bit 20) after 40 ms; 27 MHz times `M/N` divided by `2^P` fits 26 of the 27 table rows to 1.4 percent. No lock bit is read. The one-second restart dance is reproduced, its purpose unknown | software expectation (writes), inferred (formula) | `asSetConfigAndTiming`; table `cobaltVTimings` |
+| Timing | `vt_xymax`, `vt_vsync`, `vt_hsync`, `vt_vblank`, `vt_hblank`, `vt_hpixen`, `vt_vpixen`, `vt_hcmap`, `vt_vcmap`, `did_start_xy`, `crs_start_xy`, `vc_start_xy`, `fp_*`, `vt_f2rf_lock`, from the 27-row mode record | software expectation (every field written), inferred (field meanings from the O2's display back end) | `asSetConfigAndTiming`, [mode table](display-engine.md#mode-table) |
+| Configuration | `config` (`+0x18`): `0xe5`, `0xe7` for sync on green, `0x08` always set, bit 0 cleared when a flat panel answered; a model should accept any value | software expectation (writes), inferred (bits) | `asSetConfigAndTiming` |
+| Scan-out base and stride | `frm_size_tile` (whole 512-byte tile columns in `[12:5]`, remainder in 32-byte units in `[4:0]`, depth in `[14:13]`, FIFO reset bit 15, written twice around the pulse), `frm_size_pixel` (height in `[31:16]`), `frm_control` (`+0x3000c`): tile-list physical address, bit 0 DMA enable, optionally bit 1 linear (physical address >> 9 when set) | software expectation (NT writes the tile list form; Linux and the Windows 2000 drivers write the linear form), inferred (hardware reading) | `asStartFrm`; [display-engine.md](display-engine.md#overlay-normal-plane-did) |
+| Tile list in memory | five non-cached lists of 16-bit entries, 512-byte aligned, one entry per 64 KB tile (`tileAndBank >> 4`, the tile's first 4 KB frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no other bit is an attribute; all four routines that write a list, `sgcomp.sys@0x1c094`, `0x1c1d8`, `0x1c2c8` and `0x1c386`, store that and nothing else, and none ORs in `0x8000` or any address offset), `(height + 127) / 128` rows of `widthintiles` entries; lists 0 to 3 are the normal plane's (the current index is flipped with an XOR of 1), list 4 is the overlay's | software expectation (what is built), inferred (the engine's reading, taken from the O2's display back end) | `asStartFrm`, `CobaltInitialize` |
+| Page flip and its completion | rewrite the list, write `frm_control`; completion is the live copy `frm_inhwctrl` (`+0x30008`) matching the value written, polled by `ddrvalUpdateFlipStatus` | software expectation, inferred | `asFlipTiles`, `DdFlip`, `ddrvalUpdateFlipStatus` |
+| Stop fetch | clear bit 0 of the control word (bit 16 for the DID), poll the live word up to 20,000 times with a 10 microsecond stall | software expectation | `asStopNormal`, `asStopOverlay`, `asStopDID` |
 | Colour map (8-bit modes) | `+0x50000` entries, one dword each as `R << 24 \| G << 16 \| B << 8`; before every 32nd entry, spin until `+0x58000` shows a low six bits of 0 or a value of `0x30` or more. The Windows 2000 boot video driver is stricter: before every entry it waits for the low six bits to read above `0x30`, up to 1,000 tries of 10 microseconds, then 100 microseconds after the write. A status of `0x3f` satisfies every reader here; `0x40` does not | established (writes), inferred (FIFO meaning) | `asSetColorRegisters` (`sgcomp.sys@0x1c302`); `sgibvid.dll@0x80010c6e` |
-| Gamma (optional) | `+0x60000` (256 dwords) and `+0x68000` (1,024 dwords), plain dword stores; identity ramp `i * 0x01010100` is what the Windows 2000 boot driver writes | established (NT writes), inferred (meaning) | `GammaDataCallback`, IOCTL `0x23208c` |
+| Gamma (optional) | `+0x60000` (256 dwords) and `+0x68000` (1,024 dwords), plain dword stores; identity ramp `i * 0x01010100` is what the Windows 2000 boot driver writes | software expectation (NT writes), inferred (meaning) | `GammaDataCallback`, IOCTL `0x23208c` |
 | Hardware cursor (optional) | `+0x70000` position `((y - hotY) & 0xfff) << 16 \| ((x - hotX) & 0xfff)`, `+0x70004` control (1 on, 0 off, parked at `0x0fe00fe0`), `+0x70008` three colours, `+0x78000` 64 dwords of 2-bit pixels, 32 by 32; a driver may draw the pointer in software instead, as `sgcodd` does for pointers that do not fit | established (display driver writes), inferred (meaning from the O2 layout) | `vMovePointer`, `bCopyColorPointerIntoHardware`, [display-engine.md](display-engine.md#colour-map-gamma-cursor-video-capture) |
-| Scan line and vertical blank | read `vt_xy` (`+0x10000`) bits 23:12; the NT driver treats a 48-line window starting at the screen height less a fudge as "in blank". For a retrace interrupt, the register at `0xca000000` (read, then write its complement) and the Cobalt interrupt line 24 | established (reads and the ISR), unknown (what the `0xca000000` bits are beyond bit 1) | `asGetScanline`, `VBLANK_IS_ACTIVE`, `CoVRetraceHandler` |
-| Blanking and DPMS | `vt_flags` (`+0x10018`) bits 1 and 3 (standby, suspend); with a flat panel, bit 2 of the panel's status byte over I2C (set for normal, clear for power save, [display-engine.md](display-engine.md#the-panels-four-devices)) | established (writes), inferred (which signal each gates) | `asSetPowerState` |
-| Monitor and panel identity | CRT: DDC over `i2c` (`+0x08`, bit 0 SDA, bit 1 SCL, 1 pulls low), device write addresses `0xa2`, `0xa6`, `0xa0`, three tries each (when a flat panel was found the same EDID reader uses `i2cfp` instead); flat panel: `i2cfp` (`+0x10`), device `0x70`/`0x71`, panel id in bits 7:5 of the status byte; the Windows 2000 drivers instead read back `fp_hdrv` and `fp_vdrv` | established | `i2cHW*`, `mli2cFlatPanelStatus`, `CoDDC_GetEDID` |
+| Scan line and vertical blank | read `vt_xy` (`+0x10000`) bits 23:12; the NT driver treats a 48-line window starting at the screen height less a fudge as "in blank". For a retrace interrupt, the register at `0xca000000` (read, then write its complement) and the Cobalt interrupt line 24 | software expectation (reads and the ISR), unknown (what the `0xca000000` bits are beyond bit 1) | `asGetScanline`, `VBLANK_IS_ACTIVE`, `CoVRetraceHandler` |
+| Blanking and DPMS | `vt_flags` (`+0x10018`) bits 1 and 3 (standby, suspend); with a flat panel, bit 2 of the panel's status byte over I2C (set for normal, clear for power save, [display-engine.md](display-engine.md#the-panels-four-devices)) | software expectation (writes), inferred (which signal each gates) | `asSetPowerState` |
+| Monitor and panel identity | CRT: DDC over `i2c` (`+0x08`, bit 0 SDA, bit 1 SCL, 1 pulls low), device write addresses `0xa2`, `0xa6`, `0xa0`, three tries each (when a flat panel was found the same EDID reader uses `i2cfp` instead); flat panel: `i2cfp` (`+0x10`), device `0x70`/`0x71`, panel id in bits 7:5 of the status byte; the Windows 2000 drivers instead read back `fp_hdrv` and `fp_vdrv` | software expectation | `i2cHW*`, `mli2cFlatPanelStatus`, `CoDDC_GetEDID` |
 | Not needed | the engine window (`0xc8000000`), video capture (`+0x80000`), `mode_regs` for the SGI 5.2.4 miniport (the Windows 2000 drivers do write it), the system clock PLL (`+0x0c`) | | |
 
 Two cautions. The `fp_vdrv` row was wrong before this re-check: the miniport writes `0x1000 | (H + 1)`, so a panel probe
@@ -71,7 +71,7 @@ for cache coherence, a frame-buffer-only driver does not call them (inferred).
 set mode, reset, colour registers (`0x23041c`), map and unmap video memory (`0x230458`, `0x23045c`), and the public access
 range codes (`0x230460`, `0x230478`). Its private range is `0x23204c` to `0x2320c8` (packet buffers, render nodes, texture
 table packets, flip `0x232080`, vertical-blank event `0x232084`, gamma `0x23208c`, memory profile `0x232094`, power state
-`0x2320c8`); a frame-buffer-only driver needs only the stock codes plus flip and power if it wants them. Established (the
+`0x2320c8`); a frame-buffer-only driver needs only the stock codes plus flip and power if it wants them. Software expectation (the
 dispatch in `CobaltStartIO`); the names of the stock codes are inferred from their numbers and what each branch does.
 
 **The display driver.** `sgcodd.dll` is a GDI display driver (45 imports from `WIN32K.SYS` in the Windows 2000 build: the
@@ -140,7 +140,7 @@ the hardware accepts more than one order.
 **Must be exact** (a shipped reader branches on it, polls it, or lays memory out by it):
 
 - `id` (`+0x14`) reads `0x666` as a 32-bit load. `sgcomp.sys@0x1196f` compares the whole dword; `sgibvid.dll@0x800106cb` and
-  `sglfb.sys@0x1057c` mask to the low 16 bits first; the firmware's self-test table compares the whole dword. A read of `0x666` passes all. Established.
+  `sglfb.sys@0x1057c` mask to the low 16 bits first; the firmware's self-test table compares the whole dword. A read of `0x666` passes all. Software expectation.
 - Access widths: 32-bit loads and stores everywhere, plus byte loads. The freeze bit is tested as a byte at `+0x10003` by
   `sgcomp.sys@0x1bd5d`, `sglfb.sys@0x10ef2`, `halborg.dll@0x80014f17` and the firmware (`1.1005@0x1131678`). The live copies
   (`+0x30008`, `+0x20004`, `+0x40002`) are byte loads only in `sgcomp.sys` (`asStopNormal`, `asStopOverlay`, `asStopDID`),
@@ -155,11 +155,11 @@ the hardware accepts more than one order.
   bit is clear (`1.1005@0x1131661`): it writes `0x20000000` to `ctrlstat` first (`0x1131547`), so on a chip that reads back
   `0x20000000` the stop and its inverted wait never run. After the firmware writes `frm_control` with bit 0 set, the live bit must read 1 or the firmware waits forever
   (`1.1005@0x1131ccf`, no time-out). When a follows-at-vblank delay is modelled it can be any value inside those bounds.
-  Established as the driver contract; the hardware's own delay is unknown.
+  Software expectation as the driver contract; the hardware's own delay is unknown.
 - Colour-map FIFO status (`+0x58000`) must read a low six bits above `0x30` (use `0x3f`) whenever software writes the colour
-  map. `sgibvid.dll@0x80010c85` times out and prints "Setting color map" for anything else, including `0x40`. Established.
+  map. `sgibvid.dll@0x80010c85` times out and prints "Setting color map" for anything else, including `0x40`. Software expectation.
 - `vt_xy` (`+0x10000`): bits 23:12 are the current line, read live; bit 31 (`FREEZE`) reads back what software set by writing
-  `0x80000000` and clears when software writes 0 (`1.1005@0x1131751`, `0x1131647`, `sgcomp.sys@0x1bd5d`). Established.
+  `0x80000000` and clears when software writes 0 (`1.1005@0x1131751`, `0x1131647`, `sgcomp.sys@0x1bd5d`). Software expectation.
 - `ctrlstat` (`+0x000`): the low nibble is read by the firmware as the chip revision (a real 320 shows "Display Engine: 002");
   bit 25 must read 1 for the firmware to select the internal dot clock (`1.1005@0x1131d0a` to `0x1131d40`, written `0x30000000` only if bit 25 read
   set and no flat panel answered). Bit 25 reading 1 is inferred.
@@ -170,13 +170,13 @@ the hardware accepts more than one order.
   and a written 1 leaves it, so the register is write-0-to-clear (inferred). The pin is Cobalt line 24 and is latched.
 - Mapped ranges and the revision check: `sgcomp.sys` reads the dword at `0xc2000008` once (`0x10cb9`) and attaches only when its
   high nibble is `0xa` and its low nibble is neither 0 nor 8, so revisions `0xa0` and `0xa8` never get the SGI display driver.
-  Established.
+  Software expectation.
 - Memory layout read by the engine: tile geometry (512 bytes by 128 lines, 64 KB per tile), the 16-bit tile-list entries
   (`PFN >> 4`, from a 512-byte aligned list whose physical address goes in `frm_control` `[31:9]`), the depth field `[14:13]`,
   and for the linear form (`frm_control` bit 1) a raster whose line pitch depends on the width register's remainder: whole
   columns times 512 bytes when the register has a remainder (the firmware at `1.1005@0x113154e`, `sglfb.sys` and `sglfb.dll`), the
   visible width in bytes when it has none (`sgibvid.dll`, whose row step is the mode width, and Linux).
-  Layout established, hardware reading inferred. Per-mode register values and the visible-rectangle rule:
+  Layout software expectation, hardware reading inferred. Per-mode register values and the visible-rectangle rule:
   [display-engine.md](display-engine.md#frame-width-line-pitch-and-the-visible-rectangle).
 - Pixel formats per depth. Three programmers pick the same hardware type for each depth: the window-table word is `3` (buffer
   mode 3, type 0, an 8-bit index) at 8 bits per pixel, `0x1b` (type 6, RGBA5) at 16 and `0x17` (type 5, RGB8) at 32. NT's display driver writes those three
@@ -184,7 +184,7 @@ the hardware accepts more than one order.
   `DBE_CMODE_RGBA5` and `DBE_CMODE_RGB8` with `DBE_BMODE_BOTH` in all 32 words (codes 0, 6 and 5 in the type field, `sgivw.h`). The
   miniport's own table `ArsenicPixelFormats` (`sgcomp.sys` data at `0x1de90`, four dwords each) pairs the same codes with the masks it
   reports to GDI: type 0 with `0xff`, type 6 with red `0xf800`, green `0x07c0`, blue `0x003e`, type 5 with red `0xff000000`, green
-  `0x00ff0000`, blue `0x0000ff00`. Established (tables and stores read). Linux's frame buffer declares 16 bits per pixel
+  `0x00ff0000`, blue `0x0000ff00`. Software expectation (tables and stores read). Linux's frame buffer declares 16 bits per pixel
   as red 15:11, green 10:6, blue 5:1 (the same masks) and 32 bits as red 7:0, green 15:8, blue 23:16, alpha 31:24 (`sgivwfb_check_var`).
   For 16 bits NT, Windows 2000 (`sglfb.sys`) and Linux therefore agree, and a 2005 posting on the public mailing lists reports X11
   working on a real machine at depth 15 with that mode and not at 24 or 32 (the report names a 2/3-width picture, not a colour fault).
@@ -225,7 +225,7 @@ the hardware accepts more than one order.
   guest cannot tell the difference except by reading the screen back pixel by pixel from outside.
 - DDC and flat-panel I2C: only if a monitor or panel is to be emulated. Bit 0 is SDA and bit 1 SCL, a 1 pulls the line low and
   a read returns 1 while the line is low. With no device both lines read 0; the NT driver then falls back to its mode table
-  and the firmware to 1024 by 768 at 75 Hz. Established.
+  and the firmware to 1024 by 768 at 75 Hz. Software expectation.
 
 **May be approximated** (nothing shipped reads the difference):
 
@@ -252,7 +252,7 @@ the hardware accepts more than one order.
   `(fields_sec / 1000) * vtotal * asPreblankInterval / 1,000,000` in integers, with `asPreblankInterval` the constant 300
   (`0x14715`, never written again): 9 lines for the built-in 640 by 480 record at 59.94 Hz, so the lines are 470 and 481; the other
   records of the built-in table (`0x1d4a0`) give, for example, 588 and 601 for 800 by 600 at 60.3 Hz, 753 and 769 for 1024 by 768 at 60 Hz and
-  1004 and 1025 for 1280 by 1024 at 60 Hz. Established (the whole of both routines and the table were read).
+  1004 and 1025 for 1280 by 1024 at 60 Hz. Software expectation (the whole of both routines and the table were read).
   The two interrupts are not handled by a routine of their own. Both arrive through the retrace latch on pin 24, and
   `CoVRetraceHandler@0x191ab` queues the whole latch word, not only the frame-end bit it counts: it takes a record from the free list
   (`CoAllocIdleEvent@0x17ce1`), stores the word in it, links it behind the pending records and queues the deferred routine
@@ -264,7 +264,7 @@ the hardware accepts more than one order.
     640 by 480; with stereo on the line is not tested. Established.
   - Bit 1: the frame-end work: in a mono mode only while `SwapbufCopyPending` is nonzero, and in a stereo mode on every such word, flip the display tile list and clear
     `SwapbufCopyPending` (the Windows swap pages cover the rest of the swap; stereo clears it on one field parity only). When the word has bit 1 set and `pEventWaitVBlank` (`+0xc18`) is nonzero, the routine then
-    signals that event and zeroes the pointer; the one path that skips this is bit 0 with `SwapbufCopyPending` set. Established for the tests, inferred for what each flip step does.
+    signals that event and zeroes the pointer; the one path that skips this is bit 0 with `SwapbufCopyPending` set. Software expectation for the tests, inferred for what each flip step does.
   So a model that raises only a once-per-frame interrupt with bit 1 never releases a held swap copy, and one that raises bit 0 while the
   line is outside the window, or before the previous release has run, releases nothing. That the two bits are the latches of scan-line
   interrupts 0 and 1 is inferred from the order and positions of the two lines: no shipped code names the source of a bit. The firmware's later hand-over routine parks both
@@ -292,11 +292,11 @@ all of them has the right contract; one that insists on the SGI miniport's order
 | Colour map | wait before every 32nd entry | 16 entries, wait before each | wait before every 32nd entry | two words (`0xff00`, `0xffffff00`) at `+0x50000`, no FIFO wait (`0x80015059`) | two words zero, wait before each |
 
 Binary addresses in the table: `sgcomp.sys@0x1bbcc` (`asSetConfigAndTiming`), `sgibvid.dll@0x800109b6`, `sglfb.sys@0x10de6`,
-`halborg.dll@0x80014f10` to `0x80015511`, `1.1005@0x1131949`. All are established readings of whole routines. What the hardware
+`halborg.dll@0x80014f10` to `0x80015511`, `1.1005@0x1131949`. All are software expectation readings of whole routines. What the hardware
 does with each difference is inferred; the one the page used to state wrongly was that all drivers wrote the sequence in the same
 order.
 
-Display firmware context: the PROM's legacy BIOS placement is established in
+Display firmware context: the PROM's legacy BIOS placement is software expectation in
 [the chips firmware console-path page](https://github.com/jamesbraid/chips/blob/main/software/visws/prom-console-path.md).
 The 1.1005 image carries the strings "Enable VGA Mode" (a boot-menu entry) and "Monitor, Mini DB15 VGA with DDC2B Control" (a
 device name table entry), neither of which touches the display back end's registers.

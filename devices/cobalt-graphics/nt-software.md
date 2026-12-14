@@ -12,16 +12,16 @@ for coordinates above 2 to the 24th, a point light above a plane lit the plane b
 wider than 640 pixels were corrupted when loaded into texture memory. It supersedes 4.1.2 to 4.1.4 and 5.2.1 to 5.2.3,
 and an earlier "MR software 1.8". A Windows 2000 build with the same version number ships separately (different binaries: `sgcomp.sys` 65,808 bytes against 62,992,
 `sgcodd.dll` 339,040 against 299,696, `sgcoicd.dll` 1,120,336 against 1,069,328); the NT 4.0 build is the one read in full, and the
-Windows 2000 display driver's OpenGL escape table was read and matches it. Inferred (release note); the file list is established.
+Windows 2000 display driver's OpenGL escape table was read and matches it. Inferred (release note); the file list is software expectation.
 
 | File | What it is | Grade |
 |---|---|---|
-| `sgcomp.sys` (62 992 bytes, linker timestamp 13 Dec 2001) | kernel-mode graphics driver. Imports `VIDEOPRT.SYS`, `ntoskrnl.exe` and `HAL.dll`. It does the mapping, the interrupt handlers, the scheduler and the display back-end programming | established (imports), inferred (behaviour) |
-| `sgcodd.dll` (299 696) | GDI display driver (`WIN32K.SYS` imports: `EngBitBlt`, `EngCopyBits`, `EngStretchBlt`, `EngCreateDeviceSurface`, `WNDOBJ_*`, `EngDeviceIoControl`, ...). Names the commands it sends to the kernel driver: see below | established |
-| `sgcoicd.dll` (1 069 328) | OpenGL 1.1 installable client driver. Exports the standard `Drv*` ICD entry points (`DrvCreateContext`, `DrvSetContext`, `DrvSwapLayerBuffers`, `DrvDescribeLayerPlane`, layer palette calls, `DrvShareLists`, `DrvGetProcAddress`, `DrvValidateVersion`). Advertises the WGL extensions `make_current_read`, `pbuffer`, `pixel_format` and `swap_interval`, plus the SGIX pbuffer and instruments extensions (`glStartInstrumentsSGIX`, `glReadInstrumentsSGIX`, ...) | established |
-| `sgcotab.cpl` (94 992) | the extra Display Properties tabs (colour, graphics, stereo, power) | established (existence) |
-| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`); every call is an escape to the miniport's I2C request, read in full in three builds ([display-engine.md](display-engine.md#i2c-and-the-flat-panel)) | established |
-| `sssgipwr.scr` | screen saver that powers the display down | established |
+| `sgcomp.sys` (62 992 bytes, linker timestamp 13 Dec 2001) | kernel-mode graphics driver. Imports `VIDEOPRT.SYS`, `ntoskrnl.exe` and `HAL.dll`. It does the mapping, the interrupt handlers, the scheduler and the display back-end programming | software expectation (imports), inferred (behaviour) |
+| `sgcodd.dll` (299 696) | GDI display driver (`WIN32K.SYS` imports: `EngBitBlt`, `EngCopyBits`, `EngStretchBlt`, `EngCreateDeviceSurface`, `WNDOBJ_*`, `EngDeviceIoControl`, ...). Names the commands it sends to the kernel driver: see below | software expectation |
+| `sgcoicd.dll` (1 069 328) | OpenGL 1.1 installable client driver. Exports the standard `Drv*` ICD entry points (`DrvCreateContext`, `DrvSetContext`, `DrvSwapLayerBuffers`, `DrvDescribeLayerPlane`, layer palette calls, `DrvShareLists`, `DrvGetProcAddress`, `DrvValidateVersion`). Advertises the WGL extensions `make_current_read`, `pbuffer`, `pixel_format` and `swap_interval`, plus the SGIX pbuffer and instruments extensions (`glStartInstrumentsSGIX`, `glReadInstrumentsSGIX`, ...) | software expectation |
+| `sgcotab.cpl` (94 992) | the extra Display Properties tabs (colour, graphics, stereo, power) | software expectation (existence) |
+| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`); every call is an escape to the miniport's I2C request, read in full in three builds ([display-engine.md](display-engine.md#i2c-and-the-flat-panel)) | software expectation |
+| `sssgipwr.scr` | screen saver that powers the display down | software expectation |
 
 The driver ships with its symbol files (`.dbg` and `.pdb`, built with Microsoft C 12.00), so the function and variable
 names quoted in these pages are the vendor's own.
@@ -31,7 +31,7 @@ names quoted in these pages are the vendor's own.
 `DriverEntry` first asks the HAL for system information through the HAL dispatch table, class `0x8100001`, 16 bytes
 back. If the answer is not success it prints "cobalt: Not an SGI HAL" and does not attach. So the NT HAL on these
 machines is SGI's, and answers a query no stock HAL answers. What it returns is read in the HAL: three cache-flush
-routine pointers and the cache-operation-invalidate flag ([nt-hal.md](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#the-sgi-specific-hal-interface)). Established for the HAL's side, inferred for the driver's use.
+routine pointers and the cache-operation-invalidate flag ([nt-hal.md](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#the-sgi-specific-hal-interface)). Software expectation for the HAL's side, inferred for the driver's use.
 
 `CobaltFindAdapter` (which runs only for system I/O bus number 0) then reads the chip revision at
 `0xc2000008` (accepted if the high nibble is `0xa` and the low nibble is neither 0 nor 8) and stores it, and, when `PsGetVersion` reports a
@@ -58,7 +58,7 @@ which also give the 4 MiB alignment rule and the "You need an updated PROM!" fal
 carved out of RAM ahead of the OS, as it is for Linux. The extent is a static split, as the trade
 press says. The profile the user picks is kept in the HAL's environment variable `cogfxmem`: video IOCTL `0x232094`
 (`VIDEO_SET_MEMUSE`, a bank count of at most 12 and a byte count per bank) turns the byte counts into 4 KB page counts, formats
-`count,pages,pages,...` and calls `HalSetEnvironmentVariable("cogfxmem", ...)`, logging an error when that fails. Established (the routine read in the typed decompile);
+`count,pages,pages,...` and calls `HalSetEnvironmentVariable("cogfxmem", ...)`, logging an error when that fails. Software expectation (the routine read in the typed decompile);
 how the firmware turns the variable into the graphics descriptors at the next boot is the firmware's, and is not read here. Inferred (driver behaviour).
 
 ### What is programmed where
@@ -89,11 +89,11 @@ hardware cursor is drawn in software in the overlay plane.
 table commands `CO_CREATE_TEXTLBPKT`, `CO_FREE_TEXTLBPKT` and `CO_SET_READY_TEXTLBPKT`; and an `OPENGL_GETINFO` query.
 Each is a video IOCTL in the `0x23xxxx` range of the video device type that `CobaltStartIO` in `sgcomp.sys` dispatches
 (base code `0x230400`; others include `0x230478` and `0x23206c`). The OpenGL driver does not call the kernel
-driver: its import list has `ExtEscape` from GDI and no `DeviceIoControl`, so it goes through the display driver. Established for the names and, from the call sites read since, for the path.
+driver: its import list has `ExtEscape` from GDI and no `DeviceIoControl`, so it goes through the display driver. Software expectation for the names and, from the call sites read since, for the path.
 
 Reading the names together, the OpenGL driver asks for a packet buffer mapped into its process
 (`ALLOC_PACKET_BUFFER`), fills it with packets itself, and then asks the kernel to run it (`KICKSCHEDULER`,
-`FINISH`, `WAIT_FOR_HARDWARE`). The call sites and the miniport's pool mapping are read since: see [the command path](../../software/windows/nt-opengl-icd.md#command-dma-in-one-place). Established there; this paragraph was written from names.
+`FINISH`, `WAIT_FOR_HARDWARE`). The call sites and the miniport's pool mapping are read since: see [the command path](../../software/windows/nt-opengl-icd.md#command-dma-in-one-place). Software expectation there; this paragraph was written from names.
 
 ### The OpenGL driver
 

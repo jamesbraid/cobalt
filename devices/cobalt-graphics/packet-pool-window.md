@@ -40,7 +40,7 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
 
 ## Where the pool lives
 
-**The pool is bank 0 of the bank list, up to 16 MiB. Established** (`pCoInitializePacketPool`, `sgcomp.sys@0x14fd8`, read
+**The pool is bank 0 of the bank list, up to 16 MiB. Software expectation** (`pCoInitializePacketPool`, `sgcomp.sys@0x14fd8`, read
 in full). The miniport reads the bank list from the registry at attach ([nt-software.md](nt-software.md#memory-banks-the-uma-carve-out);
 the HAL builds it from the loader's type `0x16` descriptors, which the PROM carves from RAM in 4 MiB-aligned pieces:
 [boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md#memory-controller-and-graphics-memory)).
@@ -58,9 +58,9 @@ It then:
 
 `CoInitHw` (`@0x16950`) then loads all 16 entries of the tile list into table entries 0 to 15 (the pool record's count is 16, set at
 `@0x15121`; entries past the bank's own tiles repeat its first frame) and descriptor 0, and writes the idle start word `0xfffff040`. A pool tile is therefore a contiguous 1 MiB piece of the bank, and for a bank of 16 MiB or more
-the pool is one contiguous RAM range. Established (the stores).
+the pool is one contiguous RAM range. Software expectation (the stores).
 
-**The pool grows by tiles. Established** (`@0x153f8`, read in full). While the tile count is below 16 it asks the tile
+**The pool grows by tiles. Software expectation** (`@0x153f8`, read in full). While the tile count is below 16 it asks the tile
 allocator (`@0x1ad52`) for one more 256-page tile, stores its frame number in the tile list and in table entry
 `count` (`@0x15455`), and zeroes the tile through the window (`@0x1545c`..`0x1546d`). Tiles added this way come from the
 allocator, not from bank 0, so a pool larger than its bank is **not** one RAM range; a reader of the pool has to follow the table
@@ -136,7 +136,7 @@ Unknown.
 
 `DispatchCurrentPkt` (`sgcoicd.dll@0x6901bb6f`) and the texture-bind dispatcher
 ([vertex stream](../../software/windows/w2k-icd-vertex-stream.md#why-a-texture-bind-closes-a-node)), both read in full, hand a
-node over this way. The display-list compiler's closer was not read in the Windows 2000 build. Established.
+node over this way. The display-list compiler's closer was not read in the Windows 2000 build. Software expectation.
 
 1. Before the close, the drawing code has stored the packet dwords through the node view at the write pointer
    `gc+0x2e29c`, which it keeps in memory and reloads for each store. The closer's own first store is step 2.
@@ -156,7 +156,7 @@ the owner bit (step 6). Why SGI used a second view is not stated; the likely rea
 the node view have no ordering against each other or against a later access, and a store through a differently typed mapping
 is the cheap way to publish them. Inferred.
 
-**Reads. Established.** The ICD reads node dword 0 through the node view to test the owner bit (the waits, see
+**Reads. Software expectation.** The ICD reads node dword 0 through the node view to test the owner bit (the waits, see
 [the wait page](../../software/windows/w2k-icd-packet-wait.md)) and bit 31 of it when an occlusion tag is set
 ([engine-readbacks.md](../../software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword)). It never reads
 back packet data it wrote. The engine is expected to clear the owner bit only when it has finished reading the node,

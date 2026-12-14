@@ -1,7 +1,7 @@
 // @generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 b94d819c56b0b2e00593b2902ee6f33fe1ffe21518c6fe56dfae5f93dae4cdd8
+// input sha256 f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533
 // Arsenic display back end register block
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -81,9 +81,9 @@ pub mod enums {
         }
     }
     pub mod frame_depth {
-        pub const BPP8: u32 = 0; // established
-        pub const BPP16: u32 = 1; // established
-        pub const BPP32: u32 = 2; // established
+        pub const BPP8: u32 = 0; // inferred
+        pub const BPP16: u32 = 1; // inferred
+        pub const BPP32: u32 = 2; // inferred
         pub const RESERVED: u32 = 3; // unknown
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum Value {
@@ -216,11 +216,11 @@ pub mod dotclock {
         }
     }
 }
-/// CRT I2C lines (DDC). One register is both the write and the read-back location. Writing a bit as 1 pulls the line low and writing 0 lets it float high (established)
+/// CRT I2C lines (DDC). One register is both the write and the read-back location. Writing a bit as 1 pulls the line low and writing 0 lets it float high (inferred)
 pub mod i2c {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x8;
-    pub mod scl { // bits 1:1, established
+    pub mod scl { // bits 1:1, inferred
         pub const SHIFT: u32 = 1;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -230,7 +230,7 @@ pub mod i2c {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod sda { // bits 0:0, established
+    pub mod sda { // bits 0:0, inferred
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -246,11 +246,11 @@ pub mod sysclk {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0xc;
 }
-/// Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; (established)
+/// Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; (inferred)
 pub mod i2cfp {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x10;
-    pub mod scl { // bits 1:1, established
+    pub mod scl { // bits 1:1, inferred
         pub const SHIFT: u32 = 1;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -260,7 +260,7 @@ pub mod i2cfp {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod sda { // bits 0:0, established
+    pub mod sda { // bits 0:0, inferred
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -992,11 +992,11 @@ pub mod ovr_control {
         }
     }
 }
-/// Normal plane width and depth. Whole tile columns in 12:5 and the remainder in 32-byte units in 4:0, depth in 14:13, FIFO reset in bit 15 pulsed. A til (established)
+/// Normal plane width and depth. Whole tile columns in 12:5 and the remainder in 32-byte units in 4:0, depth in 14:13, FIFO reset in bit 15 pulsed. A til (inferred)
 pub mod frm_size_tile {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x30000;
-    pub mod frm_fifo_reset { // bits 15:15, established
+    pub mod frm_fifo_reset { // bits 15:15, inferred
         pub const SHIFT: u32 = 15;
         pub const MASK: u32 = 0x1;
         pub const fn get(v: u32) -> u32 {
@@ -1006,7 +1006,7 @@ pub mod frm_size_tile {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod frm_depth { // bits 14:13, established
+    pub mod frm_depth { // bits 14:13, inferred
         pub const SHIFT: u32 = 13;
         pub const MASK: u32 = 0x3;
         pub const fn get(v: u32) -> u32 {
@@ -1018,7 +1018,7 @@ pub mod frm_size_tile {
         #[allow(unused_imports)]
         pub use super::super::enums::frame_depth::Value;
     }
-    pub mod frm_width_tile { // bits 12:5, established
+    pub mod frm_width_tile { // bits 12:5, inferred
         pub const SHIFT: u32 = 5;
         pub const MASK: u32 = 0xff;
         pub const fn get(v: u32) -> u32 {
@@ -1028,7 +1028,7 @@ pub mod frm_size_tile {
             (v & !(MASK << SHIFT)) | ((x & MASK) << SHIFT)
         }
     }
-    pub mod frm_rhs { // bits 4:0, established
+    pub mod frm_rhs { // bits 4:0, inferred
         pub const SHIFT: u32 = 0;
         pub const MASK: u32 = 0x1f;
         pub const fn get(v: u32) -> u32 {
@@ -1039,11 +1039,11 @@ pub mod frm_size_tile {
         }
     }
 }
-/// Normal plane height in lines, in 31:16. The firmware self-test walks only those bits. (established)
+/// Normal plane height in lines, in 31:16. The firmware self-test walks only those bits. (inferred)
 pub mod frm_size_pixel {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x30004;
-    pub mod fb_height_pix { // bits 31:16, established
+    pub mod fb_height_pix { // bits 31:16, inferred
         pub const SHIFT: u32 = 16;
         pub const MASK: u32 = 0xffff;
         pub const fn get(v: u32) -> u32 {
@@ -1717,9 +1717,9 @@ pub mod tile_list_entry {
         }
     }
 }
-pub const BLOCK_SIZE_DECLARED: u32 = 0x80024; // established
-pub const BLOCK_SIZE_LINUX: u32 = 0x1000000; // established
-pub const BLOCK_SIZE_MAPPED: u32 = 0x80020; // established
+pub const BLOCK_SIZE_DECLARED: u32 = 0x80024; // inferred
+pub const BLOCK_SIZE_LINUX: u32 = 0x1000000; // inferred
+pub const BLOCK_SIZE_MAPPED: u32 = 0x80020; // inferred
 pub const CHIPID_REAL_320: u32 = 0x2; // inferred
 pub const CLOCK_REF_KHZ: u32 = 0x6978; // inferred
 pub const CMAP_BANK_ENTRIES: u32 = 0x100; // inferred
@@ -1731,8 +1731,8 @@ pub const CURSOR_GLYPH_ROWS: u32 = 0x20; // inferred
 pub const CURSOR_GLYPH_ROW_DWORDS: u32 = 0x2; // inferred
 pub const CURSOR_PARK_POS: u32 = 0xfe00fe0; // inferred
 pub const ID_VALUE: u32 = 0x666; // inferred
-pub const NORMAL_TILE_LISTS: u32 = 0x4; // established
-pub const TILE_BYTES: u32 = 0x10000; // established
-pub const TILE_HEIGHT_LINES: u32 = 0x80; // established
-pub const TILE_LIST_ALIGN: u32 = 0x200; // established
-pub const TILE_WIDTH_BYTES: u32 = 0x200; // established
+pub const NORMAL_TILE_LISTS: u32 = 0x4; // inferred
+pub const TILE_BYTES: u32 = 0x10000; // inferred
+pub const TILE_HEIGHT_LINES: u32 = 0x80; // inferred
+pub const TILE_LIST_ALIGN: u32 = 0x200; // inferred
+pub const TILE_WIDTH_BYTES: u32 = 0x200; // inferred

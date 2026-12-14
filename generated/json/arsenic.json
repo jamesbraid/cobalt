@@ -1,7 +1,7 @@
 {
  "license": "BSD-3-Clause",
  "generator": "defs-gen 5",
- "input_sha256": "b94d819c56b0b2e00593b2902ee6f33fe1ffe21518c6fe56dfae5f93dae4cdd8",
+ "input_sha256": "f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533",
  "schema": "defs-flat/1",
  "source": "devices/arsenic/registers.toml",
  "profile": "public",
@@ -126,7 +126,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader"
   },
   {
@@ -135,7 +135,7 @@
    "name": "i2c.scl",
    "hi": 1,
    "lo": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader"
   },
   {
@@ -144,7 +144,7 @@
    "name": "i2c.sda",
    "hi": 0,
    "lo": 0,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader"
   },
   {
@@ -172,7 +172,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines"
   },
   {
@@ -181,7 +181,7 @@
    "name": "i2cfp.scl",
    "hi": 1,
    "lo": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines"
   },
   {
@@ -190,7 +190,7 @@
    "name": "i2cfp.sda",
    "hi": 0,
    "lo": 0,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines"
   },
   {
@@ -1099,7 +1099,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1108,7 +1108,7 @@
    "name": "frm_size_tile.frm_fifo_reset",
    "hi": 15,
    "lo": 15,
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1117,7 +1117,7 @@
    "name": "frm_size_tile.frm_depth",
    "hi": 14,
    "lo": 13,
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1125,7 +1125,7 @@
    "kind": "enum_value",
    "name": "frm_size_tile.frm_depth.bpp8",
    "value": 0,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -1133,7 +1133,7 @@
    "kind": "enum_value",
    "name": "frm_size_tile.frm_depth.bpp16",
    "value": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -1141,7 +1141,7 @@
    "kind": "enum_value",
    "name": "frm_size_tile.frm_depth.bpp32",
    "value": 2,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -1158,7 +1158,7 @@
    "name": "frm_size_tile.frm_width_tile",
    "hi": 12,
    "lo": 5,
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1167,7 +1167,7 @@
    "name": "frm_size_tile.frm_rhs",
    "hi": 4,
    "lo": 0,
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1181,7 +1181,7 @@
    "stride": 4,
    "space": null,
    "reset": "unknown",
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -1190,7 +1190,7 @@
    "name": "frm_size_pixel.fb_height_pix",
    "hi": 31,
    "lo": 16,
-   "grade": "established",
+   "grade": "inferred",
    "from": "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code"
   },
   {
@@ -2085,7 +2085,7 @@
    "name": "BLOCK_SIZE_DECLARED",
    "value": 524324,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2094,7 +2094,7 @@
    "name": "BLOCK_SIZE_LINUX",
    "value": 16777216,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2103,7 +2103,7 @@
    "name": "BLOCK_SIZE_MAPPED",
    "value": 524320,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2211,7 +2211,7 @@
    "name": "NORMAL_TILE_LISTS",
    "value": 4,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2220,7 +2220,7 @@
    "name": "TILE_BYTES",
    "value": 65536,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2229,7 +2229,7 @@
    "name": "TILE_HEIGHT_LINES",
    "value": 128,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2238,7 +2238,7 @@
    "name": "TILE_LIST_ALIGN",
    "value": 512,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   },
   {
@@ -2247,7 +2247,7 @@
    "name": "TILE_WIDTH_BYTES",
    "value": 512,
    "count": 1,
-   "grade": "established",
+   "grade": "inferred",
    "from": "SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)"
   }
  ]

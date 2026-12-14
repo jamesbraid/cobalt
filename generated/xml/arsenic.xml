@@ -2,9 +2,9 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 b94d819c56b0b2e00593b2902ee6f33fe1ffe21518c6fe56dfae5f93dae4cdd8 -->
+<!-- input sha256 f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533 -->
 <genxml unit="arsenic" prefix="ARS" block="ARS" title="Arsenic display back end register block" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions)">
-  <doc>The display back end of the graphics subsystem: the register block the NT 4.0 miniport and display driver, the Windows 2000 display drivers, the firmware and the Linux frame buffer driver program. Offsets are from the start of the block, which the display miniport maps; all accesses are 32 bits wide and uncached, with a few byte loads of live words noted per register. The retrace latch is a separate 32-bit window outside the block and sits in its own address space. Access records what the drivers do to the register. Reset values are unknown for every register: no shipped software reads one to learn it, and both drivers only ever see a post-firmware state. A register's grade is the grade of its hardware meaning; what the drivers write is recorded in its doc, and where a doc says the driver writes are established, that holds whatever the grade says. Register names are the ones the public Linux header uses, which the miniport symbol tables also carry; field names are the Linux header names where it defines one and our own plain description otherwise.</doc>
+  <doc>The display back end of the graphics subsystem: the register block the NT 4.0 miniport and display driver, the Windows 2000 display drivers, the firmware and the Linux frame buffer driver program. Offsets are from the start of the block, which the display miniport maps; all accesses are 32 bits wide and uncached, with a few byte loads of live words noted per register. The retrace latch is a separate 32-bit window outside the block and sits in its own address space. Access records what the drivers do to the register. Reset values are unknown for every register: no shipped software reads one to learn it, and both drivers only ever see a post-firmware state. A register's grade is the grade of its hardware meaning; what the drivers write is recorded in its doc, and where a doc says the driver writes are software expectations, that holds whatever the grade says. Register names are the ones the public Linux header uses, which the miniport symbol tables also carry; field names are the Linux header names where it defines one and our own plain description otherwise.</doc>
   <space name="retrace" unit="byte"/>
   <enum name="did_buffer_mode">
     <value name="both" value="3" grade="inferred"/>
@@ -20,9 +20,9 @@
     <value name="rgb10" value="7" grade="inferred"/>
   </enum>
   <enum name="frame_depth">
-    <value name="bpp8" value="0" grade="established"/>
-    <value name="bpp16" value="1" grade="established"/>
-    <value name="bpp32" value="2" grade="established"/>
+    <value name="bpp8" value="0" grade="inferred"/>
+    <value name="bpp16" value="1" grade="inferred"/>
+    <value name="bpp32" value="2" grade="inferred"/>
     <value name="reserved" value="3" grade="unknown"/>
   </enum>
   <struct name="CTRLSTAT" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine" register="yes" offset="0x0" access="rw" reset="unknown">
@@ -40,21 +40,21 @@
     <field name="n" start="8" size="6" type="uint" grade="inferred"/>
     <field name="m" start="0" size="8" type="uint" grade="inferred"/>
   </struct>
-  <struct name="I2C" size="4" grade="established" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader" register="yes" offset="0x8" access="rw" reset="unknown">
+  <struct name="I2C" size="4" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the EDID reader" register="yes" offset="0x8" access="rw" reset="unknown">
     <doc>CRT I2C lines (DDC). One register is both the write and the read-back location. Writing a bit as 1 pulls the line low and writing 0 lets it float high; a read returns 1 when the line is low. With no device both lines read 0. The EDID reader tries device write addresses 0xa2, 0xa6 and 0xa0 in that order.</doc>
-    <field name="scl" start="1" size="1" type="uint" grade="established"/>
-    <field name="sda" start="0" size="1" type="uint" grade="established"/>
+    <field name="scl" start="1" size="1" type="uint" grade="inferred"/>
+    <field name="sda" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
   <struct name="SYSCLK" size="4" grade="unknown" from="Linux frame buffer driver for the display back end, register block header and driver (name only)" register="yes" offset="0xc" access="rw" reset="unknown">
     <doc>System clock PLL. Neither driver, the firmware nor the HAL touches it; the Linux header names it as the system clock PLL control. Nothing shipped depends on its contents.</doc>
   </struct>
-  <struct name="I2CFP" size="4" grade="established" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines" register="yes" offset="0x10" access="rw" reset="unknown">
+  <struct name="I2CFP" size="4" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, bit-bang routines and the flat-panel status routines" register="yes" offset="0x10" access="rw" reset="unknown">
     <doc>Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-panel status device answers at write address 0x70 and read address 0x71; bits 7:5 of its status byte are the panel id (5 is the 1600 by 1024 digital panel) and bit 2 is set for normal operation and cleared for power save (the miniport's power-state routine and `sgiFP_PowerSave` both set it for the on state; [display-engine.md](../cobalt-graphics/display-engine.md#the-panels-four-devices)). The firmware reads it twice when the first try gets no answer, and when the CRT EDID reader finds a flat panel it uses this register instead of the CRT one.</doc>
-    <field name="scl" start="1" size="1" type="uint" grade="established"/>
-    <field name="sda" start="0" size="1" type="uint" grade="established"/>
+    <field name="scl" start="1" size="1" type="uint" grade="inferred"/>
+    <field name="sda" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
   <struct name="ID" size="4" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, adapter attach check; the firmware self-test" register="yes" offset="0x14" access="r" reset="unknown">
-    <doc>Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (established as the check; what the value means is inferred).</doc>
+    <doc>Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (software expectation as the check; what the value means is inferred).</doc>
   </struct>
   <struct name="CONFIG" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine" register="yes" offset="0x18" access="rw" reset="unknown">
     <doc>Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 0 when the mode asks for sync on green (the sync-on-green bit), always sets bit 3, and clears bit 0 when a flat panel answered unless the mode carries the key flag. Linux defines a frame-buffer value that sets bits 7, 5, 2, 1 and 0 but never writes the register; the firmware writes that value; the NT 4.0 HAL writes the same and ORs in bit 3. The Windows 2000 frame buffer driver writes bits 7, 5, 2 and 0, with bit 3 added for a flat panel, and its boot video driver one further value. Nothing shipped writes bit 6 or bit 1 on its own. A model should accept any value. The firmware self-test walks bits 7:5 and 3:0 (bit 4 is not tested).</doc>
@@ -116,7 +116,7 @@
     <field name="framelock_y" start="0" size="12" type="uint" grade="inferred"/>
   </struct>
   <struct name="VT_INTR01" size="4" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, interrupt routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x10020" access="rw" reset="unknown">
-    <doc>Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (established). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines.</doc>
+    <doc>Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (software expectation). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines.</doc>
     <field name="intr0_y" start="12" size="12" type="uint" grade="inferred"/>
     <field name="intr1_y" start="0" size="12" type="uint" grade="inferred"/>
   </struct>
@@ -190,16 +190,16 @@
     <field name="ovr_tile_ptr" start="9" size="23" type="uint" grade="inferred"/>
     <field name="ovr_dma_enable" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
-  <struct name="FRM_SIZE_TILE" size="4" grade="established" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x30000" access="rw" reset="unknown">
+  <struct name="FRM_SIZE_TILE" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x30000" access="rw" reset="unknown">
     <doc>Normal plane width and depth. Whole tile columns in 12:5 and the remainder in 32-byte units in 4:0, depth in 14:13, FIFO reset in bit 15 pulsed. A tile is 512 bytes by 128 lines, so a 32-bit mode has 128 pixels per tile column and a 16-bit mode 256. The NT miniport writes the value twice around the reset pulse; the firmware does the same. Linux, NT and the O2 display back end page agree.  The writers disagree on the width: the NT miniport, the Windows 2000 frame buffer miniport and the firmware write the exact line length in bytes (whole columns plus the remainder in 32-byte units, 0x24 for 640 pixels at 8 bits), while Linux and the Windows 2000 boot video driver write the length rounded up to whole columns with a zero remainder (0x40 for 640 and for 800 pixels at 8 bits; 0x60 for 1280). All of these are read from the writers. The register is not the visible width: every writer also programs the pixel-enable windows (`vt_hpixen`, `vt_vpixen`), whose lengths are the visible width less 2 and the visible height. The register is also what selects the linear form's line pitch (see `frm_control`). What the fetch does with the bytes past the exact length is inferred (shown pixels come from the windows). The firmware self-test walks bits 15:0.</doc>
-    <field name="frm_fifo_reset" start="15" size="1" type="uint" grade="established"/>
-    <field name="frm_depth" start="13" size="2" type="frame_depth" grade="established"/>
-    <field name="frm_width_tile" start="5" size="8" type="uint" grade="established"/>
-    <field name="frm_rhs" start="0" size="5" type="uint" grade="established"/>
+    <field name="frm_fifo_reset" start="15" size="1" type="uint" grade="inferred"/>
+    <field name="frm_depth" start="13" size="2" type="frame_depth" grade="inferred"/>
+    <field name="frm_width_tile" start="5" size="8" type="uint" grade="inferred"/>
+    <field name="frm_rhs" start="0" size="5" type="uint" grade="inferred"/>
   </struct>
-  <struct name="FRM_SIZE_PIXEL" size="4" grade="established" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x30004" access="rw" reset="unknown">
+  <struct name="FRM_SIZE_PIXEL" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x30004" access="rw" reset="unknown">
     <doc>Normal plane height in lines, in 31:16. The firmware self-test walks only those bits.</doc>
-    <field name="fb_height_pix" start="16" size="16" type="uint" grade="established"/>
+    <field name="fb_height_pix" start="16" size="16" type="uint" grade="inferred"/>
   </struct>
   <struct name="FRM_INHWCTRL" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, page-flip and stop routines" register="yes" offset="0x30008" access="r" reset="unknown">
     <doc>Live copy of the normal plane control word. Completion of a page flip is this word matching the value written; stop waits for bit 0 to clear. Software reads bit 0 with a byte load in the NT miniport, the Windows 2000 frame buffer driver and the firmware, and as a dword in the Windows 2000 boot video driver and the NT 4.0 HAL; a model must answer a byte read with the matching byte. The firmware waits forever for bit 0 to read set after it starts the plane. Bit 0 must clear within 200 ms of its shadow and follow it at the start of vertical blank.</doc>
@@ -239,32 +239,32 @@
     <field name="free_entries" start="0" size="6" type="uint" grade="inferred"/>
   </struct>
   <struct name="GMAP" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, gamma routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x60000" access="rw" count="256" stride="4" reset="unknown">
-    <doc>Gamma map, 256 dwords. Linux, the firmware and the Windows 2000 boot video driver write the identity ramp (i times 0x01010100). The NT miniport copies dwords from the registry value and from the private gamma control request, and reads the table back for that request. What the hardware does with the words is inferred. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>Gamma map, 256 dwords. Linux, the firmware and the Windows 2000 boot video driver write the identity ramp (i times 0x01010100). The NT miniport copies dwords from the registry value and from the private gamma control request, and reads the table back for that request. What the hardware does with the words is inferred. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="red" start="24" size="8" type="uint" grade="inferred"/>
     <field name="green" start="16" size="8" type="uint" grade="inferred"/>
     <field name="blue" start="8" size="8" type="uint" grade="inferred"/>
   </struct>
   <struct name="GMAP10" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver (name only); SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, gamma routines" register="yes" offset="0x68000" access="rw" count="1024" stride="4" reset="unknown">
-    <doc>10-bit gamma map, 1024 dwords. The same two NT paths write it when the size selector is 10 or the registry value is 4096 bytes long. The field layout of an entry is unknown. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>10-bit gamma map, 1024 dwords. The same two NT paths write it when the size selector is 10 or the registry value is 4096 bytes long. The field layout of an entry is unknown. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
   </struct>
   <struct name="CRS_POS" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x70000" access="rw" reset="unknown">
-    <doc>Cursor position. The display driver writes the pointer position less the hot spot, masked to 12 bits, x in 11:0 and y in 27:16; a hidden cursor is parked with the value of the cursor park constant. Every other writer only writes 0. What the hardware does with the hot-spot-adjusted position is inferred from the O2 display back end. The firmware self-test walks all 32 bits. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>Cursor position. The display driver writes the pointer position less the hot spot, masked to 12 bits, x in 11:0 and y in 27:16; a hidden cursor is parked with the value of the cursor park constant. Every other writer only writes 0. What the hardware does with the hot-spot-adjusted position is inferred from the O2 display back end. The firmware self-test walks all 32 bits. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="y" start="16" size="12" type="uint" grade="inferred"/>
     <field name="x" start="0" size="12" type="uint" grade="inferred"/>
   </struct>
   <struct name="CRS_CTL" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x70004" access="rw" reset="unknown">
-    <doc>Cursor control. The display driver writes 1 to show and 0 to hide; the NT 4.0 HAL's stop clears bit 0 with a read-modify-write; every other writer writes 0. The firmware self-test walks bits 1:0, so bit 1 is implemented and unused. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>Cursor control. The display driver writes 1 to show and 0 to hide; the NT 4.0 HAL's stop clears bit 0 with a read-modify-write; every other writer writes 0. The firmware self-test walks bits 1:0, so bit 1 is implemented and unused. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="bit1" start="1" size="1" type="uint" grade="unknown"/>
     <field name="show" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
   <struct name="CRS_CMAP" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x70008" access="rw" count="3" stride="4" reset="unknown">
-    <doc>Cursor colours, three entries. The display driver writes each as red in 31:24, green in 23:16 and blue in 15:8 (the colour list's entries 1 to 3 go to these three words) and at start-up sets the second to 0 and the third to 0xffffff00; the firmware writes 0xffffff00 and 0xff000000 to the first two. The firmware self-test walks bits 31:8. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>Cursor colours, three entries. The display driver writes each as red in 31:24, green in 23:16 and blue in 15:8 (the colour list's entries 1 to 3 go to these three words) and at start-up sets the second to 0 and the third to 0xffffff00; the firmware writes 0xffffff00 and 0xff000000 to the first two. The firmware self-test walks bits 31:8. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="red" start="24" size="8" type="uint" grade="inferred"/>
     <field name="green" start="16" size="8" type="uint" grade="inferred"/>
     <field name="blue" start="8" size="8" type="uint" grade="inferred"/>
   </struct>
   <struct name="CRS_GLYPH" size="4" grade="inferred" from="Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display driver, pointer routines; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x78000" access="rw" count="64" stride="4" reset="unknown">
-    <doc>Cursor glyph, 64 dwords: a 32 by 32 pointer, two dwords per row, 2 bits per pixel packed from the top of the dword, 0 for transparent and 1 to 3 for the entry of the cursor colour list. The display driver rewrites all 64 for a pointer of at most 32 by 32 pixels and three colours and draws any other pointer in software. Pixel x of row y is field px(x mod 16) of dword 2y + x div 16, so px0 is the leftmost pixel of a dword and sits in bits 31:30. The scan order and the colour index are inferred from the O2 display back end. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>Cursor glyph, 64 dwords: a 32 by 32 pointer, two dwords per row, 2 bits per pixel packed from the top of the dword, 0 for transparent and 1 to 3 for the entry of the cursor colour list. The display driver rewrites all 64 for a pointer of at most 32 by 32 pixels and three colours and draws any other pointer in software. Pixel x of row y is field px(x mod 16) of dword 2y + x div 16, so px0 is the leftmost pixel of a dword and sits in bits 31:30. The scan order and the colour index are inferred from the O2 display back end. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="px0" start="30" size="2" type="uint" grade="inferred"/>
     <field name="px1" start="28" size="2" type="uint" grade="inferred"/>
     <field name="px2" start="26" size="2" type="uint" grade="inferred"/>
@@ -310,7 +310,7 @@
     <doc>Video capture control word 8. Neither driver touches the capture block; the Linux header names nine words. The video in and out ports raise interrupt pins 16 to 19 of the system interrupt controller. The firmware self-test walks the bits of mask 0xffffffff, the only statement of how many bits are implemented.</doc>
   </struct>
   <struct name="RETRACE_STATUS" size="4" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, retrace interrupt routine; SGI Visual Workstation PROM 1.1005, display start-up code" register="yes" offset="0x0" access="rw" space="retrace" reset="unknown">
-    <doc>Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (established). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name.</doc>
+    <doc>Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (software expectation). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name.</doc>
     <field name="frame_end" start="1" size="1" type="uint" grade="inferred"/>
     <field name="release_copies" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
@@ -328,12 +328,12 @@
     <field name="alpha" start="0" size="1" type="uint" grade="inferred"/>
   </struct>
   <struct name="TILE_LIST_ENTRY" size="2" grade="inferred" from="SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, frame start and flip routines">
-    <doc>One entry of a tile list in main memory: the tile's first 4 KB page frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no bit is an attribute. All four routines that write a list store exactly this. A list is 512-byte aligned, non-cached and (height + 127) / 128 rows of one entry per 64 KB tile; lists 0 to 3 belong to the normal plane (the current one flips by exclusive-or with 1) and list 4 to the overlay. That the engine reads an entry this way is inferred from the O2 display back end, whose tile pointer is 16 bits. The driver writes are established; the grade is for what the hardware does with them.</doc>
+    <doc>One entry of a tile list in main memory: the tile's first 4 KB page frame number shifted right 4 and truncated to 16 bits, so bit 15 is physical address bit 31 and no bit is an attribute. All four routines that write a list store exactly this. A list is 512-byte aligned, non-cached and (height + 127) / 128 rows of one entry per 64 KB tile; lists 0 to 3 belong to the normal plane (the current one flips by exclusive-or with 1) and list 4 to the overlay. That the engine reads an entry this way is inferred from the O2 display back end, whose tile pointer is 16 bits. The driver writes are software expectations; the grade is for what the hardware does with them.</doc>
     <field name="tile_number" start="0" size="16" type="uint" grade="inferred"/>
   </struct>
-  <constant name="BLOCK_SIZE_DECLARED" value="0x80024" grade="established"/>
-  <constant name="BLOCK_SIZE_LINUX" value="0x1000000" grade="established"/>
-  <constant name="BLOCK_SIZE_MAPPED" value="0x80020" grade="established"/>
+  <constant name="BLOCK_SIZE_DECLARED" value="0x80024" grade="inferred"/>
+  <constant name="BLOCK_SIZE_LINUX" value="0x1000000" grade="inferred"/>
+  <constant name="BLOCK_SIZE_MAPPED" value="0x80020" grade="inferred"/>
   <constant name="CHIPID_REAL_320" value="0x2" grade="inferred"/>
   <constant name="CLOCK_REF_KHZ" value="0x6978" grade="inferred"/>
   <constant name="CMAP_BANK_ENTRIES" value="0x100" grade="inferred"/>
@@ -345,9 +345,9 @@
   <constant name="CURSOR_GLYPH_ROW_DWORDS" value="0x2" grade="inferred"/>
   <constant name="CURSOR_PARK_POS" value="0xfe00fe0" grade="inferred"/>
   <constant name="ID_VALUE" value="0x666" grade="inferred"/>
-  <constant name="NORMAL_TILE_LISTS" value="0x4" grade="established"/>
-  <constant name="TILE_BYTES" value="0x10000" grade="established"/>
-  <constant name="TILE_HEIGHT_LINES" value="0x80" grade="established"/>
-  <constant name="TILE_LIST_ALIGN" value="0x200" grade="established"/>
-  <constant name="TILE_WIDTH_BYTES" value="0x200" grade="established"/>
+  <constant name="NORMAL_TILE_LISTS" value="0x4" grade="inferred"/>
+  <constant name="TILE_BYTES" value="0x10000" grade="inferred"/>
+  <constant name="TILE_HEIGHT_LINES" value="0x80" grade="inferred"/>
+  <constant name="TILE_LIST_ALIGN" value="0x200" grade="inferred"/>
+  <constant name="TILE_WIDTH_BYTES" value="0x200" grade="inferred"/>
 </genxml>
