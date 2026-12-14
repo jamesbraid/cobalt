@@ -169,12 +169,12 @@
 {"doc":"software/windows/w2k-icd-packet-wait.md#driver-knobs-that-bound-how-far-the-cpu-runs-ahead","grade":"understood","row":13520,"section":"Driver knobs that bound how far the CPU runs ahead","state":"Done"}
 {"doc":"software/windows/w2k-icd-packet-wait.md#address-map","grade":"understood","row":13524,"section":"Address map","state":"Done"}
 {"doc":"software/windows/icd-completion-points.md#1-completion-and-readback","grade":"understood","row":13528,"section":"1. Completion and readback","state":"Done"}
-{"doc":"software/windows/icd-completion-points.md#the-close-request-sites","grade":"understood","row":13564,"section":"The close-request sites","state":"Done"}
+{"doc":"devices/cobalt-graphics/packet-pool-window.md#what-the-driver-does-in-order-to-hand-a-node-over","grade":"understood","row":13564,"section":"What the driver does, in order, to hand a node over","state":"Done"}
 {"doc":"software/windows/opengl-occlusion-instruments.md#short-answers","grade":"named-only","row":13994,"section":"Short answers","state":"To do"}
 {"doc":"software/windows/icd-completion-points.md#1-completion-and-readback","grade":"named-only","row":14023,"section":"1. Completion and readback","state":"To do"}
 {"doc":"software/windows/w2k-icd-packet-wait.md#still-unknown-and-what-would-settle-it","grade":"named-only","row":14064,"section":"Still unknown, and what would settle it","state":"To do"}
 {"doc":"software/windows/miniport-restart-and-idle.md#short-answers","grade":"named-only","row":17031,"section":"Short answers","state":"To do"}
-{"doc":"devices/cobalt-graphics/packet-pool-window.md#where-the-pool-lives","grade":"named-only","row":17037,"section":"Where the pool lives","state":"To do"}
+{"doc":"devices/cobalt-graphics/packet-pool-window.md#where-the-pool-lives","grade":"understood","row":17037,"section":"Where the pool lives","state":"Done"}
 {"doc":"software/windows/miniport-restart-and-idle.md#1-the-stop-handlers-tail","grade":"named-only","row":17050,"section":"1. The stop handler's tail","state":"To do"}
 {"doc":"software/windows/miniport-restart-and-idle.md#short-answers","grade":"named-only","row":17063,"section":"Short answers","state":"To do"}
 {"doc":"software/windows/miniport-restart-and-idle.md#6-the-ten-millisecond-tick-and-the-doorbell","grade":"named-only","row":17068,"section":"6. The ten-millisecond tick and the doorbell","state":"To do"}
