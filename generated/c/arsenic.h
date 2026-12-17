@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533 */
+/* input sha256 8bb95414d76e7a9dc0ce01bde7ace08ebe3b7c072024d004d5f40a8e4dd9a5b5 */
 /* Arsenic display back end register block */
 #ifndef ARS_GEN_H
 #define ARS_GEN_H

@@ -1,7 +1,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 f3cf903088bd6a62038258df0938b31f5c0e49a893754ac0085abe51e2c5f533 -->
+<!-- input sha256 8bb95414d76e7a9dc0ce01bde7ace08ebe3b7c072024d004d5f40a8e4dd9a5b5 -->
 
 # Arsenic display back end register block
 
@@ -89,7 +89,7 @@ General control and status. The mode-set routine of the NT miniport writes the v
 | 26 | `bit26` | unknown |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | set by the firmware and the NT 4.0 HAL when a flat panel answered; meaning unknown |
 | 25 | `bit25` | unknown |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | meaning unknown; the firmware writes the selector 3 only when this reads set, so a model should read it as 1 |
 | 4 | `sense_n` | unknown |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | named in the Linux header; no shipped driver reads or writes it |
-| 3:0 | `chipid` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | chip revision as the firmware reads it; a real 320 reports 2 (see the real-machine revision constant). Reset value unknown |
+| 3:0 | `chipid` | inferred |  | Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine | chip revision as the firmware reads it; a real 320's registry export shows Display Engine 002, taken to be this nibble by assumption (see CHIPID_REAL_320 and the registry section of the subsystem's board-data page). Reset value unknown |
 
 ### Register `dotclock`
 

@@ -30,7 +30,7 @@ grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine"
 doc = "General control and status. The mode-set routine of the NT miniport writes the value with the clock selector at 3 as its last step; Linux writes the selector at 2 before programming and 3 afterwards when bit 25 reads set; the firmware does the same, and with a flat panel ORs in bit 26 instead of writing the selector 3. The firmware reads the low nibble as the chip revision (a real 320 shows display engine 002). Linux treats a clock selector below 2 as not scanning out from the internal dot clock."
 [registers.ctrlstat.fields]
-chipid = { bits = [3, 0], grade = "inferred", doc = "chip revision as the firmware reads it; a real 320 reports 2 (see the real-machine revision constant). Reset value unknown" }
+chipid = { bits = [3, 0], grade = "inferred", doc = "chip revision as the firmware reads it; a real 320's registry export shows Display Engine 002, taken to be this nibble by assumption (see CHIPID_REAL_320 and the registry section of the subsystem's board-data page). Reset value unknown" }
 sense_n = { bits = [4, 4], grade = "unknown", doc = "named in the Linux header; no shipped driver reads or writes it" }
 bit25 = { bits = [25, 25], grade = "unknown", doc = "meaning unknown; the firmware writes the selector 3 only when this reads set, so a model should read it as 1" }
 bit26 = { bits = [26, 26], grade = "unknown", doc = "set by the firmware and the NT 4.0 HAL when a flat panel answered; meaning unknown" }
