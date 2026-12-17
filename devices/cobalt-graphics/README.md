@@ -109,7 +109,7 @@ Support Folio, the original host, is gone. The driver symbols ship in the packag
   the stages is **unknown**; what the OpenGL driver does on the host and what it leaves to the engine is in
   [draw-and-buffers.md](draw-and-buffers.md#who-does-what). The published rates, with their conditions, are in
   [board-data.md](board-data.md#published-performance-figures). The 7.4 M/s row there is in the white paper; the
-  trade-press article was not read, and the 176 M pixels/s figure this line used to cite is not in the white paper.
+  trade-press article was not read.
 - **Frame buffer formats.** The datasheet lists 8-, 16- and 32-bit colour, 16/16 and 32/32 double buffering, and
   1920 by 1200 at 66 Hz in 32-bit RGBA as the largest mode. Established. The display back end exposes three pixel depths
   (8, 16, 32 bits) as a two-bit field; see [display-engine.md](display-engine.md).
@@ -153,12 +153,12 @@ own naming of the chip at `0xd0000000` and the kernel notes naming Arsenic as th
 
 Enough to show text and a desktop:
 
-1. **The DBE register window** at `0xd0000000`, 32-bit uncached accesses only. Reads must return the ID `0x666` at
+1. **The DBE register window** at `0xd0000000`, 32-bit uncached accesses, except that four live-copy bits are tested with byte loads, which the block must answer with the matching byte ([arsenic](../arsenic/README.md#behaviour-not-on-the-other-pages)). Reads must return the ID `0x666` at
    `+0x14` (NT refuses to attach otherwise). Inferred (driver behaviour).
 2. **A timing generator state machine** good enough that the status bits NT and Linux poll change: the live DMA-enable
    words (`+0x20004`, `+0x30008`, `+0x40000`) must follow the shadow words (`+0x20008`, `+0x3000c`, `+0x40004`)
-   within a frame, and the colour map FIFO word (`+0x58000`) must report free entries. Both drivers spin on these
-   with a time limit and carry on regardless, so a fixed "ready" answer is enough to boot. Inferred (driver behaviour).
+   within 200 ms, and the colour map FIFO word (`+0x58000`) must report free entries. The NT and Linux drivers spin on these
+   with a time limit and carry on regardless, so a fixed "ready" answer is enough for them; the PROM waits with no time limit for the normal plane's live word (`+0x30008`) to read set after it starts the plane, so that word must follow its shadow. Inferred (driver behaviour).
 3. **Scan-out from main memory.** Either a linear frame buffer (Linux: tile pointer is the physical address shifted
    right by 9, linear bit set, 8 MB at the top of RAM) or a tile list (NT: 64 KB tiles named by a list in memory).
    Both are needed. The pixel formats are 8-bit indexed through the colour map, 16-bit and 32-bit RGB. Both drivers
