@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 93a0f910430f8598e3149c7d44da1c6c984fe0b844286744e0aaf4be00baf834 */
+/* input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798 */
 /* Rendering engine register window */
 #ifndef RENG_GEN_H
 #define RENG_GEN_H
@@ -66,10 +66,12 @@
 /*
  * Starts the engine on a packet position and reports where it is. A write is
  * the packet position (in 32-byte units from the pool base) shifted to bit 12,
- * bit 11 and the idle count; the driver writes 2 as the idle count with every
- * start and 0x40 with 0xfffff in the position field at start-up. A read returns
- * the position in bits 31:12, and zero there means none, in which case the
- * driver reads the chain register instead.
+ * bit 11 and the idle count; every start (bit 11 set) carries the adapter's
+ * packet idle count, a field set to 2 once during hardware set-up and never
+ * changed; the one start-up write, 0xfffff040, has bit 11 clear, 0xfffff in the
+ * position field and 0x40 in the idle-count bits. A read returns the position
+ * in bits 31:12, and zero there means none, in which case the driver reads the
+ * chain register instead.
  */
 /* exec_ctl: rw32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 kernel
  * driver, hardware start-up, context switch and stop-event routines */

@@ -1,7 +1,7 @@
 <!-- generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 93a0f910430f8598e3149c7d44da1c6c984fe0b844286744e0aaf4be00baf834 -->
+<!-- input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798 -->
 
 # Rendering engine register window
 
@@ -51,17 +51,17 @@ Array of 64 registers, stride 8.
 | 20:14 | `tiles_per_row` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets; type CoTlbDescReg in the OpenGL driver's program database | row length in tiles for a tiled buffer; for a flat host buffer the driver sets only bit 19, which is the flat marker and not a length of 32 |
 | 13 | `tile_width` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets; type CoTlbDescReg in the OpenGL driver's program database | 0 for a 128-byte tile, 1 for 512 bytes |
 | 12:10 | `page_size` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets; type CoTlbDescReg in the OpenGL driver's program database | log base 4 of the pages in one tile: 1, 4, 16, 64 or 256 pages give 0 to 4 |
-| 9 | `page_type` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets; type CoTlbDescReg in the OpenGL driver's program database | set for the packet pool; the driver sets it when the tile width is neither 128 nor 512 |
+| 9 | `page_type` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets; type CoTlbDescReg in the OpenGL driver's program database | set for the packet pool, whose buffer record carries tile width 0; the driver sets it when the buffer record's tile width (a byte count in the driver, not this register's one-bit field) is neither 128 nor 512, and then leaves tile_width clear, so page_type set means the descriptor is not a 128-byte tile |
 
 ### Register `exec_ctl`
 
-Starts the engine on a packet position and reports where it is. A write is the packet position (in 32-byte units from the pool base) shifted to bit 12, bit 11 and the idle count; the driver writes 2 as the idle count with every start and 0x40 with 0xfffff in the position field at start-up. A read returns the position in bits 31:12, and zero there means none, in which case the driver reads the chain register instead.
+Starts the engine on a packet position and reports where it is. A write is the packet position (in 32-byte units from the pool base) shifted to bit 12, bit 11 and the idle count; every start (bit 11 set) carries the adapter's packet idle count, a field set to 2 once during hardware set-up and never changed; the one start-up write, 0xfffff040, has bit 11 clear, 0xfffff in the position field and 0x40 in the idle-count bits. A read returns the position in bits 31:12, and zero there means none, in which case the driver reads the chain register instead.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 31:12 | `pkt_pos` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up, context switch and stop-event routines |  |
 | 11 | `start` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up, context switch and stop-event routines | set in every write that starts or restarts a node, clear at start-up |
-| 10:0 | `idle_count` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up, context switch and stop-event routines | the driver writes 2 here with every start and keeps the value in a field it names as the packet idle count; what the engine does with the count is unknown |
+| 10:0 | `idle_count` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up, context switch and stop-event routines | 2 in every start write, from the adapter field the driver names as the packet idle count (set once, never changed); the start-up write has 0x40 here with bit 11 clear; what the engine does with the count is unknown |
 
 ### Register `doorbell`
 
