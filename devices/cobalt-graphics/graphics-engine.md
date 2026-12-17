@@ -245,6 +245,9 @@ or more). The writes into `0x82000000` and above are the frame-buffer clears and
   decrement and the kind-8 wake; what tells them apart in hardware terms is unknown. The link word's `intr` and `sync` bits
   (bits 1 and 2 of a node's link word, the vendor's `CoPktDescType`) are what ask for a stop and an interrupt; what each does
   is under [link word flags](#link-word-flags-what-the-software-expects-of-the-engine). Inferred (driver behaviour).
+  No interrupt is needed to start the first draw: a start after no outgoing node polls nothing and is a plain write of the
+  start word at `0x10000`. The first wait for a finish, swap or readback does need the pin 25 interrupt, because those
+  waits sleep on events that only the deferred routine above sets, and the miniport has no engine timeout to fall back on. Inferred.
 - **Pin 24 (the "AS" pin): vertical retrace.** `CoVRetraceHandler` reads the 32-bit register at `0xca000000` and writes
   back its complement. If bit 1 of the value read was set it adds one to `FrameCounter` when stereo is off; in the stereo
   case it adds one only when `StereoField` bit 0 is set, then does a dword load of the display back end's `vt_f2rf_lock`
