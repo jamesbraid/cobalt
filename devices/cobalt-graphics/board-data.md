@@ -6,7 +6,7 @@ Two sources that were not in the first round. Back to the [overview](README.md).
   Silicon Graphics, form J10043 (2351 6/99), five pages, published copy at
   <https://sgi320.wordpress.com/wp-content/uploads/2013/01/320_gfx_subsystem.pdf>. Facts it states are **established** for the document.
   It is a marketing white paper: features and peak numbers, no registers, packets or formats.
-- **A registry export of `HKEY_LOCAL_MACHINE\HARDWARE`** from a running install on a 320 (the machine is
+- **A registry export of `HKEY_LOCAL_MACHINE\HARDWARE`** from a running install on a 320, published at <https://pastebin.com/raw/dnE1xn5q> and linked from the ReactOS wiki page "SGI 320/540" (the machine is
   not identified; the 5.00 export format and a PnP resource map mean Windows 2000 or later). What it lists is **established** as published output from a real machine: it is what
   that machine's registry held. What it implies about the hardware is **inferred**, because a registry reports what the
   firmware and the drivers told Windows, not what the chips do.
@@ -42,7 +42,7 @@ decodes `0xc8000000`; the engine's use of any header. Nothing in it contradicts 
 **Short answer.** The only throughput figures for a real 320 or 540 are SGI's own sustained rates and the SPEC ViewPerf result in the
 table below (180 M smooth-shaded z-buffered pixels/s, 3.5 M 25-pixel smooth triangles/s, a DX-05 composite of 36.21 on a 320 with a 550 MHz
 Pentium III). **Unknown:** a measured triangle or pixel rate and a Quake II demo1 frame rate on a real 320 or 540; none was found
-in the sources listed under "Not found" below (a further web search on 2026-12-13 found none either). Would be settled by a published timedemo or benchmark run on a real machine.
+in the sources listed under "Not found" below (a later web search for Quake II timedemo figures on these machines found none either). Would be settled by a published timedemo or benchmark run on a real machine.
 
 Every figure here is a published number with its conditions. None was measured in this workspace, and no Quake II
 result was found.
@@ -66,13 +66,13 @@ The ten DX-05 tests run between 29.8 and 53.4 frames/s, weighted 2 to 40 percent
 
 - Quake II (demo1 or a timedemo) on a 320 or 540: none.
 - The trade-press figures the [overview](README.md) quoted were not read. "SGI Chip Set Powers NT Workstations" (Microprocessor Report,
-  15 February 1999) is not in the Library and was not fetched, so its 176 M pixels/s figure is unverified. The white
+  15 February 1999) is listed in [the public-source index](../../references/documents/INDEX.md) but its text was not read, so its 176 M pixels/s figure is unverified. The white
   paper has 180 M pixels/s, not 176 M.
-- Usenet: the Library's public-inbox service refused the connection, so comp.sys.sgi.admin was not searched.
+- Usenet: the news archive service was unreachable when searched, so comp.sys.sgi.admin was not searched.
 - Web: the Nekonomicon forum thread on the 320 returned HTTP 404 when fetched. A search snippet from it gave GLQuake and
   Quake III frame rates on a 320; those are not Quake II figures and were not verified. The SGI Depot Quake II page
   (sgidepot.co.uk) failed on an expired certificate; sgistuff.net failed on a certificate name mismatch.
-- The white paper PDF is not in the Library; its text was read from a copy fetched on 2026-12-03 and decoded locally.
+- No copy of the white paper is kept in this repository. It is identified by title, form number and address in [the public-source index](../../references/documents/INDEX.md), and its text was read from a download of that address and decoded locally to text; the page numbers in the table above are the printed ones of that PDF.
 
 ## The registry export
 
