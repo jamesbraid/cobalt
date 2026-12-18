@@ -135,7 +135,7 @@ the hardware-state update at make-current, by attribute restore, and so appears 
 `__glCoPickPhase1Procs` (`0x6903572a`) sets the three offset flags in the triangle-state word only if depth test is on (enable bit 4), the context has a hardware depth buffer (`gc+0x245d`) and the
 matching enable bit (18 point, 19 line, 20 fill, `0x6903595f`..`0x690359e5`) is set with a factor or a units value not equal to 0.0 (`0x69002690` is 0.0). `__glCoPickTriangleProcs` clears bit 28
 (`and byte [gc+0x2db9f], 0xef`, `0x6903517b`) and sets it (`or eax, 0x10000000`, `0x6903519d`) when any flag is set and the polygon-mode condition holds; otherwise the host generic triangle path applies
-the offset itself. Established.
+the offset itself. Established for the first routine's enable test; inferred for the set and clear in `__glCoPickTriangleProcs`, which were read only at the cited instructions.
 
 **What the engine must do for each word.** Reading, inferred from the driver pre-multiplying `r` and passing the factor raw, which is OpenGL's `o = m * factor + r * units`:
 with bit 28 set, add `m * word1 + word2` to each fragment's window depth (in `0..1` before any depth encode), `m` the triangle's larger depth slope, then clamp. Unknown: the
