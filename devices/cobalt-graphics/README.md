@@ -139,7 +139,7 @@ Inferred: what each driver maps and the largest offset it was seen to use, read 
 - NT display driver `sgcodd.dll` maps nothing: it uses the miniport's kernel mapping, returned in the global-information reply (April 1999 `sgcomp.sys@0x13215`); largest use `+0x780fc` (cursor glyphs).
 - Windows 2000 `sgibvid.dll`: `0x80020`, call at `0x800106a6`; largest use `+0x70004`.
 - Windows 2000 `sglfb.sys`: `0x80020` for itself (`0x10561`) and `0x80100` in its public-access-ranges reply to the display driver (`0x109f1`, `0x109f8`); largest use `+0x70004`.
-- PROM 1.1005 main module: `0x81` pages, call at `0x1103892`; largest use `+0x780fc`.
+- PROM 1.1005 main module: `0x81` pages, call at `0x1103892`; largest use `+0x780fc`. The PROM's self-test module walks the register table in [prom-init.md](prom-init.md#the-id-check-and-the-register-self-test), whose last entry is `vc_8` at `+0x80020`, so the PROM's largest offset is `+0x80020`, inside the `0x81`-page mapping (`0x81000` bytes).
 - Linux: `DBE_REG_SIZE` `0x01000000` (`include/video/sgivw.h`, used as `.mmio_len` in `drivers/video/sgivwfb.c`).
 
 Interrupt pins on the Cobalt controller (numbering from Linux `cobalt.h`): 16 and 17 video out, 18 and 19 video in, 22
