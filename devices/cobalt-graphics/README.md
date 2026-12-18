@@ -96,7 +96,7 @@ Support Folio, the original host, is gone. The driver symbols ship in the packag
   plus whatever the others leave unused, to graphics. Inferred (trade press). The datasheet states 256-bit, 3.2 GB/s, ECC SDRAM and up
   to about 80 percent of system memory for textures. Established (published datasheet).
 - **Memory split is static.** Design News says the video share is fixed by a profile, not allocated on demand. The
-  Linux driver agrees: it reserves the top 8 MB of RAM as the frame buffer and never tells the kernel about it
+  Linux driver agrees: it stops the RAM entry 8 MB below the top and marks that top 8 MB reserved for the frame buffer
   (`visws_memory_setup`), and the NT miniport takes its bank list from the loader (see
   [nt-software.md](nt-software.md)). Inferred (driver behaviour).
 - **Pipeline stages the datasheet lists for the rendering engine.** Transform and lighting of vertices (up to four
