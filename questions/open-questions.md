@@ -15,7 +15,7 @@ Status: **unknown** for everything below. What is established and what software 
   `0x91ca1020` is the colour of the cleared pixels (inferred from the opaque-stipple bit) and which of the two cause bits
   the link word's interrupt and sync flags raise. The software's side of those flags is read
   ([link word flags](../devices/cobalt-graphics/graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine)): an
-  interrupt flag stops the engine at the next node and the driver restarts it; the sync flag alone is only the occlusion closer.
+  interrupt flag stops the engine at the next node and the driver restarts it; the sync flag alone closes an occlusion node and, after escape `0x59`, the user-texture table node.
   What the hardware does on the sync flag, and which cause bit each flag raises, is unknown: no shipped software depends on more.
   Emulator choice: stop on the interrupt flag only, raise cause `0x40000000` for it and `0x20000000` when the ring runs dry, and
   treat the sync flag as a drain of earlier writes that posts the occlusion bit without stopping. Routes tried: the OpenGL driver in all three builds (every constant
@@ -75,10 +75,10 @@ Status: **unknown** for everything below. What is established and what software 
   Routes tried, all exhausted: the Windows 2000 display driver's cursor code (the same park value, controls and packing as NT's), the Windows 2000 frame buffer driver (writes only two cursor colours),
   every program on the OEM discs (none carries the capture block's address; the ColorLock application and the control panel reach the gamma maps through the same two miniport requests),
   the ColorLock User's Guide (the gamma is a correction curve loaded on the controller), and a search of the held kernels. Emulator choice: store the words, honour cursor control bit 0 and a signed 12-bit position, draw the 2-bit glyph per the O2's layout,
-  treat the 10-bit map as 1024 independent correction words, and make the capture words plain storage. Settles it: the Arsenic specification, or the O2 chip's field tables confirmed on this chip by a capture of a cursor on a real machine.
+  treat the 10-bit map as 1024 independent correction words, and make the capture words plain storage. Settles it: the Arsenic specification, or the O2 chip's field tables confirmed on this chip by a published capture of a cursor from a 320 or 540.
 - **PLL and clock.** Partly answered, as far as software goes: [`ctrlstat`, `dotclock` and `sysclk` across every writer](../devices/cobalt-graphics/display-engine.md#general-block). `sysclk` (`+0x0c`) is touched by no shipped writer. The one-second PLL restart in NT's mode set
   is read in full and has no stated purpose. `ctrlstat` bit 25 is read only by the firmware and Linux, as a gate for selecting the internal clock (a "PLL ready" reading fits and is inferred); bit 26 is set only by the firmware with a flat panel
-  and cleared by every Windows writer. Unknown: the PLL's lock behaviour and what each of those bits does to the hardware. Settles it: the Arsenic specification, or a first read of `ctrlstat` and `dotclock` on a real machine from the PROM monitor before and after a mode set (read-only).
+  and cleared by every Windows writer. Unknown: the PLL's lock behaviour and what each of those bits does to the hardware. Settles it: the Arsenic specification, or a published register dump of `ctrlstat` and `dotclock` from the PROM monitor before and after a mode set.
 - **Pixel order and the scan-out expansion.** Whether 32-bit pixels are red-first in memory (Linux's declaration: red 7:0) or red in
   the top byte of the word (NT's `ArsenicPixelFormats`, Windows 2000's `sglfb.sys`), and what the config bit `LENDIAN` does; and how
   a 15-bit pixel is widened to eight bits per component on the way out. Routes tried: every shipped writer's window-table word and
@@ -92,7 +92,7 @@ Status: **unknown** for everything below. What is established and what software 
   Narrowed again 2026-11-29 (inferred, not settled): the Windows 2000 frame buffer driver draws the 32-bit screen with GDI's own software renderer into the frame buffer under masks red `0xff000000`, green `0x00ff0000`,
   blue `0x0000ff00`, so a shipped product expected red in the top byte with no engine between the CPU and the scan-out ([the floor page](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)). `LENDIAN` is set by every writer and cleared by none.
   No shipped routine, table or document states the 15-bit widening. Emulator choice: red in the top byte of the word at 32 bits, replication of the top bits for the expansion. Settles it: the Arsenic specification,
-  or a screenshot of the Windows 2000 desktop at 32 bits under the frame buffer driver on a real machine (the colours alone tell the order), or a shipped routine that reads the screen back and uses the bytes.
+  or a published screenshot of the Windows 2000 desktop at 32 bits under the frame buffer driver (the colours alone tell the order; none is held), or a shipped routine that reads the screen back and uses the bytes.
 - **Frame-buffer floor: what the hardware does that the five boot-time writers cannot show.** The writers (the NT 4.0 miniport and
   HAL, the Windows 2000 boot video driver and frame buffer miniport, the firmware) accept different orders and waits, so the
   contract is written ([framebuffer-driver-floor.md](../devices/cobalt-graphics/framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
@@ -145,7 +145,7 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
   same packets, and a boot at 640 by 480 and 8 bits followed by a mode change draws black ones at every depth. Inferred: the bitmaps were
   built while the screen was 8 bpp (the 4 bpp to 8 bpp translation of the open question above) and the window system keeps them across the
   mode change. Next: boot at 8 bpp and at 16 bpp cold and compare the button, and look at the image bitmap's interior at the second pass.
-  Settles it: either of the two cold boots named above, run in a model and compared (model behaviour, inferred), or a screenshot of the NT 4.0 Start menu's radio buttons after a mode change from an 8 bpp boot on a real machine. The 2026-11-29 reading of `DrvSetPalette` (above) adds one candidate cause for a stale 8 bpp translation, not a settled one.
+  Settles it: either of the two cold boots named above, run in a model and compared (model behaviour, inferred), or a published screenshot of the NT 4.0 Start menu's radio buttons after a mode change from an 8 bpp boot (none is held). The 2026-11-29 reading of `DrvSetPalette` (above) adds one candidate cause for a stale 8 bpp translation, not a settled one.
 - **Which way a model should treat mask bit 27 clipping.** The copy, stretch and transfer routines send a valid mask of 0 and
   draw exact rectangles, so clipping by the valid mask is exercised only by the solid and stipple fills, and then
   redundantly. Settles it: nothing in the shipped drivers depends on it.

@@ -40,7 +40,7 @@ composing under masks red `0xff000000`, green `0x00ff0000`, blue `0x0000ff00`) p
 it in the low byte. Software expectation for the drivers' expectation, inferred for the hardware (red in the top byte). No shipped
 routine, table or document states the 15-bit widening. Inferred by analogy with the O2 display chip, whose specification ("GBE ASIC spec for REV1.1", 18 July 1996, no document number printed; page 17 and its diagram 1 on page 18) states bit
 replication before the colour map: replicate the top bits (white `0xfffe` shows `0xffffff`). Would be settled by the Arsenic
-specification, or a screenshot of the Windows 2000 desktop at 32 bits on a real machine
+specification, or a published screenshot of the Windows 2000 desktop at 32 bits
 ([floor page, section 5](framebuffer-driver-floor.md#5-status-what-must-be-bit-exact-and-what-may-be-approximated)).
 
 **When the visible width is narrower than the tiled frame width, what does the display back end do? Is 640 or 800 visible over a
@@ -81,7 +81,7 @@ meaning and the unit are unknown. Would be settled by the panel's design descrip
 when the `EnableDDCSupport` registry value changes; the mode table is not filtered by what the monitor reports. Software expectation. The
 mode table (27 rows, clocks, totals and PLL values) is [below](#mode-table); the dot clock is inferred to be 27 MHz times
 `M/N` divided by `2^P`, which fits 26 of the 27 rows to 1.4 percent. **Unknown:** PLL lock time and what the `RUN` bit does to
-scan-out; would be settled by the Arsenic specification or a read on a real machine.
+scan-out; would be settled by the Arsenic specification or a published register dump from a running machine.
 
 **Which SGI flat-panel EDID dumps exist (1600SW and other panels), with IDs and detailed timings; does the 1600SW report 1600 by 1024
 at 60 Hz?** No dump read from a panel's own EDID store is held for any SGI flat panel. One public dump exists for the 1600SW read
