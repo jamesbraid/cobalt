@@ -40,8 +40,8 @@ and board types 2 and 3 are added. The display register sequence, the panel prob
 
 **Where is the flash mapped at reset, what is the first instruction sequence, and which registers, ports and PCI configuration reads
 happen before the console?** The processor fetches `0xfffffff0`, a near jump to flash offset `0x7c000`; the whole flash must read
-back at `0xfff80000` to `0xffffffff`, with the last 64 KiB also at `0xffff0000`. Which chip select decodes it is unknown (inferred:
-the PIIX4's default BIOS decode). The boot block then runs real-mode set-up steps, reads MSR `0x2a` and port `0xfb1` (bit 7 asks
+back at `0xfff80000` to `0xffffffff`, with the last 64 KiB also at `0xffff0000`. Which chip select decodes it is inferred, not stated by any source:
+the PIIX4's default BIOS decode. The boot block then runs real-mode set-up steps, reads MSR `0x2a` and port `0xfb1` (bit 7 asks
 for floppy recovery), copies the flash to RAM, checks the whole-image record, posts codes to port `0x80`, and calls the main module,
 which in order writes the `0xfb7` line, probes the flash ID, loads the environment, sets up Cobalt, Lithium and the PIIX4
 (configuration cycles through `0xcf8` and `0xcfc`), and only then reaches the display start-up below. The full ordered list,
@@ -63,7 +63,7 @@ which computes the frame-buffer stride, and `0xf3e7f0`, which is a bare `ret`. T
 | Step | Routine (1.0006) | Writes | What |
 |---|---|---|---|
 | 1 | `0xf3e700` | `+0x000 = 0x20000000` | The value Linux writes before it programs the block. |
-| 2 | `0xf3e8d0` (stop) | if `(+0x000 & 0x30000000) == 0x30000000` and `vt_xy` is not frozen: clear bit 0 of `+0x20008`, wait 1 ms, clear bit 0 of `+0x3000c`, wait 1 ms, clear bit 16 of `+0x40004`, wait 1 ms; then poll up to 10,000 times 10 microseconds for `+0x30008` bit 0, `+0x20004` bit 0 and `+0x40000` bit 16 to read **1** | Stops overlay, normal-plane and DID fetch. The poll waits for the live bits to read set, the opposite of NT's wait for them to clear ([display-engine.md](display-engine.md)); as written it would simply time out after 100 ms. Software expectation as code. **Linux's stop routine (`sgivwfb.c`, `dbe_TurnOffDma`, Linux 2.4.37.11 lines 174 to 232) is the same sequence with the same wait: three one-millisecond gaps, then up to 10,000 reads 10 microseconds apart that end only when all three live bits read set, under a comment that the O2's chip needed two vertical-retrace periods before pixel DMA was surely off.** Both copies descend from the O2 driver, so the exit test is inherited, and in both the loop ends early only if the stop failed: after a stop that works, the loop is a plain wait of 100 milliseconds or more. The NT miniport, written for this chip, waits for the opposite level (`asStopNormal@0x1bafa`), so the live bit's sense is the miniport's (set while fetching, clear once stopped) and the PROM's wait is a delay. Inferred. |
+| 2 | `0xf3e8d0` (stop) | if `(+0x000 & 0x30000000) == 0x30000000` and `vt_xy` is not frozen: clear bit 0 of `+0x20008`, wait 1 ms, clear bit 0 of `+0x3000c`, wait 1 ms, clear bit 16 of `+0x40004`, wait 1 ms; then poll up to 10,000 times 10 microseconds for `+0x30008` bit 0, `+0x20004` bit 0 and `+0x40000` bit 16 to read **1** | Stops overlay, normal-plane and DID fetch. The poll waits for the live bits to read set, the opposite of NT's wait for them to clear ([display-engine.md](display-engine.md)); as written it would simply time out after 100 ms. The stores and the wait are established (routine read in full). The condition tests `PCLKSEL` for 3 straight after step 1 wrote 2, so the stop runs only if those bits do not read back as written ([display-engine.md](display-engine.md#general-block), the stop-routine note). **Linux's stop routine (`sgivwfb.c`, `dbe_TurnOffDma`, Linux 2.4.37.11 lines 174 to 232) is the same sequence with the same wait: three one-millisecond gaps, then up to 10,000 reads 10 microseconds apart that end only when all three live bits read set, under a comment that the O2's chip needed two vertical-retrace periods before pixel DMA was surely off.** Both copies descend from the O2 driver, so the exit test is inherited, and in both the loop ends early only if the stop failed: after a stop that works, the loop is a plain wait of 100 milliseconds or more. The NT miniport, written for this chip, waits for the opposite level (`asStopNormal@0x1bafa`), so the live bit's sense is the miniport's (set while fetching, clear once stopped) and the PROM's wait is a delay. Inferred. |
 | 3 | `0xf3ea10` | I2C read of one byte from device `0x71` through `+0x10` (the flat-panel status device), two tries | See [panel probe](#the-panel-probe). |
 | 4 | `0xf3e860` | after 10 microseconds, `+0x60000` to `+0x603fc`: 256 words `i * 0x01010100` | Identity gamma map, the same ramp as Linux and the Windows 2000 boot video driver. |
 | 5 | `0xf3e8a0` | if `vt_xy` has `FREEZE` set: `+0x10000 = 0`, wait 1 microsecond; otherwise stop as in step 2 | Unfreezes the timing counter. |
@@ -108,16 +108,15 @@ its totals, blanking and sync fields:
 The firmware never maps the rendering engine's window at `0xc8000000`: its I/O map (`1.0006@0xf03987`..`0xf03cac`, `1.1005@0x1103737`..`0x1103a0c`)
 lists `0xc2000000`, `0xc4000000`, `0xc6000000`, `0xca000000` and `0xd0000000` but not it, and no `0xc8000000` immediate, no `0x19000` size and no engine
 packet header occurs in either main module or self-test module ([restart page](../../software/windows/miniport-restart-and-idle.md#7-what-the-prom-shows)).
-Software expectation as a scan.
+Inferred (a scan for those values, not a full read of every routine).
 
-Not written by the firmware: `+0x00c` (system clock PLL), `+0x008` and `+0x010` (it only reads the panel I2C), `+0x10018` `vt_flags`
+Not written by the display start-up: `+0x00c` (system clock PLL), `+0x008` (the CRT I2C lines), `+0x10018` `vt_flags`
 (so the sync polarities in the mode record's flags are not applied), `+0x1001c`, `+0x10020`-`+0x10024` at this point (they are written
-by the hand-over below), the capture block `+0x80000` and up. Established (no store to them in the routines read).
-All of this is software expectation: both routines read in full in both images.
+by the hand-over below), the capture block `+0x80000` and up. `+0x010` is written only as the bit-banged panel I2C lines of the probe. Established (no store to them in the routines read; both routines read in full in both images).
 
 A later routine (`1.0006@0xf081c0`, 1.1005 `0x1108040`; it also masks the thirty Cobalt interrupt entries, resets the floppy
 controller and fills the legacy BIOS data area) writes `+0x10020` and `+0x10024` as `0xffffff` (scanline interrupts parked, as NT's stop does)
-and writes the complement of the word at `0xca000000` back to it, the same acknowledge NT's retrace handler uses. Software expectation.
+and writes the complement of the word at `0xca000000` back to it, the same acknowledge NT's retrace handler uses. Inferred (the routine's other duties are summarised, not decoded here).
 
 ## The mode records
 
@@ -127,10 +126,10 @@ u32 refresh in thousandths of a hertz, `+0x10` u32 pixel clock in kHz, then thir
 `hse`, `Vt`, `vbs`, `vbe`, `vss`, `vse`, `M`, `N`, `P`. This is the layout of Linux's timing record with a leading index word and a 32-bit
 refresh field. The firmware ignores `flags` and the refresh and clock fields (it only uses the geometry, `M`, `N` and `P`).
 
-1.1005's table (`1.1005@0x11d1ea0`, 26 rows) agrees with the NT 5.2.4 miniport's table in [display-engine.md](display-engine.md) on clock,
-totals and `M N P` in 24 of its 27 rows. The differences: the miniport's 1376 by 768 row is not in the firmware, and the 1024 by 768
-row at 119.8 Hz is clock 135000, 1392 x 809 in the miniport and clock 133195, 1376 x 808 in the firmware (both 1.0006 and 1.1005);
-established (compared by value). The 1.0006 table (`1.0006@0xfe36a0`, 24 rows) is an older edition: nine of the rows above differ from it. Rows, with what 1.0006 had where it differs:
+1.1005's table (`1.1005@0x11d1ea0`, 26 rows) agrees with the NT 5.2.4 miniport's table in [display-engine.md](display-engine.md#mode-table) on clock,
+totals and `M N P` in 25 of its 27 rows. The differences: the miniport's 1376 by 768 row is not in the firmware, and the 1024 by 768
+row at 119.8 Hz is clock 135000, 1392 x 809 in the miniport and clock 133195, 1376 x 808 in the firmware (both 1.0006 and 1.1005). The flags are not compared; the 640 x 480 row has `0x10` here and `0x30` in the miniport;
+established (compared by value). The 1.0006 table (`1.0006@0xfe36a0`, 24 rows) is an older edition: ten of the rows above differ from it (nine change a field or two; row 3 is a different timing). Rows, with what 1.0006 had where it differs:
 
 | Index | Mode | Hz | Clock kHz | Flags | Ht x Vt | M N P | 1.0006 |
 |---|---|---|---|---|---|---|---|
@@ -161,7 +160,7 @@ established (compared by value). The 1.0006 table (`1.0006@0xfe36a0`, 24 rows) i
 | 24 | 1920 x 1200 | 59.940 | 193606 | 0x0 | 2584 x 1250 | 36 5 0 | clock 193800, `M N` 29 4 |
 | 25 | 1920 x 1200 | 66.000 | 213180 | 0x0 | 2584 x 1250 | 8 1 0 | |
 
-(In 1.0006 the indices 13 to 23 are one lower from the 1600 x 1000 insertion on; rows are matched here by mode.)
+(1.0006 lacks the two 1600 x 1000 rows, so its indices from the 1600 x 1024 rows on are two lower; rows are matched here by mode.)
 
 ## The panel probe
 
@@ -182,7 +181,7 @@ those branches are dead in both images.
 ## Flat panel registers
 
 With the panel flag set, the timing step writes the three panel registers; without it they get whatever the register `ecx` holds on entry
-(the routine takes its argument in `ecx` and the callers read were not traced: unknown).
+(the routine takes its argument in `ecx` and the callers were not traced: unknown; route: the callers of `1.0006@0xf3ec30` and `1.1005@0x1131949`).
 
 | Panel id | `+0x10030` `fp_de` | `+0x10028` `fp_hdrv` | `+0x1002c` `fp_vdrv` |
 |---|---|---|---|
@@ -193,7 +192,7 @@ With the panel flag set, the timing step writes the three panel registers; witho
 
 Established (`1.0006@0xf3ec30`, `1.1005@0x1131949`). For a 1600SW this leaves `fp_hdrv` low 12 bits `0x640` and `fp_vdrv` low 12 bits `0x401`,
 which is the state the Windows 2000 boot video and frame buffer drivers test to recognise a panel the firmware set up
-([display-engine.md](display-engine.md#overlay-normal-plane-did)): **their inference that the firmware leaves those two registers set up is now established.**
+([display-engine.md](display-engine.md#overlay-normal-plane-did)): **the drivers' inference that the firmware leaves those two registers set up is established here.**
 
 ## The ID check and the register self-test
 
@@ -234,7 +233,7 @@ implemented, or merely not tested). Identical in both versions:
 | `+0x80010`, `+0x80014`, `+0x80018`, `+0x80020` | `0xffffffff` | |
 
 The live copies `+0x20004` and `+0x30008` appear in the walk, so the walk writes them; whether they hold the written bits is not known.
-These are the first values for the capture block's width: neither driver touches it ([display-engine.md](display-engine.md#colour-map-gamma-cursor-video-capture)).
+These masks are the only statement of how many bits of the capture block's words are implemented: neither driver touches it ([display-engine.md](display-engine.md#colour-map-gamma-cursor-video-capture)).
 
 ## What changed between the two releases
 
@@ -246,4 +245,4 @@ These are the first values for the capture block's width: neither driver touches
 
 Unknown: the reset values of every register (before the console start-up the firmware reads only the low nibble of `+0x000`, the
 chip revision that a real machine's registry shows as "Display Engine: 002", the ID at `+0x14` and the `bist` word, and writes none of them first); the panel-id values other than 3, 4 and 5 and what a 1600 x 1024 flat panel's bit 2 does; the meaning of record flag `0x02`;
-the failure bit layout of `+0x1c`.
+the failure bit layout of `+0x1c`. Routes: the reset values and the `+0x1c` failure bits need the Arsenic specification, which is not published (the self-test code at `test+0x966a` examines only bit 31 and bits 27:24). Panel ids other than 3, 4 and 5 and the 1600 x 1024 panel's bit 2: a published document for the panel status device; [display-engine.md](display-engine.md#panel-ids) lists every source that names an id, and none names others. Record flag `0x02`: the firmware ignores `flags` and the flags the NT miniport's table lists (bits 3, 4, 5, 12 and 13, [display-engine.md](display-engine.md#mode-table)) do not include it, so no shipped reader is known; the specification would settle it.

@@ -2,8 +2,8 @@
 
 What the packets in [packet-set.md](packet-set.md) do together. Source: the NT 4.0 OpenGL driver `sgcoicd.dll` 5.2.4
 and its symbols, read as described there; the miniport `sgcomp.sys` 5.2.4 and display driver `sgcodd.dll` 5.2.4 for the
-rows marked so. A statement about what a routine does is **software expectation** where it cites a routine read in disassembly
-(`file@address`); everything else is **inferred** from decompiled C, and the engine's own behaviour is **unknown**
+rows marked so. A statement about what a routine does is **established** where it cites a routine read in full (`file@address`) and
+**inferred** otherwise, decompiled C included. The engine's own behaviour is **unknown**
 unless the SGI white paper ([board-data.md](board-data.md)) names it, and then the white paper is cited only as
 agreement.
 
@@ -17,7 +17,7 @@ leave 32-bit colour undithered.
 
 **What does the engine's dither do (matrix size and values, channel bits, depths, interaction with blend and alpha), and can it
 be derived from the host span path's table?** No shipped driver packet, register or table carries a matrix, a seed or a channel
-rule: unknown, software expectation as an absence in all four OpenGL driver builds. The host span path's 4 by 4 table (`0x690f6168`) and
+rule (established as an absence in all four OpenGL driver builds), so the engine's matrix is unknown. The host span path's 4 by 4 table (`0x690f6168`) and
 the display driver's 8 by 8 table for palette brushes are CPU code and are not evidence for the engine: the host path turns every
 engine stage off, bit 25 included, for the spans it stores. Sent independently of blend and alpha (bit 25 is separate from the
 blend, logic-operation, alpha-test and write-mask bits), so a draw can carry dither with any of them; the engine's order against
@@ -29,8 +29,8 @@ Full table: [dither, 4:4:4:4 and polygon offset](../../software/windows/opengl-d
 Header `0x932ac040`, two payload words, both IEEE singles: word 1 is the `factor` argument unscaled; word 2 is `units`
 multiplied by `r`, the depth buffer's smallest step, `2^-16` for a 16-bit and `2^-24` for a 24-bit depth buffer. There is no
 fixed-point field. The enable is not in the packet: it is bit 28 of the pixel-pipe mode word, set by the driver when depth test
-is on, an offset enable is on and the factor or units is non-zero ([polygon offset](#polygon-offset)). Software expectation for the
-packet. **Unknown:** the engine's slope measure (the larger of the two partial derivatives, as the host path uses, or another),
+is on, an offset enable is on and the factor or units is non-zero ([polygon offset](#polygon-offset)). Established for the
+packet (`__glCoPassPolygonOffset` read in full). **Unknown:** the engine's slope measure (the larger of the two partial derivatives, as the host path uses, or another),
 the number format and rounding of the sum, the clamp and the sign with a reversed depth range. Inferred reading: add
 `m * word 1 + word 2` to window depth. Would be settled by a published coplanar-decal screenshot or depth read-back, or the
 engine's specification.
@@ -56,7 +56,7 @@ engine's specification ([occlusion page](../../software/windows/opengl-occlusion
 
 The driver transforms and clips on the host and also has a path that leaves the transform to the engine. Which one runs
 is decided per `glBegin`, and the lighting path is decided per validation. The flags are also read outside `___glcoim_Begin` (`computeDoBits`, `CoExecuteDlist`, `__glCoDlistExecutePackets` read `+0x2d583` and `+0x2d960`), so the decision is not only per `glBegin`: a compiled list is replayed with its own. Everything in this section about the
-decision is **software expectation** (the routines named were read in disassembly); what the engine does on each path is
+decision is **inferred** from routines read in disassembly (**established** where a routine is marked read in full); what the engine does on each path is
 **unknown**.
 
 **Transform: engine or host.** `___glcoim_Begin@0x6904319e` sets the draw flags word (`gc+0x2dbb0` (`xformmodeReg`), sent as
@@ -81,7 +81,7 @@ and frustum-clips on the host. The mask bit `0x400` is set (with `0x40`, as `mas
 (`__glCoFillStippledTriangle`) and two-sided processing (`__glCoFillFrontBackTriangle`); `__glCoPickPointProcs` sets
 `0xc40` or `0x440` for points the same way. In feedback and selection mode every mask is `0x40`.
 
-**Display lists take the engine transform after a bounding-box test.** Software expectation (`CoExecuteDlist@0x69033758` and `__glCoDlistExecutePackets@0x6906227a` read in full;
+**Display lists take the engine transform after a bounding-box test.** Established (`CoExecuteDlist@0x69033758` and `__glCoDlistExecutePackets@0x6906227a` read in full;
 the readings marked inferred are about what the test's inputs are). `__glCoDlistExecutePackets` sends draw flags `0xc0000000` and replays the list's recorded
 object-space packets only when `noNeedToClip` (`gc+0x2d960`, any bit) and `gc+0x2d583` are nonzero, the list has recorded packets and a run of state checks pass; otherwise it
 returns 0 and `CoExecuteDlist` interprets the list on the host (`__glDoInterpret`), which clips. For a list whose flags bit 0 is set (inferred: the list has a bounding box, the eight `corner` entries of its
@@ -115,15 +115,14 @@ clips when it transforms is not read; the hint above is the application's promis
      linear and quadratic attenuation are both zero (the light record's `constantAttenuation`, `linearAttenuation` and
      `quadraticAttenuation`, `+0xf0`, `+0xf4` and `+0xf8` of the vendor's `__GLlightSourceMachineRec`, are the stores
      `___glcoim_Lightfv` makes for `GL_CONSTANT_ATTENUATION`, `GL_LINEAR_ATTENUATION` and `GL_QUADRATIC_ATTENUATION`; the
-     structure is the one the program database declares, so this is no longer an inferred base).
+     structure is the one the program database declares).
 3. A material or scene colour outside 0 to 1 also puts the colour on the host. `light.cOutOfRange` (`gc+0x2d5a8`) holds one flag per
    colour parameter: `ApplyParameterF2` sets bit `n` for the front side's ambient (0), diffuse (1), specular (2) and emission (3), shifted
    up by 4 for the back side, through `IsColorOutOfRange` (which tests the red, green and blue components against 0 and 1), and
    `___glcoim_LightModelfv` and `___glcoim_LightModeliv` set `0x100` for the light-model ambient. When any bit of `0x199` (front and back ambient, front and back
    emission, light-model ambient) is set and lighting is on, `__glCoEnableLighting` and `__glCoValidateLighting` call `LoadLightPath`
    with the host flag, which clears bit 23 of the lighting mode word, and `light.calcColor` (`gc+0x2d608`) becomes `__glCoCalcRGBColor`
-   (the host computes the lit colour per vertex). An earlier version called `gc+0x2d5a8` the tracked-material mask and tied the rule to
-   colour-material tracking; the vendor's name and the two setters say otherwise.
+   (the host computes the lit colour per vertex).
 4. With the engine path, the per-vertex helper in `gc+0x2d608` is picked from a table by a small index: 2 for a host
    flag, 1 for local lights, 4 for `+0x3d80` bit 28 (index 1 `__glCoCalcLightVectors`, 2 `__glCoCalcExtraColor`, 4
    `__glCoCalcSpecColor`, every combination `__glCoCalcAllCases`, 0 a no-op; `sgcoicd.dll@0x690f390c`). These produce the extra per-vertex packets the engine needs:
@@ -135,7 +134,7 @@ clips when it transforms is not read; the hint above is the application's promis
    `0x20` (`+0x3d80` bit 3); fog `0x40` (`+0x3d80` bit 13, RGB mode); `0x80` calls the colour-material helper when colour
    material is enabled with lighting.
 
-**Texture coordinates: always the host's. Software expectation** (`__glCoPickCalcTextureProcs@0x6901f31a` and
+**Texture coordinates: always the host's. Established** (`__glCoPickCalcTextureProcs@0x6901f31a` and
 `__glCoPickPhase1Procs@0x6903572a` read in full; every reference to the flag's offset listed). `GLCOSIMFORCECHIPTEXXFORM`
 lands in `modes.forceChipTexXForm` (`gc+0x2d584`) and `GetBoardInfo` is the only routine that touches that byte: there
 is no branch on it, so there is no engine rule to find. `__glCoPickCalcTextureProcs` chooses a host routine for the
@@ -144,7 +143,7 @@ generation modes (`gc+0x1d0c` (`gc.state.texture.set[0].s.mode`), `gc+0x1d30` (`
 `0x10` when the six plane components it tests are all zero), object-linear `__glCalcObjectLinear` (flag 2), sphere map
 `__glCalcSphereMap` (flag 4 or 8 by bit 2 of `gc+0x2a24` (`gc.constants.cpuFlags`), after `__glValidateTexGenModelView`); any other mix with
 generation on picks `__glCalcMixedTexture` (flag 8); none picks `__glCalcTexture`, or a no-op when the
-texture matrix's type (`gc.transform.texture[0]`, `matrix.matrixType`) is 4; an earlier reading called that the bound texture's kind field.
+texture matrix's type (`gc.transform.texture[0]`, `matrix.matrixType`) is 4.
 Flag `0x20` is added when the type is not 4 and the texture matrix flag
 `vertex.enableTexMatrix` (`gc+0x2d96e`) is clear. The flags go to `texture.controlWord` (`gc+0x2da78`), which the four
 code generators (`GenerateValidate`, `GenerateCalcTexture` and their Pentium III versions) read to emit x86 code for
@@ -158,7 +157,7 @@ attribute-need words. From the enables it sets the polygon-offset bits of `gc+0x
 offset factor or units is non-zero), the lighting and fog needs, and in `gc+0x3430` (`gc.vertex.needs`), `+0x3434` and `+0x3438` (the two-dword `gc.vertex.faceNeeds`) the coordinate
 sets the host must produce (eye coordinates `8` for eye-linear or sphere-map generation, local lights, a local viewer or
 clip planes; the normal `4` for lighting and sphere map; `0x80` for texturing), which it copies to the vertex needs
-`gc+0x2d918` (`vertex.needs`), `+0x2d948` and `+0x2d94c` (`vertex.faceNeeds`), from the soft-lighting variants when `modes.softLighting` is set. Software expectation.
+`gc+0x2d918` (`vertex.needs`), `+0x2d948` and `+0x2d94c` (`vertex.faceNeeds`), from the soft-lighting variants when `modes.softLighting` is set. Established (the routine is read in full, above).
 
 **Display lists and arrays.** `__glCoPickVertexProcs@0x6902e4ba` does not choose the engine or host path. In feedback
 mode it installs the colour-save routines; otherwise it indexes two tables (by lighting, colour-material and
@@ -177,7 +176,7 @@ recorded vertex packets (`__glCoDlistExecutePackets`, read in full).
 
 - The three coordinate modes in bits 31:30 of the flags word are, from which vertex words the packet routine copies:
   `01` words 0 to 3 of the vertex record, `10` words 8 to 11, `00` the window x, y, z and the context's w; `11` reads as
-  `01`. Which are object, eye and clip coordinates is inferred from the order the driver computes them in.
+  `01`. The vendor's record members at those offsets are `obj`, `clip` and `window`; that the engine treats the sets as object, clip and window coordinates is inferred from those names and the flag names.
 
 ## Primitive mode word
 
@@ -188,7 +187,7 @@ routine, from the fill routines and, in the miniport, from `CoCopyRect`. Fields,
 |---|---|---|
 | 31:29 | primitive type: 1 lines, 2 line strip and line loop, 3 triangles, 4 triangle strip and quad strip, 5 triangle fan, polygon and quads | the constants OR-ed in by `__glCoBeginLines`, `BeginLStrip`, `BeginLLoop`, `BeginTriangles`, `BeginTStrip`, `BeginQStrip`, `BeginTFan`, `BeginPolygon`, `RestartDispatchQuads` |
 | 14:13 | cull: `01` cull front faces (bit 13), `10` cull back faces (bit 14), `11` both | `__glCoPassCullFace` (GL front `0x404`, back `0x405`, front and back `0x408`) |
-| 26:15 (lines) | line width, 12 bits; the anti-aliased form ORs `0x3000` into the field | `__glCoPickLineProcs` |
+| 26:15 (lines) | line width, 12 bits; the anti-aliased form ORs `0x3000` into the field. That value does not fit 12 bits; [packet-set.md](packet-set.md#the-vendors-register-word-types) puts the anti-aliased flag at bit 28, so the OR is probably applied after the shift by 15 (`0x3000 << 15` is bits 28:27). Unverified | `__glCoPickLineProcs` |
 | 15, 11 (points) | a point is `(0x10 or aa) * 0x800`: bit 15 set, bit 11 for anti-aliased | `__glCoRenderPoint` |
 
 The line and triangle mode words are different context words (`+0x2dba4` and `+0x2dba8`) with the same layout; the
@@ -196,7 +195,7 @@ driver keeps the last value it sent and does not resend an unchanged word. Other
 Polygon modes (point or line instead of fill) are generated into the handlers (`__glCoGeneratePolygonMode`); not read.
 
 Quads are sent as fans of four (type 5), quad strips and triangle strips as strips (type 4), polygons as fans
-(software expectation as what the driver sends). What the engine does with the types is unknown; the white paper's "connected
+(inferred, from the type constants the `__glCoBegin*` routines write). What the engine does with the types is unknown; the white paper's "connected
 line and triangle mesh interface" is agreement, not the meaning. The driver calls the same vertex-send routine for every primitive; only the mode word and
 the number of vertices differ.
 
@@ -225,7 +224,7 @@ Two ports, `0x18a33060` (`A` = `0x0c5`) and `0x18c33060` (`A` = `0x0c6`), each w
    carries only x and y and is used for a two-component vertex when z is not needed (the engine transforms it, or no
    depth test uses it); port B carries x, y and z. The display driver and the miniport's copy use port A only, with
    instance 8 for the texture coordinate (`CoCopyRect` sends four dwords per vertex: x, y, then s and t equal to x and
-   y). Software expectation as the driver's rule; what the engine does with the missing z, and with w, is unknown.
+   y). Established as the driver's rule; what the engine does with the missing z, and with w, is unknown.
 4. A four-component vertex (clip-word bits 19:18 both set) sent while bit 30 of the draw flags is set is the one case
    where the routine changes the coordinate set: it clears bit 30, sends `0x00210020` with the new flags, sends the vertex
    from the other coordinate words, then sets bit 30 again and resends the flags at the end
@@ -249,8 +248,8 @@ order; `vFillSolid` sends the fill colour to `0x18e84020`, `0xa0000000` to the p
   the six words with every vertex through the attribute-mask routine (bit 3).
 - Materials are eight blocks, one per colour and side (front and back) (table in [packet-set.md](packet-set.md)):
   `ChangeMaterial*` send the single block, `__glCoValidateMaterial` sends all that changed. With colour-material
-  tracking the driver sends the current colour and a `0x06c6d081` or `0x07a74081` form; the flag's meaning is not
-  known.
+  tracking the driver sends the current colour and a `0x06c6d081` or `0x07a74081` form; the flag is inferred to
+  make the colour also the ambient colour ([opengl-triangle-path.md](../../software/windows/opengl-triangle-path.md#lighting-words)).
 - The scene ambient and a mode word (`0x05461060`, `0x05260020`) come from `LoadLightPath`. The mode word carries
   bit 31 from a lighting-model byte.
 
@@ -266,7 +265,7 @@ The two buffer descriptors are read-modify-write words kept in the context and s
 bits of the first dword of the buffer's record (the record that `CREATE_BUFFER` and `BIND_BUFFERS` set up), the other
 bits are preserved. `__glCoInitRGB` clears bits 18:0 and sets the format field in bits 30:25 from the context's bits
 per colour component (`gc+0x2460` (`gc.modes.redBits`)): 4 gives `0b001101`, 5 gives `0b001001`, 8 gives `0b010010`. What the driver does with the
-field is software expectation: `__glCoClearBuffers` reads `(descriptor >> 25) & 3` and branches on 0 (byte colour index), 1
+field is inferred: `__glCoClearBuffers` reads `(descriptor >> 25) & 3` and branches on 0 (byte colour index), 1
 (16-bit) and 2 (32-bit, per-byte write masks), which is why this page calls bits 26:25 a size class (1 for 4-4-4-4 and
 5-5-5-1, 2 for 8-8-8-8) and bits 30:27 the layout. What the engine reads from the field is unknown; the white paper's 8-,
 16- and 32-bit colour formats are agreement.
@@ -278,7 +277,7 @@ buffer and to `110` for 24 bits, and `__glCoClearBuffers` reads `(descriptor >> 
 white paper says 16-bit floating point and 24-bit fixed point depth, with 8-bit stencil; the driver's sizes (16 and 24)
 match it, but what the engine reads from the field is unknown. Stencil is in the same 32-bit word as 24-bit depth (depth in the
 low three bytes, stencil in the top byte), and the 16-bit depth word is a floating-point code that the driver decodes with a
-table: both are software expectation from the clear, transfer and read-back routines in
+table: both are inferred from the clear, transfer and read-back routines in
 [opengl-depth-stencil-fog.md](../../software/windows/opengl-depth-stencil-fog.md).
 
 Depth test (`0x936ae020`: function in 31:29), stencil (`0x938af040`), alpha test, blend, logic operation, colour mask
@@ -298,7 +297,7 @@ and fog colour are per-state registers; their layouts are in [packet-set.md](pac
 
 ## Function and operand encodings
 
-Every word below is the payload the named setter writes, read whole in disassembly (`sgcoicd.dll` 5.2.4): **software expectation**
+Every word below is the payload the named setter writes, read whole in disassembly (`sgcoicd.dll` 5.2.4): **established**
 for what is written. What the hardware does with each code is **inferred**: the codes sit in the fields the vendor's types
 declare and the GL meaning is the driver's. Bit positions are in [packet-set.md](packet-set.md#the-vendors-register-word-types).
 
@@ -376,7 +375,7 @@ OpenGL 1.2.1 section 3.5.5 (offset `o = m * factor + r * units`, `m` the maximum
 resolvable depth difference of the implementation, `o` added to window depth in the range 0 to 1, then clamped to that range).
 
 **The packet** (`0x932ac040`, register `0x499`, two payload words; `__glCoPassPolygonOffset@0x69024398`, read in full).
-Software expectation.
+Established.
 
 | Word | Content |
 |---|---|
@@ -387,16 +386,16 @@ Software expectation.
 loads 2.0, converts the depth bit count `gc+0x2498` and calls the C library's `_CIpow`, then divides 1.0 by it,
 `@0x6902d05c`..`@0x6902d06a`). So `r` is 2^-16 for a 16-bit depth buffer and 2^-24 for a 24-bit one, in units of window depth in
 0 to 1. The 16-bit depth word is a floating-point code ([opengl-depth-stencil-fog.md](../../software/windows/opengl-depth-stencil-fog.md)),
-so one step of it is not 2^-16 everywhere; the driver uses that one constant regardless. Software expectation for the driver; the
-reading that the constant is a deliberate stand-in is inferred.
+so one step of it is not 2^-16 everywhere; the driver uses that one constant regardless. Inferred for the driver (only the instructions cited were read); the
+reading that the constant is a deliberate stand-in is inferred too.
 `glPolygonOffsetEXT` (`__glcoim_PolygonOffsetEXT@0x6902a8fa`) stores its bias divided by `r` as the units, so the packet's word 2
 is the bias again. `glPolygonOffset` (`__glcoim_PolygonOffset@0x6902a8a2`) stores both arguments as given. Both then send the packet
 at once, as do `__glCoUpdateHardwareState@0x6901918a` (called from `MakeCurrentRead@0x69019f84`) and
 `__glcoim_PopAttrib@0x6902ab1a`, so the packet appears in every run, not only in those that call `glPolygonOffset`. In a default context both words are the GL initial values, zero; inferred (the
 initial store was not traced).
 
-**When the mode word's bit 28 (the vendor's `enDepthOffset`) is set.** Software expectation (`__glCoPickPhase1Procs@0x6903572a`,
-`@0x69035949`..`@0x690359e5`, the depth test check at its start and the three enables from `@0x69035965`; `__glCoPickTriangleProcs@0x69034f4e`, `@0x6903517b`..`@0x690351a2`), all of these together:
+**When the mode word's bit 28 (the vendor's `enDepthOffset`) is set.** Established for the enable test (`__glCoPickPhase1Procs@0x6903572a`,
+`@0x69035949`..`@0x690359e5`, the depth test check at its start and the three enables from `@0x69035965`, read in full above); inferred for the bit's set and clear in `__glCoPickTriangleProcs@0x69034f4e` (`@0x6903517b`..`@0x690351a2`, the instructions cited). All of these together:
 
 1. depth test is enabled and the context has a hardware depth buffer (`+0x245d`);
 2. at least one of `GL_POLYGON_OFFSET_POINT`, `_LINE`, `_FILL` is enabled (enable-word bits 18, 19, 20,
@@ -414,9 +413,9 @@ zero units, or no enable, never sets it, which agrees with logs that show the pa
 `__glCoRenderGenericTriangle@0x69024d04` and bit 28 stays clear. That routine reads which of the three offset flags applies to the
 face's polygon mode, computes `m` as the larger of `|dz/dx|` and `|dz/dy|` from the three window vertices (GL's equation 3.6),
 and adds `m * factor + r * units` to the window depth of all three vertices (the float at vertex `+0x48`), draws, and restores the
-vertices (`@0x690250b8`..`@0x69025112`, disassembly-read). Software expectation. The offset is in window depth floats before any encoding.
+vertices (`@0x690250b8`..`@0x69025112`, disassembly-read). Inferred. The offset is in window depth floats before any encoding.
 
-The words were re-read in all three OpenGL driver builds, with the `r` computation, in [the dither, 4:4:4:4 and polygon offset page](../../software/windows/opengl-dither-4444-polygon-offset.md#3-polygon-offset): the product in word 2 is formed in single precision and `r` exists only for a context with a hardware depth buffer.
+The words are the same in all three OpenGL driver builds, with the `r` computation, in [the dither, 4:4:4:4 and polygon offset page](../../software/windows/opengl-dither-4444-polygon-offset.md#3-polygon-offset): the product in word 2 is formed in single precision and `r` exists only for a context with a hardware depth buffer.
 
 **What the engine does with the packet and the bit: inferred and unknown.**
 
@@ -445,11 +444,11 @@ pixel's x and y only; disabled means truncation; initially enabled; appendix A.4
 |---|---|
 | Pixel-pipe mode word bit 25 is `GL_DITHER` and nothing else: `__glCoEnableDither@0x6902c9ba` sets it (`or byte [gc+0x2db9f], 2` at `@0x6902c9c6`) or clears it (`and ... 0xfd` at `@0x6902c9cf`) from enable-word bit 3 (enable `0xbd0` in `__glcoim_Enable@0x6902b31a` and `__glcoim_Disable@0x6902bc64`), reads no colour format, depth, blend or alpha state, and sends the word only if it differs from the last one sent and the context's phase word at `gc+0x2448` is not 2 (its meaning was not traced) | established (read in full) |
 | No other emitted packet carries a dither pattern, seed, matrix or rounding control; the 52 header values the driver emits were classified and none is dither state | established for the driver |
-| The driver sets the bit the same way for every colour buffer kind it lists: 8:8:8:8 (32 bits), 5:5:5 (the 15-bit kind, no alpha), 4:4:4:4 (12 bits) and 8-bit colour index, and for every primitive type | software expectation ([formats](../../software/windows/opengl-swap-points-formats-faces.md#the-display-drivers-pixel-format-list-escape-0x5d-and-the-accumulation-buffer)) |
-| The word's other stages are independent bits. Blend is bit 23, logic operation 24, alpha test 22, colour write mask 26 and 27, fog 21; none of those setters touches bit 25, so a draw can carry dither together with any of them | software expectation |
-| Pixel transfers and copies that draw through the texture path to a colour buffer keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)). A host-to-tile transfer whose destination is a texture level builds the word from 0 (`0xc0000`, plus bit 20 with the colour matrix), so a texture upload is never dithered ([the page](../../software/windows/opengl-dither-4444-polygon-offset.md#1-dither)) | software expectation |
-| The driver's own span stores (points drawn pixel by pixel) set the mode word to `word & 0x4000000`, which turns bit 25 off, and dither on the host with a generic 4 by 4 ordered table ([opengl-swap-points-formats-faces.md](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern)) | software expectation; the table is generic code and says nothing of the engine |
-| SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)); the datasheet (page 2, section "COBALT GRAPHICS CHIPSET") lists "Dithering for 4-, 5-bit RGB components" and the product guide (page 12, specifications) lists "Dithering for 4- and 5-bit RGB components" | established as the published statements (the white paper's wording re-read for this page): the engine dithers 4-bit and 5-bit colour components. That these are the 12-bit (4:4:4:4) and 15-bit (5:5:5) formats is inferred: they are the only colour formats the driver lists with components under 8 bits |
+| The driver sets the bit the same way for every colour buffer kind it lists: 8:8:8:8 (32 bits), 5:5:5 (the 15-bit kind, no alpha), 4:4:4:4 (12 bits) and 8-bit colour index, and for every primitive type | established (it follows from the setter in the first row, which reads no format; [formats](../../software/windows/opengl-swap-points-formats-faces.md#the-display-drivers-pixel-format-list-escape-0x5d-and-the-accumulation-buffer) lists the kinds) |
+| The word's other stages are independent bits. Blend is bit 23, logic operation 24, alpha test 22, colour write mask 26 and 27, fog 21; none of those setters touches bit 25, so a draw can carry dither together with any of them | inferred |
+| Pixel transfers and copies that draw through the texture path to a colour buffer keep bits 31:21 of the current mode word, bit 25 included, so a `glDrawPixels` draws with whatever dither state the context has ([opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)). A host-to-tile transfer whose destination is a texture level builds the word from 0 (`0xc0000`, plus bit 20 with the colour matrix), so a texture upload is never dithered ([the page](../../software/windows/opengl-dither-4444-polygon-offset.md#1-dither)) | inferred |
+| The driver's own span stores (points drawn pixel by pixel) set the mode word to `word & 0x4000000`, which turns bit 25 off, and dither on the host with a generic 4 by 4 ordered table ([opengl-swap-points-formats-faces.md](../../software/windows/opengl-swap-points-formats-faces.md#host-span-stores-and-the-dither-pattern)) | inferred; the table is generic code and says nothing of the engine |
+| SGI's white paper lists "dithering for 5-bit RGB components" among the rasterisation features (page 3, [board-data.md](board-data.md#the-white-paper)); the datasheet (page 2, section "COBALT GRAPHICS CHIPSET") lists "Dithering for 4-, 5-bit RGB components" and the product guide (page 12, specifications) lists "Dithering for 4- and 5-bit RGB components" | established as the published statements (the white paper's wording): the engine dithers 4-bit and 5-bit colour components. That these are the 12-bit (4:4:4:4) and 15-bit (5:5:5) formats is inferred: they are the only colour formats the driver lists with components under 8 bits |
 | The engine leaves a 32-bit (8-bit component) buffer undithered | inferred only from the three feature lists above, which name 4- and 5-bit components and nothing wider; no shipped software separates the formats (the driver sets the bit at 32 bits too) |
 | Whether alpha is dithered | unknown: the feature lists name RGB components only |
 | Matrix size, entries, which low bits of each channel are added or dropped, whether the pattern depends on x and y only, any seed or per-frame change, and rounding when dither is off | unknown |
@@ -474,7 +473,7 @@ truncate; document the choice as an approximation.
 ## Viewport and coordinate conventions
 
 What the driver sends for the viewport (`__glCoSetViewMatrix@0x69018dfa`, `UpdateViewport@0x690198ee`, both read in full)
-fixes the coordinate space it expects. Software expectation as what is written; the engine's reading is inferred.
+fixes the coordinate space it expects. Established as what is written; the engine's reading is inferred.
 
 - The six words of `0x0362a0c0` are x scale, y scale, z scale, x offset, y offset, z offset. The x scale is half the
   viewport width, the y scale is the negative of half the height (the engine's y runs down the screen: the driver flips it
@@ -520,15 +519,14 @@ hardware rectangle clear, `0x99ce00a0` (and `0x9e7200a0`, a second register bank
 4. the minimum corner as `y << 16 | tile column`;
 5. the maximum corner, same form.
 
-That is the order both builders write and the vendor's `CoClearModeReg` declares (descriptor, mask, value, start, end); an earlier
-reading of this list had the value first. The second bank (`0x9e7200a0`) is chosen by the context's `fastClear` byte
+That is the order both builders write and the vendor's `CoClearModeReg` declares (descriptor, mask, value, start, end). The second bank (`0x9e7200a0`) is chosen by the context's `fastClear` byte
 (`gc+0x2e2cc` (`fastClear`)), not by a second buffer.
 
 The rectangle is in units of 32-byte memory rows: 32 pixels per column at 8 bits, 16 at 16 bits and 8 at 32 bits
 (`coClearBuffers`, the part that builds the packets, and the miniport's `CoClearRect`, read in full). A rectangle that does not start or end on a
 column boundary is split into a left edge, a middle and a right edge, and the edge packets carry a partial mask:
 `-1 << (pixels * bits)` on the left, `-1 >> ...` on the right, where a pixel is 1, 2 or 4 mask bits. The driver's unit and mask
-width are software expectation from the two routines: 32-byte rows, and the mask carries one bit per byte of the row. What the
+width are established from the two routines: 32-byte rows, and the mask carries one bit per byte of the row. What the
 engine does with the mask and the unit is unknown; the white paper's 288-bit main memory bus and its "clear operations at
 full memory bandwidth" are agreement, not the meaning.
 
@@ -549,9 +547,7 @@ full memory bandwidth" are agreement, not the meaning.
   [opengl-texture-levels.md](../../software/windows/opengl-texture-levels.md#question-5-texel-order-inside-a-tile-and-tile-order-in-a-level)),
   and, only when a global that
   defaults to 0 is set (`vhdlLoadTextures`), through the packet `0x9ed380e0` (`coVhdlTexImage`), whose name says VHDL: a
-  simulation hook with three caller words, a pixel count, the width and the corner pair. Read in full. An earlier version of
-  this page said the images are stored by the CPU and the engine packet is a hook only; the first half was wrong (the
-  transfer route is the default). The white paper's "memory management hardware for allocation of graphics buffers in
+  simulation hook with three caller words, a pixel count, the width and the corner pair. Read in full. The white paper's "memory management hardware for allocation of graphics buffers in
   system memory" and the miniport's translation table are the allocation side.
 - **Texture level lifecycle.** `__glCoCreateTexLevel` computes the level's size (`coComputeTexLevelSize`), asks for
   pages, and, if the texture is currently bound, writes `0x97400020` with payload 0 before freeing the old pages.
@@ -578,11 +574,11 @@ full memory bandwidth" are agreement, not the meaning.
 ## Unknown, with the route
 
 - What the engine does with the attribute-presence mask in the vertex header, and with a port A vertex that has no z.
-  The drivers' side is read ([packet-set.md](packet-set.md#instance-bits-per-block)); the engine's side has no source.
+  The drivers' side is read ([packet-set.md](packet-set.md#instance-bits-per-block)); no shipped software or published source depends on the engine's side. Would be settled by the Cobalt engine specification, which is not published.
   The per-mode table of which words a port A and a port B vertex carry, the viewport and origin arithmetic and the
   lighting words are in [opengl-triangle-path.md](../../software/windows/opengl-triangle-path.md).
 - What the flush marker does, and what the engine does with every field the vendor's types name but no routine sets
-  (mode-word bits 12:0 are declared reserved).
+  (mode-word bits 12:0 are declared reserved). No shipped software depends on either; [packet-set.md](packet-set.md#engine-register-file-class-10) records why the marker's meaning is unknown (the miniport never touches its register). Would be settled by the Cobalt engine specification.
 
 ## What must be exact and what may be approximated
 
@@ -590,12 +586,12 @@ For a model of the engine that runs the shipped OpenGL driver and display driver
 
 | Item | Class | Why | Grade |
 |---|---|---|---|
-| Header decoding: class, `A`, `B`, count, instance; vertex port word order and the attribute-presence mask | exact | every packet the drivers write is parsed by these | software expectation (writers), inferred (engine) |
-| Descriptor and translation-table words, tile geometry of levels and buffers, class-11 table loads | exact | the drivers allocate memory by them and the kernel driver reads the packet pool through them | software expectation, inferred |
-| Format words: type, depth and id of colour, depth and texture buffers; the colour byte order (red in the top byte at 32 bits) | exact | the display driver writes the screen through them | software expectation, inferred |
-| Link words, chain packets, serial numbers, stop interrupts, the context-switch handshake | exact | [graphics-engine.md](graphics-engine.md) | software expectation, inferred |
-| Comparison, blend, logic-operation, stencil and cull codes and the occlusion control bits | exact | GL state the drivers rely on; the codes are in the tables above | software expectation, inferred |
-| Texture filter, wrap, environment and level-of-detail codes, GL-format-to-type mapping, linear-source uploads | exact | [textures.md](textures.md) | software expectation, inferred |
+| Header decoding: class, `A`, `B`, count, instance; vertex port word order and the attribute-presence mask | exact | every packet the drivers write is parsed by these | established (what the drivers write), inferred (engine) |
+| Descriptor and translation-table words, tile geometry of levels and buffers, class-11 table loads | exact | the drivers allocate memory by them and the kernel driver reads the packet pool through them | established (what the drivers write), inferred (engine) |
+| Format words: type, depth and id of colour, depth and texture buffers; the colour byte order (red in the top byte at 32 bits) | exact | the display driver writes the screen through them | established (what the drivers write), inferred (engine) |
+| Link words, chain packets, serial numbers, stop interrupts, the context-switch handshake | exact | [graphics-engine.md](graphics-engine.md) | established (what the drivers write), inferred (engine) |
+| Comparison, blend, logic-operation, stencil and cull codes and the occlusion control bits | exact | GL state the drivers rely on; the codes are in the tables above | established (what the setters write), inferred (engine) |
+| Texture filter, wrap, environment and level-of-detail codes, GL-format-to-type mapping, linear-source uploads | exact | [textures.md](textures.md) | inferred (what the drivers write, as [textures.md](textures.md) grades each code), inferred (engine) |
 | Rectangle clear and copy with the valid mask, the stipple and styled-line repeat words | exact | the 2D paths of the display driver | see [2d-blit-video.md](2d-blit-video.md) |
 | Coverage and fill convention, 1/64 pixel rounding, attribute interpolation precision | approximable | no shipped routine reads a pixel back to depend on them; an exact-pixel guest check would | unknown |
 | Filter arithmetic, level selection, blend rounding, dither, perspective correction | approximable | same | unknown |

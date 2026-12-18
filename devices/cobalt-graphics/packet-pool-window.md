@@ -18,7 +18,7 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
   table at 1 MiB per entry. A second window at `0xc0000000` + the same offset (the "flush view") must reach the same
   bytes. Inferred (the drivers are the only witness; no document describes the decode).
 - **Remaps per frame.** None by the CPU-side drivers. The pool's table entries are written at start-up and, at most 16 times in
-  all, when the pool grows. Inferred (a whole-file scan for stores into the table and descriptor windows, listed below; not every helper's arguments were traced).
+  all, when the pool grows; the screen buffer's entries are written once per mode set. Inferred (a whole-file scan for stores into the table and descriptor windows, listed below; not every helper's arguments were traced).
 - **Plain RAM-backed window.** Sufficient for every ordering the driver depends on, if both views alias the same bytes and
   the owner-bit store is made visible after the stores before it. Inferred, with the conditions in
   [the last section](#what-a-plain-ram-backed-window-has-to-provide).
@@ -40,7 +40,7 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
 
 ## Where the pool lives
 
-**The pool is bank 0 of the bank list, up to 16 MiB. Software expectation** (`pCoInitializePacketPool`, `sgcomp.sys@0x14fd8`, read
+**The pool is bank 0 of the bank list, up to 16 MiB. Established** (`pCoInitializePacketPool`, `sgcomp.sys@0x14fd8`, read
 in full). The miniport reads the bank list from the registry at attach ([nt-software.md](nt-software.md#memory-banks-the-uma-carve-out);
 the HAL builds it from the loader's type `0x16` descriptors, which the PROM carves from RAM in 4 MiB-aligned pieces:
 [boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md#memory-controller-and-graphics-memory)).
@@ -58,9 +58,9 @@ It then:
 
 `CoInitHw` (`@0x16950`) then loads all 16 entries of the tile list into table entries 0 to 15 (the pool record's count is 16, set at
 `@0x15121`; entries past the bank's own tiles repeat its first frame) and descriptor 0, and writes the idle start word `0xfffff040`. A pool tile is therefore a contiguous 1 MiB piece of the bank, and for a bank of 16 MiB or more
-the pool is one contiguous RAM range. Software expectation (the stores).
+the pool is one contiguous RAM range. Established (the stores, read in full above).
 
-**The pool grows by tiles. Software expectation** (`@0x153f8`, read in full). While the tile count is below 16 it asks the tile
+**The pool grows by tiles. Established** (`@0x153f8`, read in full). While the tile count is below 16 it asks the tile
 allocator (`@0x1ad52`) for one more 256-page tile, stores its frame number in the tile list and in table entry
 `count` (`@0x15455`), and zeroes the tile through the window (`@0x1545c`..`0x1546d`). Tiles added this way come from the
 allocator, not from bank 0, so a pool larger than its bank is **not** one RAM range; a reader of the pool has to follow the table
@@ -80,8 +80,9 @@ type 2 and, if that returns null, type 0. Type 2 is `MmWriteCombined` and 0 is `
 `0x80000000 | id << 24` ([engine page](graphics-engine.md#cpu-aperture-windows-at-0x80000000)), so these are descriptor ids 0, 2, 5
 and 7.
 
-**Correction.** The engine page and the [driver-floor page](framebuffer-driver-floor.md) give the fourth window as
-`0x86000000` (id 6). That is the April 1999 build (`sgcomp.sys` `@0x15481`). Both 5.2.4 builds map `0x87000000`
+**The fourth window differs by build.** The April 1999 build maps `0x86000000` (id 6, the overlay's back buffer;
+`sgcomp.sys` `@0x15481`), which is what the [engine page](graphics-engine.md#cpu-aperture-windows-at-0x80000000) and the
+[driver-floor page](framebuffer-driver-floor.md) list. Both 5.2.4 builds map `0x87000000`
 (Windows 2000 `@0x15278`, NT 4.0 `@0x15a52`), the stereo right-eye front buffer's id in the display driver's table
 ([2d-blit-video.md](2d-blit-video.md)), and no 5.2.4 build maps id 6. Established (the immediates, three builds).
 
@@ -136,7 +137,7 @@ Unknown.
 
 `DispatchCurrentPkt` (`sgcoicd.dll@0x6901bb6f`) and the texture-bind dispatcher
 ([vertex stream](../../software/windows/w2k-icd-vertex-stream.md#why-a-texture-bind-closes-a-node)), both read in full, hand a
-node over this way. The display-list compiler's closer was not read in the Windows 2000 build. Software expectation.
+node over this way. Established for those two; the display-list compiler's closer was not read in the Windows 2000 build.
 
 1. Before the close, the drawing code has stored the packet dwords through the node view at the write pointer
    `gc+0x2e29c`, which it keeps in memory and reloads for each store. The closer's own first store is step 2.
@@ -144,7 +145,7 @@ node over this way. The display-list compiler's closer was not read in the Windo
 3. Stores the chain packet: header `0x97000040`, a dword with the next node's position and serial bits 19:12 plus `0x800`,
    a dword with this node's position and serial bits 11:0.
 4. Pads with zero dwords to a 32-byte boundary.
-5. Stores the link word (next position `<< 12`, 9-bit size, request bits 2:1, owner bit 1) at node dword 2 through the node view,
+5. Stores the link word (next position `<< 12`, 9-bit size, request bits 2:1, owner bit (bit 0) set) at node dword 2 through the node view,
    then the serial at dword 3.
 6. Stores the same link word through the flush view at node dword 0. This is the last store to the node: the owner bit.
 7. Only after that, if the previous node asked for an interrupt, calls the kick escape.
@@ -156,7 +157,7 @@ the owner bit (step 6). Why SGI used a second view is not stated; the likely rea
 the node view have no ordering against each other or against a later access, and a store through a differently typed mapping
 is the cheap way to publish them. Inferred.
 
-**Reads. Software expectation.** The ICD reads node dword 0 through the node view to test the owner bit (the waits, see
+**Reads. Inferred.** The ICD reads node dword 0 through the node view to test the owner bit (the waits, see
 [the wait page](../../software/windows/w2k-icd-packet-wait.md)) and bit 31 of it when an occlusion tag is set
 ([engine-readbacks.md](../../software/windows/engine-readbacks.md#1-the-packet-nodes-first-dword)). It never reads
 back packet data it wrote. The engine is expected to clear the owner bit only when it has finished reading the node,
@@ -182,25 +183,29 @@ Inferred, because the engine side of the windows is undocumented; what the drive
    is 2, `pktIdleCount`) or a later kick to pick them up; an engine that stops at the first not-ready node and is never
    restarted would stall the ICD's wait. Inferred from the kick rules in [the engine page](graphics-engine.md#link-word-flags-what-the-software-expects-of-the-engine).
 
-**`0xc0000020` is inside the flush window. Inferred.** The miniport maps 4 bytes at physical `0xc0000020` after the display
+**`0xc0000020` lies inside the flush window. Inferred.** The miniport maps 4 bytes at physical `0xc0000020` after the display
 back end's ID check and hands the address to the display driver as `FlushKvAddr` ([overview](README.md#physical-map-graphics-related-windows-only)).
-Offset `0x20` of the `0xc0000000` window is pool position 1, and the name says flush. A read of
-an uncached location after write-combined stores is the usual way to push the stores out; no routine read uses the
-address, so this is a reading of the name and the address, not of any access.
+Offset `0x20` of the `0xc0000000` window is pool position 1, and the name says flush. Whether the word is meant as a store-draining
+read is **unknown**: no routine read uses the address, so the idea (a read of an uncached location after write-combined stores is
+the usual way to push the stores out) rests on the name and the address alone. Route: the display driver's readers of `ulFlushAddr`
+in the routines not yet read.
 
 Which other waits depend on rendering having finished, and which only on the node, is in [the completion points](../../software/windows/icd-completion-points.md#the-flush-view-and-the-owner-bit), including why the node view carries all packet data and the flush view only the link word.
 
 ## Still unknown, and what would settle it
 
 - **What decodes `0x80000000` and `0xc0000000`, and whether the flush view differs from the node view in anything but caching.**
-  No shipped software, document or patent read describes the decode. Any reading consistent with the driver works: both windows alias the pool through
-  the table. Next: nothing shipped decides it; a register capture is not available.
+  Unknown: no shipped software, document or patent read describes the decode, and none depends on it beyond the aliasing above. Routes
+  tried: both miniports, the Windows 2000 HAL, the chips firmware and HAL pages, the seven patents ([family-comparison.md](family-comparison.md#7-sgi-patents-of-the-period)).
+  Would be settled by the Cobalt memory-controller specification, which is not published. A model may alias both windows to the pool through the table.
 - **The effective memory type of each view on the machine.** Needs the MTRRs the Windows 2000 kernel programs for the range and
   whether it uses the page attribute table on a Pentium II. Route: the kernel's `MmMapIoSpace` and physical cache-type code, not
   yet read.
-- **Who calls the pool-growth routine and how often.** Route: callers of `@0x153f8` in the miniport.
+- **Who calls the pool-growth routine and how often, and whether it can add a tile at all.** Start-up sets the pool record's count to 16 (`@0x15121`),
+  while the routine adds a tile only while its count is below 16; which count field it tests was not traced. Route: callers of `@0x153f8` and the
+  compare at its start in the miniport.
 - **The target of the function pointer at device extension `+0x11d8`,** called after each zeroing of pool memory
   (`@0x15100`, `@0x1b1bf`). It may be a cache flush through the HAL. Route: the code that stores it.
 - **Whether the engine reads packets only from the pool.** Positions are 20 bits of 32-byte units relative to the pool; the
   host-buffer and texture descriptors let it read other pages for pixels and textures. No packet that fetches vertices from
-  elsewhere was found among the 52 headers.
+  elsewhere was found among the 52 headers ([packet-set.md](packet-set.md#coverage)). Would be settled by the Cobalt engine specification.
