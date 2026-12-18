@@ -18,9 +18,9 @@ read of the routine, said in the row; **unknown** means nothing shipped decides 
 **What does colour-format bit 18 (span mode) do on a pixel-transfer line?** It marks the draw buffer as a flat host buffer drawn
 as one-row lines; exactly three display-driver routines and two OpenGL transfer routines set it
 ([the section below](#host-buffer-transfers-span-mode-and-the-and-and-xor-passes)). Established for the writers. **Unknown:**
-what the engine does differently with it; no shipped path sends a textured pixel-transfer line with the bit clear or a quad
-with it set. Emulator choice: ignore the bit and draw every textured pixel-transfer line as a span. Would be settled by the
-engine's specification.
+what the engine does differently with it. No shipped software depends on it: no shipped path sends a textured pixel-transfer line
+with the bit clear or a quad with it set, and no published document describes the engine. Emulator choice: ignore the bit and draw
+every textured pixel-transfer line as a span.
 
 **How does an AND then XOR copy from a flat host buffer produce the NT 4.0 radio-button interior?** Pass 1 (`SRCAND`) ANDs the screen
 with the mask bitmap, which is all ones where the background shows and zero over the shape, so the shape is cleared. Pass 2
@@ -34,16 +34,14 @@ screen was 8 bpp), see [the open questions](../../questions/open-questions.md).
 **Unknown.** The driver never sends one except in the whole-buffer clears at a mode change, and nothing reads the memory
 those touch outside the buffer, so all three readings fit
 ([the clip page, section 5](../../software/windows/engine-clip-degenerate-and-line-ends.md#5-do-fills-and-clears-ever-run-past-the-descriptors-tile-columns)).
-Emulator choice: write the columns the descriptor has, drop the rest, log it. Would be settled by the engine's specification.
+No shipped software depends on which. Emulator choice: write the columns the descriptor has, drop the rest, log it.
 
 **Does the window-parameter clip packet (`0x98250160`, valid mask and min/max pairs) cut writes to a flat host bitmap, for example during a
 screen-to-host readback, and in which coordinates?** No driver asks it to. A readback sends the packet with valid mask 0, which the
 drivers use to mean "no clip rectangle active"; OpenGL transfers send one rectangle spanning the whole addressable range
 (minimum `0xf800f800`, maximum `0x07ff07ff`, x and y from -2048 to 2047 as signed 16-bit halves) and a scissor of 0 to 4095.
 Established for what is sent. **Unknown:** whether the engine applies the clip to a flat destination and whether the rectangle
-is in coordinates before or after the origin; nothing shipped depends on either, so no driver, table or document can settle it. Would be settled by the engine specification,
-or by a hardware test: send a readback with a non-zero valid mask and a rectangle smaller than the flat destination, then see whether
-lines outside it are dropped; repeat with a non-zero origin to see which coordinates the rectangle uses
+is in coordinates before or after the origin; no shipped software or published source depends on either
 ([clip page, section 1](../../software/windows/engine-clip-degenerate-and-line-ends.md#1-does-the-window-parameter-clip-cut-writes-to-a-flat-host-bitmap)).
 Emulator choice (our emulator's decision, not observed hardware behaviour): apply the clip and scissor only to the colour and depth
 buffers, treat mask 0 as unclipped.
@@ -51,8 +49,8 @@ buffers, treat mask 0 as unclipped.
 **Does the hardware draw anything for a fan with collinear vertices, or a zero-width rectangle on the fan path?** The drivers do
 not filter either: the OpenGL triangle path tests only the sign of the area for culling (a zero area counts as one face and is
 sent unless that face is culled), and the display driver builds four-vertex fans from GDI rectangles with no emptiness test
-(GDI does not hand it empty ones). Established. **Unknown:** what the engine draws for a zero-area fan; nothing shipped
-depends on it. Emulator choice: draw nothing and log it. Would be settled by the engine's specification
+(GDI does not hand it empty ones). Established. **Unknown:** what the engine draws for a zero-area fan; no shipped software or
+published source depends on it. Emulator choice: draw nothing and log it
 ([clip page, section 3](../../software/windows/engine-clip-degenerate-and-line-ends.md#3-collinear-fans-and-zero-width-rectangles-does-the-driver-filter-them)).
 
 ## 1. There is no 2D engine
@@ -60,7 +58,7 @@ depends on it. Emulator choice: draw nothing and log it. Would be settled by the
 Every 2D operation of the NT display driver (fills, copies, mono expansion, patterns, lines, text, stretches, host
 transfers, DirectDraw blits) is a packet sequence for the same rendering engine the OpenGL driver feeds, written into the
 same packet queue ([graphics-engine.md](graphics-engine.md#how-the-opengl-driver-builds-and-submits-packets-sgcoicddll-524)).
-No register of the display back end takes a blit, and no packet outside the 53 headers of [packet-set.md](packet-set.md)
+No register of the display back end takes a blit, and no packet outside the header set of [packet-set.md](packet-set.md)
 appears in the display driver (`0x91ca1020` is its only header the OpenGL driver lacks). So the frame-buffer floor
 ([framebuffer-driver-floor.md](framebuffer-driver-floor.md)) is enough for a driver that never touches `0xc8000000`
 (`sgibvid.dll`, `sglfb.sys`, a replacement XP miniport), but SGI's `sgcodd.dll` needs the engine model for every accelerated operation (its host-copy and fallback paths, `vXferNative*` and
@@ -98,12 +96,12 @@ GDI draw target by default (`ulFbDescId`, `ulGdiDescId`, format `base | 0x100000
 (`0x280000`, 8 bit) and 6 its back buffer (`0x300000`), 7 and 8 right-eye front and back (stereo only), 10 the clip-ID
 plane (`ulCidDescId`, `0x500000`), 11 the linear host-memory buffer used by pixel transfers (`ulLnDescId`, format
 `ulLnFormat | 0x80580000`: bit 31 "linear" set), 12 the texture used for pattern fills (`ulTexDescId`, `base | 0x600000`).
-Id 6 (and the stereo-pair ids written beside it) is set only when the record word at `+0x614` is non-zero (`0x25270`; that word is set from bit `0x40` of a flag argument at `0x24cad`), so the id 6 window the miniport maps is not always used by the display driver. Id 0 is the packet pool. Ids 1, 4 and 9 are not set by the mode set-up. Established (`bInitializeModeFields`). The April 1999 build (the one on the NT 4.0 media, `bInitializeModeFields` at image `0x24c70`) differs: the linear host-memory id is **9** (`ulLnFormat | 0x80480000`, and `ulLnFormat8CI` `0x80480000`), an id 8 format (`0x400000`) is stored unconditionally and no texture-area format (id 12, `0x600000`) is stored at all (the pattern route of that build was not read), and the other ids (front 2, back 3, overlay 5, stereo 6 and 7, clip-ID plane 10) are as above. Established (the stores read).
+Id 6 (and the stereo-pair ids written beside it) is set only when the record word at `+0x614` is non-zero (April 1999 build, `0x25270`; that word is set from bit `0x40` of a flag argument at `0x24cad`), so the id 6 window the miniport maps is not always used by the display driver. Id 0 is the packet pool. Ids 1, 4 and 9 are not set by the mode set-up. Established (`bInitializeModeFields`). The April 1999 build (the one on the NT 4.0 media, `bInitializeModeFields` at image `0x24c70`) differs: the linear host-memory id is **9** (`ulLnFormat | 0x80480000`, and `ulLnFormat8CI` `0x80480000`), an id 8 format (`0x400000`) is stored unconditionally and no texture-area format (id 12, `0x600000`) is stored at all (the pattern route of that build was not read), and the other ids (front 2, back 3, overlay 5, clip-ID plane 10) are as above. Established (the stores read) for the ids named. Unresolved: this build's stereo ids are noted here as 6 and 7, but [graphics-engine.md](graphics-engine.md#cpu-aperture-windows-at-0x80000000) and [packet-pool-window.md](packet-pool-window.md) name id 6 as its overlay back buffer; the settling route is the id stores in `bInitializeModeFields@0x24c70` to `0x25359`.
 
 Texture type codes seen in 2D: 0 (8-bit index), 2 (16-bit), 4 (32-bit), 8 (8-bit glyph mask,
 `DrvTextOut@0x2dfbe`, word `0x40100000`), 14 and 15 (YUY2 and UYVY, [nt-display-driver-video.md](../../software/windows/nt-display-driver-video.md)).
 Inferred (the codes are what is written; the meaning of 8, 14 and 15 is read from the FOURCC and glyph uses). The
-OpenGL driver's own table of the other codes is not read here ([questions](../../questions/open-questions.md)).
+OpenGL driver's table of the other codes is in [textures.md](textures.md#type-codes).
 
 The CPU can also reach the screen surface directly. When no stereo or overlay-GDI mode is on (`bLnAccess`) the driver's
 host-to-screen routines (`vXferNative8bpp@0x13c94` and the 16 and 32 bit forms) write through the screen mapping at
@@ -118,7 +116,7 @@ that mapping is in the miniport's map-memory IOCTL (not re-read for this page).
   `0x98804000 0x91aa0020 <format>` only when the format it needs differs. Every operation then writes the whole mode word
   `0x80003020` (the pixel-pipe word, [packet-set.md](packet-set.md#pixel-pipe-mode-word-0x80003020)) afresh, so the engine
   state between operations is not relied on, except the draw-buffer descriptor, the constant colour and the line-stipple pair
-  (set per use). Established (`vFillSolid`, `vCopyBlt`, `vFillPat`, `vFillStip`, `vXfer1bpp`, `vStretchCopyBlt`).
+  (set per use). Established (`vFillSolid`, `vCopyBlt`, `vFillPat`, `vStretchCopyBlt`); inferred for `vFillStip` and `vXfer1bpp`, which were read in part.
 - **Packets.** `pulGetPacket@0x27748` takes the next 4 KiB node of a ring (the data starts `0x2c` bytes in, after a pre-written chain
   packet `0x97000040` whose two words are the next node's and this node's positions in 32-byte units shifted left 12,
   OR-ed with serial bits), waiting until bit 0 of the node's first byte clears (calling the miniport's wait when the
@@ -194,8 +192,8 @@ column gets the intersection of the two masks. The value is the colour replicate
 the half-word twice; 32 bpp: as is). A dispatch holds at most `0xa4` clear packets. Last packet carries a flush marker and is
 dispatched as the last one. Established (routine read in full, immediates checked); the engine's mask and column reading is
 inferred. This is the **only** 2D operation that uses a coordinate unit other than pixels, and the only one that ignores
-the window origin and clip (`CoRectFill@0x1f25a` for DirectDraw sends window parameters first, but the clear packets do not
-read them: unknown).
+the window origin and clip (`CoRectFill@0x1f25a` for DirectDraw sends window parameters first, but the clear packets carry no
+origin field, and whether the engine applies the window parameters to a clear is unknown; no shipped software depends on it).
 
 ### Screen to screen copy
 
@@ -223,7 +221,7 @@ position in texels, unnormalised, floats made by the integer table. Established.
   destination, so the scan must run right to left) and bit 10 exactly when `dy >= 0` (the source lies at or below the destination, so the
   scan runs top to bottom). The four words are then `0x500` (left to right, top to bottom), `0x100` (left to right, bottom to top), `0x300` (right
   to left, bottom to top) and `0x700` (right to left, top to bottom). A model that scans in these orders never reads a destination pixel it has already written.
-  Bit 3 of the render node's flags and the colour matrix's clamp words stay unknown (no read of the drivers sets or uses them).
+  Bit 3 of the render node's flags and the colour matrix's clamp words stay unknown: no routine of the drivers read sets or uses them, so no shipped software depends on them.
 - **Raster ops on a copy** are the 16 ROP2 codes of §5 applied between the source texel and the destination pixel, with the
   source on the GL "source" side. Whether the destination read in `D` is the pixel before this primitive or one the
   same primitive already wrote is what the direction bits above guard. Inferred.
@@ -293,8 +291,7 @@ the colour of `0x91ca1020` when mode bit 15 is set. (1) `DrvRealizeBrush@0x17970
 brush's second colour and entry 0 in the first, and `vFillStip` sends the first to `0x91ca1020` and the second to
 `0x18e84020`. (2) `vXfer1bpp` sends `pulXlate[1]` to the colour port. (3) The glyph cache fills a glyph's set pixels with colour
 0 (colour port) and the rest with `0xff` (`0x91ca1020`, `bPutGlyphInCache@0x2da2a`), and the later alpha test discards `0xff`
-(below). This settles the open item in [packet-set.md](packet-set.md) in favour of the inference. Inferred; no hardware
-read is possible.
+(below). This agrees with the reading in [packet-set.md](packet-set.md#engine-register-file-class-10). Inferred; the drivers are the only witness.
 
 ### Colour key
 
@@ -335,7 +332,7 @@ text black, black text unchanged. The fixed-pitch routines `vTextOutFW_P2C..P5C`
 
 ### Polygon, path, glyph and host-transfer routines read for the remaining 2D unknowns
 
-These were summarised by packet sequence before; the readings below are from the decompile of the NT 4.0 5.2.4 display driver, with the
+The readings below are from the decompile of the NT 4.0 5.2.4 display driver, with the
 Windows 2000 build compared by routine name ([the comparison](../../software/windows/w2k-opengl-driver-comparison.md)).
 
 - **`vSolidTrapezoid@0x221e4`, `vStipTrapezoid@0x2268e`, `vPatTrapezoid@0x21be6`.** Each draws a convex polygon one scan line at a time from an edge walker
@@ -372,13 +369,13 @@ Windows 2000 build compared by routine name ([the comparison](../../software/win
 
 The NT 4.0 display driver's four copy routines (`vCopyBlt`, `vXferDMA_BS`, `vXferDMA_SB`, `vXferDMA_SB_Buf`) send the blend packet `0x928a7040` when a ppdev word
 (offset `0x7e0`) is non-zero, with the two payload words at `0x7e8` and `0x7e4`. **No instruction of the NT 4.0 binary stores to those three fields** (every operand with
-displacement `0x7e0`, `0x7e4` or `0x7e8` in all 313 named routines was listed: 12 reads, no write), so the packet is never sent on NT 4.0. Established. The Windows 2000 display driver (fields moved to `0x7e4`, `0x7e8` and `0x7ec`)
+displacement `0x7e0`, `0x7e4` or `0x7e8` in all 313 named routines was listed: 12 reads, no write), so the packet is not sent on NT 4.0 unless
+the record is written through a pointer or a block copy that names no such displacement (none found). Established for the absence of a direct store; inferred for the packet never being sent. The Windows 2000 display driver (fields moved to `0x7e4`, `0x7e8` and `0x7ec`)
 has a new `DrvAlphaBlend` hook (`@0x31918`) that, when the two rectangles are the same size, one surface is a device surface and a device field is above 1,
 calls `vAlphaBlend@0x319ac` (otherwise `EngAlphaBlend`, which is also taken for a per-pixel alpha source, `AlphaFormat` equal to 1). `vAlphaBlend` stores the flag 1, the
 `SourceConstantAlpha` byte of the blend function and the constant `0xba000000` into the three fields (the constant is stored at `0x31d05` and again at `0x31e5a`, one store on each of the routine's two paths, both `mov dword [ebx+0x7ec], 0xba000000` in the 5.2.4 Windows 2000 `sgcodd.dll`; no other store of it exists in the routine), then calls the host-bitmap-to-screen routine (`vXferDMA_BS`)
 or the copy routine with the ROP `0xcccc`, and clears the flag. `0xba000000` is destination factor `0xb` (`GL_ONE_MINUS_CONSTANT_ALPHA`), source factor `0xa` (`GL_CONSTANT_ALPHA`), equation 0 (add)
-([blend codes](draw-and-buffers.md)); the second word is the constant, whose low byte is the alpha. **So in 2D the engine's blend is on, with constant alpha, for a Windows 2000 host-bitmap-to-screen or screen-to-screen alpha blend, and never on NT 4.0.** Established (both routines
-read in full). A model must therefore honour the blend packet in the 2D packet stream of the Windows 2000 display driver. This corrects the earlier reading that both new routines are CPU paths.
+([blend codes](draw-and-buffers.md)); the second word is the constant, whose low byte is the alpha. **So in 2D the engine's blend is on, with constant alpha, for a Windows 2000 host-bitmap-to-screen or screen-to-screen alpha blend, and (on the reading above) not on NT 4.0.** Established for the Windows 2000 routines (both read in full). A model must therefore honour the blend packet in the 2D packet stream of the Windows 2000 display driver.
 
 ## 5. The ROP2 table and the ROP3 reduction
 
@@ -396,13 +393,13 @@ The logic-operation word `0x92ca9020` has the hardware operation in bits 31:28. 
 The value in bits 31:28 is the GL logic-operation code (GL enum minus `0x1500`: clear 0, and 1, and-reverse 2, copy 3,
 and-inverted 4, no-op 5, xor 6, or 7, nor 8, equiv 9, invert 0xa, or-reverse 0xb, copy-inverted 0xc, or-inverted 0xd, nand 0xe,
 set 0xf) with the pen or source as the GL source: every entry above is the GL code that computes the named R2 function.
-Software expectation (table read; the mapping to GL names is checked entry by entry; the engine implementing GL semantics is inferred).
+Established for the table (read from the file, the mapping to GL names checked entry by entry); that the engine implements GL semantics is inferred.
 
 The drivers reduce a ROP3 `r` to an R2 index by `((r >> 2) & 0xc) + 1 + (r & 3)` for fills (the operation does not
 depend on the source) and `(r & 0xf) + 1` for copies (which do not depend on the pattern); `PATCOPY` (`0xf0`) gives 13,
 `BLACKNESS` 1, `WHITENESS` 16, `DSTINVERT` (`0x55`) 6, `NOP` (`0xaa`) 11; `vFillSolid` returns without a packet for it, while `vCopyBlt`, `vFillPat` and `vFillStip` send `0x50000000`. The ROP2
-packet is skipped for index 13 and the mode word's bit 24 (logic operation) is set otherwise. Software expectation
-(`vFillSolid@0x11cc6`, `vCopyBlt@0x12e30`, `vFillPat@0x12846`, `vFillStip@0x12282`, `DrvBitBlt@0x10726`).
+packet is skipped for index 13 and the mode word's bit 24 (logic operation) is set otherwise. Established for `vFillSolid@0x11cc6`,
+`vCopyBlt@0x12e30`, `vFillPat@0x12846` and `DrvBitBlt@0x10726`; inferred for `vFillStip@0x12282`, read in part.
 
 ## 6. DirectDraw, overlay and video
 
@@ -413,7 +410,7 @@ packet is skipped for index 13 and the mode word's bit 24 (logic operation) is s
   line, and a "vertical blank" item; FOURCC block transfers; surfaces: primary, off-screen, flippable. The routine returns 0 (no DirectDraw) when bit `0x10` of the debug word at `0x34244` is set or the stereo field at `+0x614` is non-zero; FOURCC and YUV also need the field at `+0x7cc` above `0x20002` and a non-8-bit mode (`0x1f4cc`..`0x1f56e`), a field not identified.
   **No overlay (`DDCAPS_OVERLAY`), no destination key, no alpha capability, no video port bit.** The `0x4000` bit
   `DdBlt` tests on a surface is `DDSCAPS_VIDEOMEMORY`; the driver supports a YUV surface only as the source of a blit, in video
-  memory, at x offset 0 (`DdCreateSurface@0x1ff28`). Established; the decode of the FX and key bits not checked beyond the raw values. Inferred.
+  memory, at x offset 0 (`DdCreateSurface@0x1ff28`). Established for the raw values and the routine's rules; the decode of the FX and key bits against the public header is inferred (not checked beyond the raw values).
 - **Video on the engine**: video playback to the NT desktop is "blit with colour space conversion" through
   `CoYUVBlt_S2S`: a YUY2 or UYVY surface (type 14 or 15, 16 bits per pixel, as a texture with the colour matrix on) rendered into the
   screen, by way of a scratch rectangle and a second pass or a direct strip. The **matrix** is the table `CoMatrixYUV2RGB@0x33d24`: twenty floats
@@ -424,7 +421,8 @@ packet is skipped for index 13 and the mode word's bit 24 (logic operation) is s
   `0.529591`), row 2 blue (`1.164383`, `0`, `2.017231` on Cb, `0`, offset `-1.081389`), row 3 an alpha pass-through (`0, 0, 0, 1, 0`).
   The red and blue offsets are `-(16 * 1.164383 + 128 * k) / 256` with `k` the Cr or Cb gain; the green offset is
   `(128 * (0.391762 + 0.812969) - 16 * 1.164383) / 256`. Established (table read); the BT.601 reading and the row-major
-  application are inferred; how the engine orders the YUY2 samples into Y, Cb, Cr is unknown.
+  application are inferred; how the engine orders the YUY2 samples into Y, Cb, Cr is unknown: the driver only sends type 14 for `YUY2` and 15 for `UYVY`
+  ([nt-display-driver-video.md](../../software/windows/nt-display-driver-video.md#ddblt-and-the-yuv-blit)), and no shipped software depends on more.
   Scaling is the texture filter: nearest (word 2 of `0x93cc0080` is 0 in the 2D routines), so a stretched YUV blit
   does not interpolate (inferred).
 - **Overlay plane.** The 8-bit overlay of the display back end (`ovr_control`, `0x20008`) is not a DirectDraw feature. The display driver
@@ -445,7 +443,7 @@ packet is skipped for index 13 and the mode word's bit 24 (logic operation) is s
   direction and that the interrupts are Cobalt pins 16 to 19 are inferred. The pair and the `0xff001200` block are not video registers: they lie in the Lithium audio engine's
   page (`0xff001000`, the pair array from `+0x300` and the 64-bit system time counter at `+0x200`), which the video driver reads to time-stamp frames; the Lithium pages
   in the chips repository own them. **The `0xd0080000` capture words of the display back end are not this
-  hardware's registers**: neither this driver nor the NT or Windows 2000 display drivers touch them. The register layout of the four ports was not decoded
+  hardware's registers**: neither this driver nor the NT or Windows 2000 display drivers touch them. The register layout of the four ports is not decoded here; the chips repository's video input and output page reads the same driver's registers, DMA and interrupts
   ([questions](../../questions/open-questions.md)).
 
 ## 7. What a guest can see exactly, and what may be approximated
@@ -467,17 +465,8 @@ packet is skipped for index 13 and the mode word's bit 24 (logic operation) is s
    sent, and a flush-marker packet with sync flags completes. Established as the driver's rule.
 10. The `0x2000`-byte pitch of the CPU window onto the screen after a `DrvSynchronize`. Established for 8 bpp.
 
-**May be approximated** (nothing shipped reads the difference): line rasterisation rules for sub-pixel coordinates (the
-vertices carry 1/16 pixel); stretch sampling (nearest at texel centre with bias 0 is what the driver asks for, but GDI stretch
+**May be approximated** (nothing shipped reads the difference): line rasterisation rules for sub-pixel coordinates (GDI path
+vertices carry 1/16 pixel; the OpenGL driver's sub-pixel precision is in [family-comparison.md](family-comparison.md#2-pixel-and-texture-formats-ids-tiles-state-codes)); stretch sampling (nearest at texel centre with bias 0 is what the driver asks for, but GDI stretch
 tolerance is loose); the order in which an engine writes pixels within a quad other than the copy direction; whether the
 engine clips to the one-rectangle screen mask (never needed by the routines read); any use of the interrupt flag of a
 packet beyond completing it; timing.
-
-## 8. Corrections to earlier pages
-
-- [packet-set.md](packet-set.md) listed the line stipple repeat word as "the GL repeat factor, expanded" and the pattern as "the
-  16-bit GL pattern in both halves"; that is the OpenGL driver's use. The display driver uses the same pair as a 32-bit pattern with the length field
-  31 and a phase (§4). The `0x91ca1020` row said the glyph cache did not obviously fit the cleared-pixel reading; §4 shows it does. The note
-  in [nt-display-driver-video.md](../../software/windows/nt-display-driver-video.md) that `0x20008000` is "a point" was wrong: it is a type 1 (line) word, and
-  `0x8000` is the point word.
-- The extent the chip set decodes for the four video windows is not shown by what a driver maps (`0x80` bytes each); keep the platform pages' extent.

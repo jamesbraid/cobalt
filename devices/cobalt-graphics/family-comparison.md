@@ -10,6 +10,7 @@ What the hardware does with the value is **inferred** on Cobalt (no document des
 CRIME counterparts are themselves graded inferred, so a match does not raise either grade. That the two come from one design
 is at best **inferred**. Anything argued from a name, a layout that looks alike or the shape of a driver is **inferred**;
 where only one side is known it is **unknown**.
+
 ## Short answer
 
 | Question | Answer | Grade |
@@ -35,8 +36,9 @@ Section 7 is separate: it reads seven SGI patent documents of 1996 to 1998, not 
 
 Not compared:
 
-- **GR2 (Express graphics).** No repository of ours holds it. The READMEs of this repository and of chips only credit a public
-  workspace, which was not read. Every GR2 row would be **unknown**.
+- **GR2 (Express graphics).** The gr2 reverse-engineering repository was not read for this page, and the public gr2 workspace
+  that this repository's README credits was not read either. Every GR2 row would be **unknown**. Reading gr2's pages and register
+  tables, as for the other families, would settle it.
 - **PsiTech RAD4.** A frame buffer card with a PLX bus bridge and an IBM RAMDAC and no draw engine
   ([README](https://github.com/jamesbraid/psitech/blob/main/README.md)). It has nothing in common with the Cobalt engine and
   its RAMDAC is a PC part, not a GBE.
@@ -71,8 +73,8 @@ Findings:
   inferred shared lineage; no bit-for-bit match beyond one bit. Source: [CRIME_RE.h](https://github.com/jamesbraid/crime/blob/main/devices/re/CRIME_RE.h), `DM_*` constants.
 - **Per-primitive registers.** Both have a primitive word with a primitive type field and an edge or width field, a stipple
   register set (line repeat and pattern, polygon pattern), a scissor and a window origin. CRIME's primitive type values are
-  point 0, line 1, triangle 2, rectangle 3; Cobalt's go in 31:29 as 1 lines, 2 line strips, 3 triangles, 4 strips, 5 fans
-  ([draw-and-buffers.md](draw-and-buffers.md#primitive-mode-word)). Different. Grade: established difference.
+  point 0, line 1, triangle 2, rectangle 3; Cobalt's go in 31:29 as 0 points (display driver), 1 lines, 2 line strips, 3 triangles, 4 strips, 5 fans and 6 rectangle spans (display driver only)
+  ([draw-and-buffers.md](draw-and-buffers.md#primitive-mode-word), [rectangle-spans.md](rectangle-spans.md)). Different. Grade: established difference.
 - **Five clip rectangles and a clip-ID plane.** Cobalt's window-parameter packet is a thermometer-coded valid mask
   (vendor name `scrMaskMode`), five corner pairs (`scrMask`) and a clip-ID word (`cidMode`)
   ([packet-set.md](packet-set.md#window-parameter-packets)). CRIME has five screen-mask rectangles, a clip-mode word with
@@ -115,9 +117,9 @@ whole routine) on both sides.
 | Wrap | repeat 0, clamp 1, clamp to edge 2 | clamp 0, repeat 1, clamp to edge 2 | repeat and clamp **swapped**; edge matches. CRIME's driver also sends its repeat code (1) for border clamping, which its page marks unexplained. Driver-written values compared |
 | Texel type and depth | 4-bit type, 2-bit depth (0 8-bit, 1 16-bit, 2 32-bit) | 4-bit type, 2-bit depth (16 and 32 only, depth is log2 of bytes) | depth codes match for 16 and 32 bits. The type values do not: Cobalt 2 is RGB5A1, 3 is RGBA4, 4 is RGBA8, 6 luminance, 7 luminance-alpha, 8 alpha or intensity; CRIME 1 RGB, 2 RGBA, 4 RGBA4, 5 alpha, 6 intensity, 7 luminance, 8 luminance-alpha. Looks alike, **differs**. Driver-written values compared |
 | Level of detail | max level 31:28, min level 27:24, three-bit fraction size | `maxLevel` 13:10, `mapLevel` 17:14 (a table slot), no fraction field | similar idea, different words. Inferred |
-| Depth and stencil word | 16 or 24 bit depth; whether stencil shares the word with 24-bit depth is open | 24-bit depth in bits 23:0 and 8-bit stencil in 31:24 of one word, 25.12 stepper | CRIME's layout is a candidate for Cobalt's open question (section 6); IMPACT's pixel processor header has the same 24 plus 8 word. Unknown for Cobalt |
+| Depth and stencil word | 16 or 24 bit depth; with 24-bit depth the stencil is in the top byte of the same 32-bit word (the driver's clears and transfers, [opengl-depth-stencil-fog.md](../../software/windows/opengl-depth-stencil-fog.md)); 16-bit depth with stencil is open | 24-bit depth in bits 23:0 and 8-bit stencil in 31:24 of one word, 25.12 stepper | the 24 plus 8 layout matches CRIME's and IMPACT's pixel processor header. Driver-written layout for Cobalt (what the engine does with it is inferred); unknown for 16-bit depth with stencil (section 6) |
 | Colour pixel layouts | 8-bit index, 5551 with red in the top bits, 8888 red first | 8-bit index, 5551, 8888 (RGBA, red in 31:24 of a flat colour) | partly agree. Cobalt puts the spare bit at bit 0 (red 15:11); CRIME's specification draws alpha at bit 15 (A1_RGB5) while a public NetBSD driver agrees with Cobalt, and the CRIME page leaves it unresolved ([registers.toml](https://github.com/jamesbraid/crime/blob/main/devices/re/registers.toml), `PIXEL_A1_RGB5`). Inferred on both sides; unresolved |
-| Texture sizes and tiles | 128-byte or 512-byte tile rows; tile of 1, 4, 16, 64 or 256 pages set by the descriptor ([textures.md](textures.md#tile-geometry-of-a-level)) | one fixed tile: 64 KiB, 512 bytes by 128 rows, for frame buffers and textures; a fixed start table and a shared tile for levels of 64 texels or less ([memory.md](https://github.com/jamesbraid/crime/blob/main/devices/re/memory.md), texture level layout) | the 512 by 128 tile is shared as the display's layout (and for frame-buffer surfaces); the engine's tiles are per buffer, 4 KB to 1 MB, and the 128-byte row is also Cobalt's own; the variable tile and the 128-byte row are Cobalt's own. Both hold small levels in a shared tile (Cobalt: up to 16 by 16 in one 4 KB page; CRIME: 64 or fewer in one 64 KiB tile). Established as layouts; the engine's reading of either is inferred |
+| Texture sizes and tiles | 128-byte or 512-byte tile rows; tile of 1, 4, 16, 64 or 256 pages set by the descriptor ([textures.md](textures.md#tile-geometry-of-a-level)) | one fixed tile: 64 KiB, 512 bytes by 128 rows, for frame buffers and textures; a fixed start table and a shared tile for levels of 64 texels or less ([memory.md](https://github.com/jamesbraid/crime/blob/main/devices/re/memory.md), texture level layout) | the 512 by 128 tile is shared as the display's layout (and for frame-buffer surfaces); the engine's tiles are per buffer, 4 KB to 1 MB, and the variable tile and the 128-byte row are Cobalt's own. Both hold small levels in a shared tile (Cobalt: up to 16 by 16 in one 4 KB page; CRIME: 64 or fewer in one 64 KiB tile). Established as layouts; the engine's reading of either is inferred |
 | Descriptor ids | six-bit descriptor id in 24:19 (colour, texture) and 28:23 (depth), indexing 64 descriptors | buffer mode words select a TLB group; texture slots are a fixed table | no match. Established |
 | Translation table | 2048 entries of 8 bytes, each the 4 KB frame of a tile's first page, plus 64 descriptors | 64-bit registers holding four 16-bit entries (64 KiB tile numbers, bit 15 valid): three groups of 256 for the two colour buffers and the depth buffer, 28 registers (112 entries) for textures, and linear tables of 32-bit page frames | different structure and entry width. Driver-written layouts compared. The CRIME page does not assign the three groups to colour and depth with certainty, so neither does this one |
 | Vertex coordinates | 1/64 pixel (the driver's `subpixelBits` is 6), floats | 19-bit fixed point, six sub-pixel bits, biased floats | same sub-pixel precision. Inferred (both are a driver constant) |
@@ -142,12 +144,14 @@ The other families, in these tables:
 - The R300's macro tiles are 2048 bytes of 32-byte micro blocks with a swizzle
   ([tiled-scanout.md](https://github.com/jamesbraid/voyager/blob/main/devices/display/tiled-scanout.md)). Nothing like the 512 by 128 tile.
 - No other family's pages describe a 128-byte tile row. Unknown whether any does.
+
 Reading across the table: Cobalt, CRIME and IMPACT's pixel processor agree wherever the code is a GL enumeration with a fixed
 ordering (comparison functions, blend equations and the low blend factors, logic operations, stencil operations). That looks
 like a general SGI convention, and the GL enumerants' order would give any designer a cheap decode, so the matches are weak
 evidence that Cobalt and CRIME share a design. The stronger CRIME-specific links are the mode word, the five clip rectangles
 with a clip-ID word, the no-destination-alpha substitutions, the filter and environment codes (which IMPACT's pages were
 not compared on), and the driver naming (section 5); even those are **inferred**.
+
 ## 3. Display back end
 
 **Arsenic's registers match the GBE's; which GBE revision it is stays open.** The pieces:
@@ -196,7 +200,7 @@ What differs or is Cobalt-only, so one scan-out model needs these:
 
 | Item | Cobalt (Arsenic) | O2 (GBE) | Grade |
 |---|---|---|---|
-| Linear frame buffer | `frm_control` bit 1, pointer in `[31:9]` is the buffer's address shifted right 9; the pitch is the tile-column count rounded up, times 512 bytes (firmware and the Windows 2000 drivers) | not in the published 1.1 pages; the GBE's pointer field is given as `[31:5]` | unknown for GBE; inferred for Arsenic |
+| Linear frame buffer | `frm_control` bit 1, pointer in `[31:9]` is the buffer's address shifted right 9 (set by Linux and both Windows 2000 drivers, not by the 5.2.4 NT miniport); the line pitch follows the width register's remainder field: whole 512-byte tile columns when the remainder is set, the visible width in bytes when it is clear ([display-engine.md](display-engine.md#overlay-normal-plane-did)) | not in the published 1.1 pages; the GBE's pointer field is given as `[31:5]` | unknown for GBE; inferred for Arsenic |
 | 10-bit gamma map | 1024 dwords at `0x68000`, written by the NT miniport | not in the GBE pages (256-entry gamma only) | meaning inferred; extension unknown for GBE |
 | Colour map | 6144 entries (a header declaration, the vendor's declaration of the register block) | 4608 (revision 1.1) or 6144 (revision 2, inferred) | not evidence of a revision |
 | `config` (`0x018`) and `bist` (`0x01c`) | config bits `0x01` DAC, `0x02` sync on green, `0x04` blank, `0x08` flat panel, `0x20` little-endian, `0x40` tile history, `0x80` extended addressing; `bist` self-test polled by the PROM | not listed in the O2 pages | Cobalt-only as far as these pages go; unknown for GBE |
@@ -280,7 +284,7 @@ Findings:
 
 | Cobalt need | Existing model or page | What carries over | Grade |
 |---|---|---|---|
-| Scan-out, tiled fetch, DID table, colour map and FIFO, gamma, cursor, I2C, timing | an O2 GBE model (where one exists) and the GBE pages | the tiled fetch and the register block; add the five extensions of section 3 | inferred (design), established (offsets) |
+| Scan-out, tiled fetch, DID table, colour map and FIFO, gamma, cursor, I2C, timing | an O2 GBE model (where one exists) and the GBE pages | the tiled fetch and the register block; add the Cobalt-only items of section 3 | inferred (design), established (offsets) |
 | Blend, logic operation, alpha test, depth and stencil comparison, filter and environment decoders | a CRIME pixel-pipeline model | the codes and, where the model implements the arithmetic from the published specification, the arithmetic; field positions differ, so decode the Cobalt words and map to the model's inputs. Wrap codes 0 and 1 swap | codes established; arithmetic inferred |
 | Frame, depth and texture tile addressing at 512 bytes by 128 lines | CRIME tile addressing | address arithmetic inside a 64 KiB tile; Cobalt adds the descriptor-driven tile sizes and the 128-byte row | established (layout), inferred (texel order) |
 | Texture filtering, level selection and fixed-point steppers | CRIME's pixel-arithmetic page and model | the 4-bit weights, coordinate scales and the stepper widths are a better starting point than anything written from scratch, but only for what Cobalt's drivers also show (below) | inferred |
@@ -304,7 +308,7 @@ Findings:
 
 | Cobalt unknown ([open-questions.md](../../questions/open-questions.md)) | Where the other family answers | Reading |
 |---|---|---|
-| Whether stencil shares a 32-bit word with 24-bit depth | CRIME: depth bits 23:0, stencil 31:24 ([pixel-arithmetic.md](https://github.com/jamesbraid/crime/blob/main/devices/re/pixel-arithmetic.md), Stencil and depth buffer sections); IMPACT: the same word ([PP1.h](https://github.com/jamesbraid/gr4/blob/origami-re/devices/pp1/PP1.h)) | probably yes for the 24-bit format; nothing in the pages says what the 16-bit format does |
+| What the 16-bit depth format does with stencil (with 24-bit depth the driver puts stencil in the top byte of the same word) | CRIME: depth bits 23:0, stencil 31:24 ([pixel-arithmetic.md](https://github.com/jamesbraid/crime/blob/main/devices/re/pixel-arithmetic.md), Stencil and depth buffer sections); IMPACT: the same 24 plus 8 word ([PP1.h](https://github.com/jamesbraid/gr4/blob/origami-re/devices/pp1/PP1.h)) | nothing in either family's pages covers a 16-bit depth with stencil; no setting from analogy |
 | Order of depth, stencil and masking in the pixel pipe | CRIME: depth stepping, depth test, stencil test, then stencil and depth masking, as the published specification draws it (same page, Stencil section) | the same order |
 | Texel order inside a tile and the order of tiles | CRIME: unsubtiled textures are written row by row, 128 rows per 64 KiB tile, tile after tile ([CRIME_RE.h](https://github.com/jamesbraid/crime/blob/main/devices/re/CRIME_RE.h), texture format comment; [memory.md](https://github.com/jamesbraid/crime/blob/main/devices/re/memory.md), texture level layout) | row-major within a tile, tiles in raster order |
 | What the logic-operation and blend codes compute | CRIME: the 16 operations and the blend formula from the published specification ([pixel-arithmetic.md](https://github.com/jamesbraid/crime/blob/main/devices/re/pixel-arithmetic.md), Blending and Logic ops) | the formulas, with 8-bit components; CRIME grades the logic-operation codes inferred |
