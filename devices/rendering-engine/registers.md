@@ -1,7 +1,7 @@
 <!-- generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53 -->
+<!-- input sha256 3bfa3d9a08c7efddf8c780dd6ca2e3ceac77d8b84c89f6d1ef67438ad9f935d3 -->
 
 # Rendering engine register window
 
@@ -426,8 +426,8 @@ Transform mode word , the draw flags word.
 | `TEXTYPE_RGBA4` | 0x3 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 16 bits, 4-4-4-4, depth 1 |
 | `TEXTYPE_RGBA8` | 0x4 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 32 bits, 8 per component, depth 2 |
 | `TEXTYPE_RGBA8_ALT` | 0x5 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 32 bits, depth 2, written for host transfer sources; the opposite byte order of type 4: red at the lowest address (memory R, G, B, A) where type 4 has red in the top byte |
-| `TEXTYPE_YUV_A` | 0xe | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | YUV 4:2:2 form, depth 1; the display driver's YUV blit |
-| `TEXTYPE_YUV_B` | 0xf | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | the other YUV 4:2:2 form, depth 1 |
+| `TEXTYPE_YUV_A` | 0xe | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | YUV 4:2:2 form, depth 1; the display driver sends it for the YUY2 FOURCC and the transfer routine for the YCrCb internal formats (the YUY2 pairing is inferred from the FOURCC; the engine's sample order is unknown) |
+| `TEXTYPE_YUV_B` | 0xf | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | the other YUV 4:2:2 form, depth 1; the display driver sends it for the UYVY FOURCC and the transfer routine for the other YCrCb internal formats (the UYVY pairing is inferred from the FOURCC; the engine's sample order is unknown) |
 | `WINDOW_PHYS` | 0xc8000000 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database |  |
 | `WINDOW_SIZE` | 0x19000 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database |  |
 | `WRAP_CLAMP` | 0x1 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | uses the border colour |

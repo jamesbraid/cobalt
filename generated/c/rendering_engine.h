@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53 */
+/* input sha256 3bfa3d9a08c7efddf8c780dd6ca2e3ceac77d8b84c89f6d1ef67438ad9f935d3 */
 /* Rendering engine register window */
 #ifndef RENG_GEN_H
 #define RENG_GEN_H

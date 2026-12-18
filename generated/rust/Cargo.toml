@@ -1,7 +1,7 @@
 # generated from devices/ and formats/ by defs-gen - do not edit, change the source
 # SPDX-License-Identifier: BSD-3-Clause
 # defs-gen 5
-# input sha256 9a5605a6778131b9831f97fa18ebb715b35d2e547aac66cb64c3012fb3ca8f2b
+# input sha256 abb8b60e8eda5ec686e237585fc7f847dbf9f008ff353e35e64758ca063bdfdd
 [package]
 name = "cobalt-defs"
 version = "0.1.0"

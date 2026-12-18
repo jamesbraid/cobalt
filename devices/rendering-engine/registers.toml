@@ -370,8 +370,8 @@ TEXTYPE_RGBA8_ALT = { value = 5, grade = "inferred", doc = "32 bits, depth 2, wr
 TEXTYPE_LUMINANCE8 = { value = 6, grade = "inferred", doc = "8-bit luminance, depth 0" }
 TEXTYPE_LUMINANCE_ALPHA8 = { value = 7, grade = "inferred", doc = "16 bits, luminance and alpha, depth 1" }
 TEXTYPE_ALPHA_OR_INTENSITY8 = { value = 8, grade = "inferred", doc = "8-bit alpha or intensity, depth 0" }
-TEXTYPE_YUV_A = { value = 14, grade = "inferred", doc = "YUV 4:2:2 form, depth 1; the display driver's YUV blit" }
-TEXTYPE_YUV_B = { value = 15, grade = "inferred", doc = "the other YUV 4:2:2 form, depth 1" }
+TEXTYPE_YUV_A = { value = 14, grade = "inferred", doc = "YUV 4:2:2 form, depth 1; the display driver sends it for the YUY2 FOURCC and the transfer routine for the YCrCb internal formats (the YUY2 pairing is inferred from the FOURCC; the engine's sample order is unknown)" }
+TEXTYPE_YUV_B = { value = 15, grade = "inferred", doc = "the other YUV 4:2:2 form, depth 1; the display driver sends it for the UYVY FOURCC and the transfer routine for the other YCrCb internal formats (the UYVY pairing is inferred from the FOURCC; the engine's sample order is unknown)" }
 # Mode word: min_filter, mag_filter, wrap_s, wrap_t.
 FILTER_NEAREST = { value = 0, grade = "inferred", doc = "min_filter and mag_filter" }
 FILTER_LINEAR = { value = 1, grade = "inferred", doc = "min_filter and mag_filter" }
