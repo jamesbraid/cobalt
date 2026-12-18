@@ -32,7 +32,7 @@ video miniport or the HAL (inferred; observed in a model run where one ENTER let
 
 ## Answer
 
-**Established: our earlier notes did not hold the XP layout.** SGI's loader allocates 0x32c bytes and sets the flags dword at
+**Established: XP's loader layout differs from SGI's.** SGI's loader allocates 0x32c bytes and sets the flags dword at
 `+0x218`; XP's loader allocates 0x388 and its kernel and Setup read the flags at `+0x22c`. Everything after the first embedded device node
 is shifted by 4, 8, 0xc or 0x14 bytes. So an XP kernel given the Windows 2000 block sees no text-mode flag, and, with the flag
 forced, XP's Setup driver reads Windows 2000's input-devices list pointer where it expects the boot font's length. Both

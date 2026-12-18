@@ -184,7 +184,7 @@ step cites the page that holds the evidence.
    wait on the event the ICD handed over in the first-context escape; and the **back-pressure rule** in the escape wrapper, which
    counts swap (`0x48`), clear (`0x4e`) and unbind (`0x56`) escapes per node (the kick, pixel transfer, screen copy and bind
    escapes are not counted, and a kick does not reset the count; no other reset was found) and, once more than `droplimit` have been counted, sends `FINISH`
-   itself and waits. The earlier note that this forced a kick was wrong: after the escape returns, the wrapper calls the finish
+   itself and waits. After the escape returns, the wrapper calls the finish
    routine (`__glCoIcdFinish@0x6901852c` from the call at `0x6901849c`: escape `0x4c`, then a wait on the event of the first-context
    escape). Established.
 6. **Pixel transfers** bypass the pool: the display driver locks the user's buffer, maps its pages into the translation table and
@@ -296,7 +296,7 @@ with every writer in [packet-set.md](../../devices/cobalt-graphics/packet-set.md
 
 The OpenGL driver of the NT 4.0 OEM disc set (disc 2, April 1999, file version 1.1.4.0; the files list gives the sizes and
 hashes) was read against 5.2.4 with the same scan. It is in the disc's top-level InstallShield 5 cabinet, which `unshield`
-opens; an earlier note that no tool opened it had the wrong archive in mind.
+opens.
 
 - **Names.** Its `.dbg` holds a CodeView table (the NB09 form) of 3,964 public names and no COFF symbol table. The
   Ghidra importer for `.dbg` files used to refuse it ("has no COFF symbol table"); the current one reads NB09 and

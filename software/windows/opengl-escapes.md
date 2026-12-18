@@ -37,7 +37,7 @@ used to navigate; the field names, offsets and sizes below are SGI's own type de
   to `0x64`. It counts swap (`0x48`), clear (`0x4e`) and unbind (`0x56`) escapes per packet node (`+0x1c` of the node record);
   the kick, pixel transfer, screen copy and bind escapes are not counted, and no other reset of the count was found. Once the count is past `droplimit` (10 by
   default, `CO_GL_DROPLIMIT` from 5 to 100) the wrapper, after its own escape returns, sets bit 0 of the flag word at `+0x18`, resets the count and sends a finish (`__glCoIcdFinish@0x6901852c`, called from `0x6901849c`: escape `0x4c`, then a wait on the finish
-  event); this is back-pressure, not a kick (the earlier text said kick). After a
+  event); this is back-pressure, not a kick . After a
   successful call it clears bit 0 of the node record's flag word at `+0x18` (bits 0 and 1 for `0x4d`, `0x4f`, `0x52` and
   `0x55`). What the bits mean to the packet writer was not traced.
 - **Established.** The escapes that queue work (`0x48` swap, `0x4c` finish, `0x4d` kick, `0x4e` clear, `0x4f` pixel DMA,
