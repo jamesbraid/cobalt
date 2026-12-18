@@ -307,7 +307,7 @@ opens; an earlier note that no tool opened it had the wrong archive in mind.
 - **Header scan.** The 5.2.4 scan found 57 distinct immediates in the known set (52 base headers and their instance
   variants); the Windows 2000 build gives the same 57. The 1999 build gives 56. It has no `0x97400020` (the texture-id
   reset), no `0x99ce00a0` as an immediate (the rectangle clear is built by arithmetic, see Clears below) and no `0x04a40000`, and it sends the vertex port `0x18c33068`, which 5.2.4 does not
-  (a texture-coordinate mask on a port known already). A second pass over the decompiled C of both builds (the literals in the typed
+  (a texture-coordinate mask on a port known already). The decompiled C of both builds (the literals in the typed
   decompile) agrees on the other differences; it shows `0x9e7200a0` as an immediate in the clear routine only because the decompiler folds the subtraction of `0x618dff60`. No header outside the known 52 plus `0x91ca1020` occurs as an
   immediate in `.text`. The 25 dwords in 5.2.4 and 43 in 1999 whose top 20 bits match a known address and register but
   whose value is not in the set are not immediates (they straddle instruction bytes or sit in data). The scan this round
@@ -320,8 +320,7 @@ opens; an earlier note that no tool opened it had the wrong archive in mind.
   does call the static routine at `0x69050cb0` (no public name; the 5.2.4 `coClearBuffers`), which builds the rectangle clear: the header is
   `(fastClear == 0 ? 0xfb5c0000 : 0) - 0x618dff60`, which is `0x99ce00a0` when the byte at context `+0x311ec` is clear and `0x9e7200a0` otherwise
   (`sbb`, `and eax,0xfb5c0000`, `sub eax,0x618dff60` at `0x69050e52` to `0x69050e60`; `0x618dff60` is the negation of `0x9e7200a0`). The image holds the
-  two immediates `0xfb5c0000` and `0x618dff60` and neither header as a raw dword, so a search for the headers finds neither. The same routine queues a kernel clear (escape `0x50`, input `0x70`) when its mode flag is set. The
-  earlier statement that a 1999 clear is always a drawn rectangle, and that the engine's rectangle clear was for the miniport's own clears only, is withdrawn.
+  two immediates `0xfb5c0000` and `0x618dff60` and neither header as a raw dword, so a search for the headers finds neither. The same routine queues a kernel clear (escape `0x50`, input `0x70`) when its mode flag is set.
   Established (both routines read).
 - **Texture-id reset.** Without `0x97400020` the 1999 `__glCoCreateTexLevel@0x690219a0` has no texture-id reset before it frees a
   bound texture's pages. Its call sites at `0x69021f60` and `0x690220c1` instead call `__glCoExtEscape`

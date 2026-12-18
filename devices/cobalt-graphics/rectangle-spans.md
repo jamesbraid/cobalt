@@ -7,7 +7,7 @@ mode word's fields in [draw-and-buffers.md](draw-and-buffers.md#primitive-mode-w
 [guest-visible list](../../software/windows/guest-observable-gaps.md) point here for what type 6 draws.
 
 Sources: `sgcodd.dll` of the 5.2.4 NT 4.0 pack (addresses are image virtual addresses, base `0x10000`; vendor routine names
-from the page set's earlier readings of its symbol file), the same file of the 5.2.4 Windows 2000 pack and of the April 1999
+from its symbol file), the same file of the 5.2.4 Windows 2000 pack and of the April 1999
 OEM NT 4.0 disc, `sgcomp.sys` of all three, and `sgcoicd.dll` of all three and of the Supplemental Software Kit 5.1 (four
 builds, [section 5](#5-who-does-not-send-it)). Grades as in [AGENTS.md](../../AGENTS.md): **established**
 is a routine read in full or an immediate checked in the disassembly; **inferred** is a reasoned reading of what the engine

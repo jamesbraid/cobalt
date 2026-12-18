@@ -35,8 +35,7 @@ returns failure (`0x80004005`) without a packet. It takes only the FOURCC codes 
 taken only when the source rectangle is the whole source surface (its width and height equal the surface's `wWidth` and
 `wHeight`), the destination is larger than the source in at least one axis, and the off-screen heap gives it a scratch
 rectangle the size of the source (`pohAllocate@0x24c24`); every other case takes the direct path, described after the
-numbered steps. An earlier version of this page said the routine returned failure in those cases and built no packet;
-that was a misreading, the routine builds packets on both paths. The scratch-rectangle path builds packets with
+numbered steps. The routine builds packets on both paths. The scratch-rectangle path builds packets with
 `pulGetPacket@0x27748` and `vDispatchPacket@0x2786c`:
 
 1. A flush marker, the draw-buffer descriptor `0x91aa0020` (only if the device's `ulGdiColorFormat`, `+0x6bc`, differs from the copy cached

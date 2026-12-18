@@ -143,7 +143,7 @@ alone. **Emulator choice:** write the same packets the default image holds, for 
 `gc+0x3e54` that selects it concern drawing to more than one *buffer*: `__glcoim_DrawBuffer@0x69028d30` and `__glCoSetCurrentBuffers`
 set the flag when the draw buffer is front and back (or left and right in stereo), and the fill routine runs the same render procedure once per buffer
 (`__glCoSetDrawBuffer` to each of the saved buffer pointers, with depth write cleared on the later passes). The name is the buffer pair,
-as in `asFlipFrontBack`. An earlier version of these pages read it as two-sided face handling; that reading is withdrawn.
+as in `asFlipFrontBack`.
 
 What the driver does for two-sided lighting is send it to the engine: `LoadLightPath@0x690267b4` sets bit 31 of the lighting-mode word
 (`0x05260020`) from the GL light-model flag whenever the engine does the lighting, and the driver sends both material sets, front

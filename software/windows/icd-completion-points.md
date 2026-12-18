@@ -251,7 +251,7 @@ inferred for the reading.
 (`0x162ba`), the copy and draw nodes (`0x16bef`), the buffer-descriptor nodes (`0x16ef8`, followed by `0x91aa0020`) and a marker-only
 node (`0x171bf`), which is the fence node of a finish-style drop. Those are the four immediate sites in each build (NT 4.0
 `0x16a94`, `0x173c9`, `0x176d2`, `0x17999`). The user-texture table node the miniport builds (`0x1726c`) does **not** contain one;
-the earlier statement that its body starts with a marker is withdrawn and the marker in a bind sits at the end of the ICD's closing chain
+the ICD's body does not start with a marker, and the marker in a bind sits at the end of the ICD's closing chain
 packet. The display driver stores it 100 times (Windows 2000) and 89 times (NT 4.0): at the head of 2D packets, before descriptor changes,
 at the end of host-transfer and blit packets, and as the whole body of the `DrvSynchronize` node. Established for the miniport and
 `DrvSynchronize`, counted only for the rest.

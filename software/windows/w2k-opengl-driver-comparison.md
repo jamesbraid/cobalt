@@ -206,7 +206,7 @@ each pair's instruction stream (mnemonics and operands, with every immediate of 
   point vertex: the 32-bit gradient fill is drawn by the engine) and `vReplicateArea` (flush marker, draw-buffer descriptor, logic-operation, stipple, pattern and texture-descriptor packets and `0x18a33068`
   textured vertices: a screen-to-screen replicate of one area; its callers were not traced), plus the replaced pointer code. The 16-bit gradient routines have no engine packets
   (CPU). `DrvAlphaBlend` and `vAlphaBlend` have no header constant of their own and reach the engine through the existing copy routines ([2D page](../../devices/cobalt-graphics/2d-blit-video.md#alpha-blend-in-2d-only-the-windows-2000-display-driver-turns-it-on)).
-  The correction to the earlier reading is that `vAlphaBlend` is not a CPU path.
+  `vAlphaBlend` is not a CPU path.
 - **The 38 display-driver differences** are the C run-time pieces (`memmove`, `wcslen`, `wcscpy`, `except_handler3`, `local_unwind2`), the cursor and
   pointer code (`ulSetPointerShape`, `vMovePointer`, `bCopyColorPointer`, `bCopyMonoSimPointer`, `ulCopyMonoPointer`, `bEnablePointer`, `DrvSetPointerShape`,
   `vFixUpUnderBits`, `ulPtrRectSubtract`, `vGetBitsOvrLn`, `vPutBitsOvrLn`), the device-bitmap and DirectDraw bookkeeping (`DrvCreateDeviceBitmap`, `DrvDeleteDeviceBitmap`, `bMoveDibToOffscreenDfbIfRoom`,

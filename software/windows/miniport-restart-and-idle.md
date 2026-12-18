@@ -10,7 +10,7 @@ Grades as in [AGENTS.md](../../AGENTS.md). It extends [the completion points pag
 [the escapes page](opengl-escapes.md).
 
 Names: the vendor's field names (`pktIdleCount`, `inHwRNode`, `grmRN`, `currentQueue`, `chunkCount`, `savedPktOffset`, `idleCount`,
-`serialOnRemove`, `nodeStatus`, `waitingEvents`) come from [the earlier readings](nt-opengl-icd.md); the other labels below
+`serialOnRemove`, `nodeStatus`, `waitingEvents`) come from [the NT OpenGL ICD page](nt-opengl-icd.md); the other labels below
 (`current node`, `idle flag`, `kick flag`) are mine and carry only what the code does with the field.
 
 ## Short answers
