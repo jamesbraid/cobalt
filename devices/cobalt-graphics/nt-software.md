@@ -12,16 +12,16 @@ for coordinates above 2 to the 24th, a point light above a plane lit the plane b
 wider than 640 pixels were corrupted when loaded into texture memory. It supersedes 4.1.2 to 4.1.4 and 5.2.1 to 5.2.3,
 and an earlier "MR software 1.8". A Windows 2000 build with the same version number ships separately (different binaries: `sgcomp.sys` 65,808 bytes against 62,992,
 `sgcodd.dll` 339,040 against 299,696, `sgcoicd.dll` 1,120,336 against 1,069,328); the NT 4.0 build is the one read in full, and the
-Windows 2000 display driver's OpenGL escape table was read and matches it. Inferred (release note); the file list is software expectation.
+Windows 2000 display driver's OpenGL escape table was read and matches it. Inferred (release note); the file list and sizes are established (read from the package).
 
 | File | What it is | Grade |
 |---|---|---|
-| `sgcomp.sys` (62 992 bytes, linker timestamp 13 Dec 2001) | kernel-mode graphics driver. Imports `VIDEOPRT.SYS`, `ntoskrnl.exe` and `HAL.dll`. It does the mapping, the interrupt handlers, the scheduler and the display back-end programming | software expectation (imports), inferred (behaviour) |
-| `sgcodd.dll` (299 696) | GDI display driver (`WIN32K.SYS` imports: `EngBitBlt`, `EngCopyBits`, `EngStretchBlt`, `EngCreateDeviceSurface`, `WNDOBJ_*`, `EngDeviceIoControl`, ...). Names the commands it sends to the kernel driver: see below | software expectation |
-| `sgcoicd.dll` (1 069 328) | OpenGL 1.1 installable client driver. Exports the standard `Drv*` ICD entry points (`DrvCreateContext`, `DrvSetContext`, `DrvSwapLayerBuffers`, `DrvDescribeLayerPlane`, layer palette calls, `DrvShareLists`, `DrvGetProcAddress`, `DrvValidateVersion`). Advertises the WGL extensions `make_current_read`, `pbuffer`, `pixel_format` and `swap_interval`, plus the SGIX pbuffer and instruments extensions (`glStartInstrumentsSGIX`, `glReadInstrumentsSGIX`, ...) | software expectation |
-| `sgcotab.cpl` (94 992) | the extra Display Properties tabs (colour, graphics, stereo, power) | software expectation (existence) |
-| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`); every call is an escape to the miniport's I2C request, read in full in three builds ([display-engine.md](display-engine.md#i2c-and-the-flat-panel)) | software expectation |
-| `sssgipwr.scr` | screen saver that powers the display down | software expectation |
+| `sgcomp.sys` (62 992 bytes, linker timestamp 13 Dec 2001) | kernel-mode graphics driver. Imports `VIDEOPRT.SYS`, `ntoskrnl.exe` and `HAL.dll`. It does the mapping, the interrupt handlers, the scheduler and the display back-end programming | established (imports), inferred (behaviour) |
+| `sgcodd.dll` (299 696) | GDI display driver (`WIN32K.SYS` imports: `EngBitBlt`, `EngCopyBits`, `EngStretchBlt`, `EngCreateDeviceSurface`, `WNDOBJ_*`, `EngDeviceIoControl`, ...). Names the commands it sends to the kernel driver: see below | established (imports and names) |
+| `sgcoicd.dll` (1 069 328) | OpenGL 1.1 installable client driver. Exports the standard `Drv*` ICD entry points (`DrvCreateContext`, `DrvSetContext`, `DrvSwapLayerBuffers`, `DrvDescribeLayerPlane`, layer palette calls, `DrvShareLists`, `DrvGetProcAddress`, `DrvValidateVersion`). Advertises the WGL extensions `make_current_read`, `pbuffer`, `pixel_format` and `swap_interval`, plus the SGIX pbuffer and instruments extensions (`glStartInstrumentsSGIX`, `glReadInstrumentsSGIX`, ...) | established (exports and strings) |
+| `sgcotab.cpl` (94 992) | the extra Display Properties tabs (colour, graphics, stereo, power) | established (existence) |
+| `sgiFP.dll` (7 440) | flat-panel library: brightness, power save, gamma ramp, EDID get and set, a sensor interface (`sgiFP_*`, `edidAPI_*`); every call is an escape to the miniport's I2C request, read in full in three builds ([display-engine.md](display-engine.md#i2c-and-the-flat-panel)) | established |
+| `sssgipwr.scr` | screen saver that powers the display down | inferred (its name and its escape imports) |
 
 The driver ships with its symbol files (`.dbg` and `.pdb`, built with Microsoft C 12.00), so the function and variable
 names quoted in these pages are the vendor's own.
@@ -31,7 +31,7 @@ names quoted in these pages are the vendor's own.
 `DriverEntry` first asks the HAL for system information through the HAL dispatch table, class `0x8100001`, 16 bytes
 back. If the answer is not success it prints "cobalt: Not an SGI HAL" and does not attach. So the NT HAL on these
 machines is SGI's, and answers a query no stock HAL answers. What it returns is read in the HAL: three cache-flush
-routine pointers and the cache-operation-invalidate flag ([nt-hal.md](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#the-sgi-specific-hal-interface)). Software expectation for the HAL's side, inferred for the driver's use.
+routine pointers and the cache-operation-invalidate flag ([nt-hal.md](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#the-sgi-specific-hal-interface)). Inferred (the HAL's side is described in chips; the driver's use is from the driver).
 
 `CobaltFindAdapter` (which runs only for system I/O bus number 0) then reads the chip revision at
 `0xc2000008` (accepted if the high nibble is `0xa` and the low nibble is neither 0 nor 8) and stores it, and, when `PsGetVersion` reports a
@@ -51,15 +51,15 @@ sets up the tile and packet pools; connects both interrupts; and finally program
 The driver does not size memory itself. It reads, from the control key `SGICtrl\Memory` under the system's `Control`
 tree, the values `NumberOfBanks` and `BankSize00` to `BankSize31` and `BankAddr00` to `BankAddr31` (up to 32 banks). If
 fewer than two are present it prints "GRAPHICS: no preallocated memory" through the HAL's display routine and bug-checks
-(`0x5a`). The list is not the loader's own: the HAL builds it from the loader block's graphics-memory descriptors (type `0x16`) and
+(`0x5a`); a second start-up check prints "not enough preallocated memory" and bug-checks too ([completion points](../../software/windows/icd-completion-points.md#4-a-slow-engine) lists both; its condition is not recorded here). The list is not the loader's own: the HAL builds it from the loader block's graphics-memory descriptors (type `0x16`) and
 publishes it under `SGICtrl\Memory` (`HalpSpliceGfxMemory` and `HalpAddGbeDisplayToRegistry`, read in
 [the boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md) and [the HAL page](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#boot-display-and-graphics-memory) of the chips repository,
 which also give the 4 MiB alignment rule and the "You need an updated PROM!" fallback). The graphics memory is
 carved out of RAM ahead of the OS, as it is for Linux. The extent is a static split, as the trade
 press says. The profile the user picks is kept in the HAL's environment variable `cogfxmem`: video IOCTL `0x232094`
 (`VIDEO_SET_MEMUSE`, a bank count of at most 12 and a byte count per bank) turns the byte counts into 4 KB page counts, formats
-`count,pages,pages,...` and calls `HalSetEnvironmentVariable("cogfxmem", ...)`, logging an error when that fails. Software expectation (the routine read in the typed decompile);
-how the firmware turns the variable into the graphics descriptors at the next boot is the firmware's, and is not read here. Inferred (driver behaviour).
+`count,pages,pages,...` and calls `HalSetEnvironmentVariable("cogfxmem", ...)`, logging an error when that fails. Established for the IOCTL routine (read in the typed decompile).
+How the firmware turns the variable into the graphics descriptors at the next boot is not read here and is unknown; the PROM's environment handling in the [boot path page](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md) in chips, or the PROM image itself, would settle it.
 
 ### What is programmed where
 
@@ -89,11 +89,11 @@ hardware cursor is drawn in software in the overlay plane.
 table commands `CO_CREATE_TEXTLBPKT`, `CO_FREE_TEXTLBPKT` and `CO_SET_READY_TEXTLBPKT`; and an `OPENGL_GETINFO` query.
 Each is a video IOCTL in the `0x23xxxx` range of the video device type that `CobaltStartIO` in `sgcomp.sys` dispatches
 (base code `0x230400`; others include `0x230478` and `0x23206c`). The OpenGL driver does not call the kernel
-driver: its import list has `ExtEscape` from GDI and no `DeviceIoControl`, so it goes through the display driver. Software expectation for the names and, from the call sites read since, for the path.
+driver: its import list has `ExtEscape` from GDI and no `DeviceIoControl`, so it goes through the display driver. Established for the names; inferred for the path, from the call sites read.
 
 Reading the names together, the OpenGL driver asks for a packet buffer mapped into its process
 (`ALLOC_PACKET_BUFFER`), fills it with packets itself, and then asks the kernel to run it (`KICKSCHEDULER`,
-`FINISH`, `WAIT_FOR_HARDWARE`). The call sites and the miniport's pool mapping are read since: see [the command path](../../software/windows/nt-opengl-icd.md#command-dma-in-one-place). Software expectation there; this paragraph was written from names.
+`FINISH`, `WAIT_FOR_HARDWARE`). The call sites and the miniport's pool mapping are read since: see [the command path](../../software/windows/nt-opengl-icd.md#command-dma-in-one-place). Inferred there (the call sites and the pool mapping are read; the reading above is from the names).
 
 ### The OpenGL driver
 
@@ -104,15 +104,14 @@ pack routines for pixel transfer, and 15 texture storage formats (`Luminance8`, 
 `ColorIndex16`). The generic loops `__glDrawVertexes_*` contain no packet writes: they test clip codes, clip on the host and call the
 context's render procedure, and the Cobalt render, begin and fill routines (`__glCo*`, 572 symbols) then send **vertices
 and per-vertex attributes** to the engine, not triangle set-up ([packet-set.md](packet-set.md),
-[draw-and-buffers.md](draw-and-buffers.md)). An earlier reading of this page, from names and constants alone, had the
-host computing edge and attribute slopes in `__glGenerateSetup` and the engine consuming set-up; that is withdrawn:
+[draw-and-buffers.md](draw-and-buffers.md)). The host does not compute edge and attribute slopes:
 `__glGenerateSetup` has no code in this build (only unreferenced static constants such as the "MMX q bias"), none of the
 52 header values the driver emits carries slopes or edge coefficients, and the white paper lists rasteriser set-up and
 attribute interpolation set-up among the engine's functions. Inferred. What the host still does is transform, clip and,
 optionally, light; see [draw-and-buffers.md](draw-and-buffers.md#who-does-what).
 
-The datasheet lists "Direct X, GDI" next to the OpenGL driver; the OpenGL driver contains `DDERR_*` strings. Which
-DirectDraw or Direct3D calls the hardware accelerates is unknown.
+The datasheet lists "Direct X, GDI" next to the OpenGL driver (and OpenGL 1.2; the driver reports 1.1.5.24, see [the expectations page](../../software/windows/opengl-expectations.md)); the OpenGL driver contains `DDERR_*` strings.
+The DirectDraw calls the display driver accelerates are read in [2d-blit-video.md](2d-blit-video.md#6-directdraw-overlay-and-video). Which Direct3D calls the hardware accelerates is unknown; no Direct3D callback table has been identified, and the display driver's DirectDraw and driver-info callbacks (`DrvGetDirectDrawInfo`) are where one would be listed.
 
 ## Linux: `sgivwfb`
 
@@ -122,7 +121,7 @@ display back end. It does not use the rendering engine: the Linux 3D acceleratio
 was never published (SGI engineers' Usenet posts, 2004). Inferred (trade press).
 
 - Reserves the top 8 MB of RAM (`sgivwfb_mem_phys = mem_size - 8 MB`, size defaulted to 8 MB and trimmed to a megabyte)
-  and tells the kernel it is reserved. The memory-size boot value is "alt_mem_k" from the loader.
+  and adds it to the kernel's memory map as reserved (`visws_memory_setup`: the RAM entry stops below it and a reserved entry covers it, read in the public source). The memory-size boot value is "alt_mem_k" from the loader.
 - Registers the frame buffer at `0xd0000000`, `0x01000000` long, uncached, and adds a write-combining MTRR over the
   frame buffer.
 - Mode set (`sgivwfb_set_par`): the sequence analysed in [display-engine.md](display-engine.md): select the internal PLL
@@ -134,7 +133,7 @@ was never published (SGI engineers' Usenet posts, 2004). Inferred (trade press).
   1600 x 1024 flat-panel mode is selected with `monitor:1600sw`). Pseudocolour for 8 bpp; 16 bpp is RGBA5551 and 32 bpp is
   RGBA8888 with red in the low byte in Linux's view. NT's pixel-format table (`ArsenicPixelFormats`) has the same 16-bit
   masks and puts red in the top byte of a 32-bit pixel, the opposite order. Windows 2000's built-in `sglfb.sys` reports the
-  same top-byte red masks for its 32-bit mode ([NT drivers](../../software/windows/w2k-display-drivers.md)), so two NT drivers agree; which is right for the hardware is still unknown.
+  same top-byte red masks for its 32-bit mode ([NT drivers](../../software/windows/w2k-display-drivers.md)), so two NT drivers agree; which is right for the hardware is unknown, and the engine or display specification would settle it ([open question](../../questions/open-questions.md)).
 - Does not use any interrupt, DDC or the flat-panel I2C.
 
 The kernel platform code, in the same files, gives the interrupt routing and the board type detection. Those belong to
@@ -163,4 +162,4 @@ are `GraphicsMemory` and `GraphicsMemorySize` only (no bank list).
    registers and the texture id.
    That is enough for NT's miniport to attach, init, and schedule; it is not enough to draw.
 6. Interrupt pins 24 and 25 with the register at `0xca000000`.
-7. For hardware rendering, the packet formats the driver writes are catalogued ([packet-set.md](packet-set.md)); what the engine does with them is not specified: see the open question on packet semantics.
+7. For hardware rendering, the packet formats the driver writes are catalogued ([packet-set.md](packet-set.md)); what the engine does with them is not specified: see the [open question on packet semantics](../../questions/open-questions.md).
