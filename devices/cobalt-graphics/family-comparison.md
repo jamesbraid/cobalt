@@ -27,18 +27,15 @@ where only one side is known it is **unknown**.
 The Cobalt pages of this repository, and for the others the pages (and the generated register tables and annotated headers)
 of [crime](https://github.com/jamesbraid/crime) (O2 CRIME, GBE and MTE), [gr4](https://github.com/jamesbraid/gr4) on its
 `origami-re` branch (IMPACT and MGRAS), [odsy](https://github.com/jamesbraid/odsy) (VPro),
-[kona](https://github.com/jamesbraid/kona) (InfiniteReality), [voyager](https://github.com/jamesbraid/voyager) (the ATI R300
+[gr2](https://github.com/jamesbraid/gr2) on its `origami-re` branch (Express and Elan graphics of the Indigo), [kona](https://github.com/jamesbraid/kona) (InfiniteReality), [voyager](https://github.com/jamesbraid/voyager) (the ATI R300
 parts of the Onyx4), [psitech](https://github.com/jamesbraid/psitech) (the RAD4 board) and
 [chips](https://github.com/jamesbraid/chips) (the Cobalt memory controller and HAL pages). Only pages and register tables
 were used; the vendor-derived listings that some of those repositories also carry were not.
 
-Section 7 is separate: it reads seven SGI patent documents of 1996 to 1998, not these repositories.
+Section 7 is separate: it reads seven SGI patent documents of 1996 to 1998, not these repositories. Section 8 compares GR2 from its quick answers, survey and host-contract pages. The document library holds no published GR2 material beyond what the gr2 pages cite, so no other source was added.
 
 Not compared:
 
-- **GR2 (Express graphics).** The gr2 reverse-engineering repository was not read for this page, and the public gr2 workspace
-  that this repository's README credits was not read either. Every GR2 row would be **unknown**. Reading gr2's pages and register
-  tables, as for the other families, would settle it.
 - **PsiTech RAD4.** A frame buffer card with a PLX bus bridge and an IBM RAMDAC and no draw engine
   ([README](https://github.com/jamesbraid/psitech/blob/main/README.md)). It has nothing in common with the Cobalt engine and
   its RAMDAC is a PC part, not a GBE.
@@ -378,3 +375,18 @@ Differences: the patent's engine does not stop at an interrupt-flagged packet: i
 | Which block decodes the CPU windows, and whether the two windows differ beyond caching | No CPU window. The one CPU-side mechanism is a bridge that catches graphics stores by a reserved area or by write-combining (US 6,513,099, col. 3, ll. 21-34); its read-once cache holds a copy of what memory also gets (col. 3, ll. 35-61), which would be invisible to software but for timing (inferred from the description) | Context only. **Unknown** |
 | What the link to the display chip carries | Display data and capture data in bursts, plus the display interrupt, through the memory-controller chip (above) | Corroborates the existing reading (three matches), **inferred**. Which chip decodes `0xd0000000`, `0xca000000` and `0xc0000020` stays **unknown** |
 | Linear surfaces (the 2048-byte rule) | Two linear tables of 32 entries of 32 bits (US 6,104,417, Fig. 3C, sheet 6); no address rule in the text | The O2 side of the family comparison only. **Unknown** for Cobalt |
+
+## 8. GR2 (Express and Elan graphics of the Indigo)
+
+Cobalt side from this repository's pages; GR2 side from the gr2 pages [quick answers](https://github.com/jamesbraid/gr2/blob/origami-re/platforms/express/quick-answers.md) and [survey](https://github.com/jamesbraid/gr2/blob/origami-re/platforms/express/README.md) (their grades as stated there). All rows are comparisons of two readings, so **inferred** at most; where one side is unknown the row says so.
+
+| Question | Cobalt | GR2 | Result |
+|---|---|---|---|
+| How work reaches the engine | Packets in main memory, fetched by DMA; the host starts and kicks ([graphics-engine.md](graphics-engine.md)) | The host stores command tokens and data words into a FIFO inside the HQ2 on the GIO bus; address bits select the microcode entry (modifier bits inferred in gr2) | Different transport. No reuse |
+| Completion | Owner bit in each link word, two interrupt causes, sync flag | Three finish flags set by microcode and cleared by a host store of 0, and a FIFO-level interrupt on GIO line 0 | Different. Only the idea of a host-cleared completion flag is shared |
+| Context save | The engine saves state as packets into host memory at a position the miniport names | Tokens ask the microcode to dump or load the context; the memory controller's DMA moves the data (what the records hold is inferred or unknown in gr2) | Same idea (a context in host memory), different mechanism |
+| Memory and translation | Unified memory with a per-buffer translation table | A dedicated 5-way interleaved framebuffer and separate Z buffer; host pixel DMA goes through the memory controller's page table | Not shared |
+| Display | Arsenic, a GBE-shaped block | VC1, five XMAP5 chips and three Bt457 DACs | Not shared; GR2 offers nothing for Arsenic's registers |
+| Geometry | Fixed packet formats; the geometry stage's arithmetic is unknown | GE7 floating-point engines under HQ2 microcode; arithmetic mostly unknown in gr2 too | No Cobalt unknown is settled by GR2 |
+
+GR2 therefore settles none of the Cobalt unknowns in section 6, and neither family's model serves the other. Settling the engine's arithmetic needs the Cobalt engine specification, not a sibling.
