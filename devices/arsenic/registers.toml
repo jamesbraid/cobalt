@@ -93,7 +93,7 @@ width = 32
 access = "rw"
 grade = "inferred"
 from = "Linux frame buffer driver for the display back end, register block header and driver; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, mode-set routine"
-doc = "Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 0 when the mode asks for sync on green (the sync-on-green bit), always sets bit 3, and clears bit 0 when a flat panel answered unless the mode carries the key flag. Linux defines a frame-buffer value that sets bits 7, 5, 2, 1 and 0 but never writes the register; the firmware writes that value; the NT 4.0 HAL writes the same and ORs in bit 3. The Windows 2000 frame buffer driver writes bits 7, 5, 2 and 0, with bit 3 added for a flat panel, and its boot video driver one further value. Nothing shipped writes bit 6 or bit 1 on its own. A model should accept any value. The firmware self-test walks bits 7:5 and 3:0 (bit 4 is not tested)."
+doc = "Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 1 (vdac_gsync) when the mode asks for sync on green, always sets bit 3, and clears bit 0 when a flat panel answered unless the mode carries the key flag. Linux defines a frame-buffer value that sets bits 7, 5, 2, 1 and 0 but never writes the register; the firmware writes that value; the NT 4.0 HAL writes the same and ORs in bit 3. The Windows 2000 frame buffer driver writes bits 7, 5, 2 and 0, with bit 3 added for a flat panel, and its boot video driver one further value. Nothing shipped writes bit 6 or bit 1 on its own. A model should accept any value. The firmware self-test walks bits 7:5 and 3:0 (bit 4 is not tested)."
 [registers.config.fields]
 vdac_enable = { bits = [0, 0], grade = "inferred", doc = "video DAC enable" }
 vdac_gsync = { bits = [1, 1], grade = "inferred", doc = "sync on green" }
@@ -690,7 +690,7 @@ TILE_LIST_ALIGN = { value = 512, grade = "inferred", doc = "alignment of a tile 
 NORMAL_TILE_LISTS = { value = 4, grade = "inferred", doc = "tile lists the NT miniport keeps for the normal plane" }
 CURSOR_PARK_POS = { value = 266342368, grade = "inferred", doc = "value the display driver writes to the cursor position to hide it" }
 COLOR_MAP_FIFO_FREE = { value = 63, grade = "inferred", doc = "value that satisfies every shipped reader of the colour map FIFO status" }
-BLOCK_SIZE_MAPPED = { value = 524320, grade = "inferred", doc = "bytes the NT miniport maps and claims for the block, ending at the last capture word" }
+BLOCK_SIZE_MAPPED = { value = 524320, grade = "inferred", doc = "bytes the NT miniport maps and claims for the block, ending one dword before the last capture word (vc_8)" }
 BLOCK_SIZE_DECLARED = { value = 524324, grade = "inferred", doc = "size of the register structure in the miniport's program database, the last capture word included; no source gives a larger size such as a page-rounded 0x81000, which is a model choice" }
 BLOCK_SIZE_LINUX = { value = 16777216, grade = "inferred", doc = "size the Linux frame buffer driver reserves for the block" }
 CHIPID_REAL_320 = { value = 2, grade = "inferred", doc = "chip revision a real 320 reports (registry export: Display Engine 002); that it is the low nibble of the control and status register is inferred" }

@@ -1,7 +1,7 @@
 """generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source
 SPDX-License-Identifier: BSD-3-Clause
 defs-gen 5
-input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798
+input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53
 Rendering engine register window"""
 
 UNIT = 'rendering_engine'

@@ -1,7 +1,7 @@
 // @generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 8bb95414d76e7a9dc0ce01bde7ace08ebe3b7c072024d004d5f40a8e4dd9a5b5
+// input sha256 ff1b1f93b08f1f501b8f284d5870cdc728763604ee9996cf6535885ae2a8b77d
 // Arsenic display back end register block
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -276,7 +276,7 @@ pub mod id {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x14;
 }
-/// Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 0 when the mode asks for sync on green (the sync-on-green bit), always se (inferred)
+/// Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 1 (vdac_gsync) when the mode asks for sync on green, always sets bit 3, a (inferred)
 pub mod config {
     pub const WIDTH: u32 = 32;
     pub const OFFSET: u64 = 0x18;

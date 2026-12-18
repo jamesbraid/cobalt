@@ -2,7 +2,7 @@
  * edit, change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798 */
+/* input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53 */
 /* Rendering engine register window */
 #ifndef RENG_GEN_H
 #define RENG_GEN_H
@@ -17,8 +17,7 @@
  * low dword is ever written, with the tile's first 4 KB page frame number
  * masked to 24 bits; entries not in use hold the first entry's value. The
  * packet pool, the display buffers and the textures are named through these
- * entries, so the engine fetches packets through this table rather than by
- * physical address.
+ * entries, so the engine is inferred to fetch packets through this table.
  */
 /* tlb_entry: w32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 kernel
  * driver, hardware start-up and the translation-table packets */
@@ -665,7 +664,7 @@
 #define RENG_TEXTYPE_RGB5A1                          0x2u /* inferred */
 #define RENG_TEXTYPE_RGBA4                           0x3u /* inferred */
 #define RENG_TEXTYPE_RGBA8                           0x4u /* inferred */
-#define RENG_TEXTYPE_RGBA8_ALT                       0x5u /* unknown */
+#define RENG_TEXTYPE_RGBA8_ALT                       0x5u /* inferred */
 #define RENG_TEXTYPE_YUV_A                           0xeu /* inferred */
 #define RENG_TEXTYPE_YUV_B                           0xfu /* inferred */
 #define RENG_WINDOW_PHYS                             0xc8000000u /* inferred */

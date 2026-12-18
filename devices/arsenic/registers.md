@@ -1,7 +1,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 8bb95414d76e7a9dc0ce01bde7ace08ebe3b7c072024d004d5f40a8e4dd9a5b5 -->
+<!-- input sha256 ff1b1f93b08f1f501b8f284d5870cdc728763604ee9996cf6535885ae2a8b77d -->
 
 # Arsenic display back end register block
 
@@ -130,7 +130,7 @@ Device id. The NT miniport compares the whole dword with the value in the ID con
 
 ### Register `config`
 
-Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 0 when the mode asks for sync on green (the sync-on-green bit), always sets bit 3, and clears bit 0 when a flat panel answered unless the mode carries the key flag. Linux defines a frame-buffer value that sets bits 7, 5, 2, 1 and 0 but never writes the register; the firmware writes that value; the NT 4.0 HAL writes the same and ORs in bit 3. The Windows 2000 frame buffer driver writes bits 7, 5, 2 and 0, with bit 3 added for a flat panel, and its boot video driver one further value. Nothing shipped writes bit 6 or bit 1 on its own. A model should accept any value. The firmware self-test walks bits 7:5 and 3:0 (bit 4 is not tested).
+Output configuration. The NT miniport writes bits 7, 6, 5, 2 and 0, sets bit 1 (vdac_gsync) when the mode asks for sync on green, always sets bit 3, and clears bit 0 when a flat panel answered unless the mode carries the key flag. Linux defines a frame-buffer value that sets bits 7, 5, 2, 1 and 0 but never writes the register; the firmware writes that value; the NT 4.0 HAL writes the same and ORs in bit 3. The Windows 2000 frame buffer driver writes bits 7, 5, 2 and 0, with bit 3 added for a flat panel, and its boot video driver one further value. Nothing shipped writes bit 6 or bit 1 on its own. A model should accept any value. The firmware self-test walks bits 7:5 and 3:0 (bit 4 is not tested).
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -643,7 +643,7 @@ Pixel type of a window in the per-window mode table: the values the Linux header
 |---|---|---|---|---|
 | `BLOCK_SIZE_DECLARED` | 0x80024 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | size of the register structure in the miniport's program database, the last capture word included; no source gives a larger size such as a page-rounded 0x81000, which is a model choice |
 | `BLOCK_SIZE_LINUX` | 0x1000000 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | size the Linux frame buffer driver reserves for the block |
-| `BLOCK_SIZE_MAPPED` | 0x80020 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | bytes the NT miniport maps and claims for the block, ending at the last capture word |
+| `BLOCK_SIZE_MAPPED` | 0x80020 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | bytes the NT miniport maps and claims for the block, ending one dword before the last capture word (vc_8) |
 | `CHIPID_REAL_320` | 0x2 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | chip revision a real 320 reports (registry export: Display Engine 002); that it is the low nibble of the control and status register is inferred |
 | `CLOCK_REF_KHZ` | 0x6978 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | dot clock reference, from the Linux header and the formula that fits the NT mode table |
 | `CMAP_BANK_ENTRIES` | 0x100 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | entries in one colour map bank, from the eight index bits of an 8-bit pixel and the O2 display back end specification; the NT drivers write indices 0 to 255 |

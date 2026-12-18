@@ -1,7 +1,7 @@
 <!-- generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798 -->
+<!-- input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53 -->
 
 # Rendering engine register window
 
@@ -31,7 +31,7 @@ Every item has a grade: established, inferred or unknown. A grade says how the i
 
 ### Register `tlb_entry`
 
-Translation table: one entry per tile of the buffers the engine addresses. A tile is 1, 4, 16, 64 or 256 pages of 4 KB, as the buffer's descriptor says; the packet pool is 16 tiles of 256 pages, so it fills 16 entries. Only the low dword is ever written, with the tile's first 4 KB page frame number masked to 24 bits; entries not in use hold the first entry's value. The packet pool, the display buffers and the textures are named through these entries, so the engine fetches packets through this table rather than by physical address.
+Translation table: one entry per tile of the buffers the engine addresses. A tile is 1, 4, 16, 64 or 256 pages of 4 KB, as the buffer's descriptor says; the packet pool is 16 tiles of 256 pages, so it fills 16 entries. Only the low dword is ever written, with the tile's first 4 KB page frame number masked to 24 bits; entries not in use hold the first entry's value. The packet pool, the display buffers and the textures are named through these entries, so the engine is inferred to fetch packets through this table.
 
 Array of 2048 registers, stride 8.
 
@@ -425,7 +425,7 @@ Transform mode word , the draw flags word.
 | `TEXTYPE_RGB5A1` | 0x2 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 16 bits, 5-5-5-1, depth 1 |
 | `TEXTYPE_RGBA4` | 0x3 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 16 bits, 4-4-4-4, depth 1 |
 | `TEXTYPE_RGBA8` | 0x4 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 32 bits, 8 per component, depth 2 |
-| `TEXTYPE_RGBA8_ALT` | 0x5 | unknown | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 32 bits, depth 2, written for host transfer sources; how it differs from type 4 is unknown |
+| `TEXTYPE_RGBA8_ALT` | 0x5 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | 32 bits, depth 2, written for host transfer sources; the opposite byte order of type 4: red at the lowest address (memory R, G, B, A) where type 4 has red in the top byte |
 | `TEXTYPE_YUV_A` | 0xe | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | YUV 4:2:2 form, depth 1; the display driver's YUV blit |
 | `TEXTYPE_YUV_B` | 0xf | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database | the other YUV 4:2:2 form, depth 1 |
 | `WINDOW_PHYS` | 0xc8000000 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database |  |

@@ -1,7 +1,7 @@
 // @generated from devices/rendering-engine/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 748646f6708778ef3ece76ed66fd90304c39888e3c7ae57d0dcc921a1e423798
+// input sha256 08e89dcbe8b004f2dc075d6d42ec0a617db4b459ccbbe16d59c9b2c70bc12e53
 // Rendering engine register window
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]
@@ -1325,7 +1325,7 @@ pub const TEXTYPE_LUMINANCE_ALPHA8: u32 = 0x7; // inferred
 pub const TEXTYPE_RGB5A1: u32 = 0x2; // inferred
 pub const TEXTYPE_RGBA4: u32 = 0x3; // inferred
 pub const TEXTYPE_RGBA8: u32 = 0x4; // inferred
-pub const TEXTYPE_RGBA8_ALT: u32 = 0x5; // unknown
+pub const TEXTYPE_RGBA8_ALT: u32 = 0x5; // inferred
 pub const TEXTYPE_YUV_A: u32 = 0xe; // inferred
 pub const TEXTYPE_YUV_B: u32 = 0xf; // inferred
 pub const WINDOW_PHYS: u32 = 0xc8000000; // inferred

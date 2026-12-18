@@ -18,7 +18,7 @@ count = 2048
 stride = 8
 grade = "inferred"
 from = "SGI Cobalt Graphics Driver 5.2.4 kernel driver, hardware start-up and the translation-table packets"
-doc = "Translation table: one entry per tile of the buffers the engine addresses. A tile is 1, 4, 16, 64 or 256 pages of 4 KB, as the buffer's descriptor says; the packet pool is 16 tiles of 256 pages, so it fills 16 entries. Only the low dword is ever written, with the tile's first 4 KB page frame number masked to 24 bits; entries not in use hold the first entry's value. The packet pool, the display buffers and the textures are named through these entries, so the engine fetches packets through this table rather than by physical address."
+doc = "Translation table: one entry per tile of the buffers the engine addresses. A tile is 1, 4, 16, 64 or 256 pages of 4 KB, as the buffer's descriptor says; the packet pool is 16 tiles of 256 pages, so it fills 16 entries. Only the low dword is ever written, with the tile's first 4 KB page frame number masked to 24 bits; entries not in use hold the first entry's value. The packet pool, the display buffers and the textures are named through these entries, so the engine is inferred to fetch packets through this table."
 [registers.tlb_entry.fields]
 page_frame = { bits = [23, 0], grade = "inferred", doc = "4 KB page frame number of the first page of the tile" }
 
@@ -366,7 +366,7 @@ TEXTYPE_INDEX8 = { value = 0, grade = "inferred", doc = "8-bit colour index, dep
 TEXTYPE_RGB5A1 = { value = 2, grade = "inferred", doc = "16 bits, 5-5-5-1, depth 1" }
 TEXTYPE_RGBA4 = { value = 3, grade = "inferred", doc = "16 bits, 4-4-4-4, depth 1" }
 TEXTYPE_RGBA8 = { value = 4, grade = "inferred", doc = "32 bits, 8 per component, depth 2" }
-TEXTYPE_RGBA8_ALT = { value = 5, grade = "unknown", doc = "32 bits, depth 2, written for host transfer sources; how it differs from type 4 is unknown" }
+TEXTYPE_RGBA8_ALT = { value = 5, grade = "inferred", doc = "32 bits, depth 2, written for host transfer sources; the opposite byte order of type 4: red at the lowest address (memory R, G, B, A) where type 4 has red in the top byte" }
 TEXTYPE_LUMINANCE8 = { value = 6, grade = "inferred", doc = "8-bit luminance, depth 0" }
 TEXTYPE_LUMINANCE_ALPHA8 = { value = 7, grade = "inferred", doc = "16 bits, luminance and alpha, depth 1" }
 TEXTYPE_ALPHA_OR_INTENSITY8 = { value = 8, grade = "inferred", doc = "8-bit alpha or intensity, depth 0" }
