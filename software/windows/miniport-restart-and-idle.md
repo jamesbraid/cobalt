@@ -119,7 +119,7 @@ already in hardware. In order:
    routine then returns 0 and the tail loop picks again (`0x1619a`..`0x161aa`).
 6. Otherwise: status bit 9 cleared and bit 8 (`0x100`, "in hardware") set; `inHwRNode` = node; current node = 0; if this is a restart
    (no switch) write 0 to `0x185c8` (`0x161e2`); **write the start word** `pktIdleCount | position << 12 | 0x800` to `0x10000`
-   (`0x161fc`); store the poison `0xbabeface` in the node's `savedPktOffset` (`0x16202`); clear the adapter's pending byte
+   (`0x161fc` in the Windows 2000 build; `0x169d6` in the NT 4.0 build); store the poison `0xbabeface` in the node's `savedPktOffset` (`0x16202`); clear the adapter's pending byte
    (`+0x248`); clear node flag bit 2; if the node's waiting mask has bit 8, clear it and signal event `+0x584` (the wake of
    `WAIT_FOR_HARDWARE`).
 7. After the lock: when the node is the resource-manager node, run the drop it carries (`0x18ac6` for type 0, which builds engine packets

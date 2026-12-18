@@ -310,7 +310,7 @@ is the last, single-dword store of a node.
 ordinary nodes without a kick. The miniport gives three things that restart an idle engine: the start word (`0x10000`: position
 `<< 12` | idle count `[dev+0xbd0]` | `0x800`; `CoInitHw` sets the idle count to 2 at `0x1695b` and writes the idle word `0xfffff040` at `0x169b3`),
 the doorbell `0x10008 = 0x400` (`0x17b22`, `0x18642`, `0x1891c`) from the 10 ms idle tick and from the kick escape, and, after a stop, the calls at `0x17a4f`
-(to `0x18094` and `0x15e36`: the first picks the next node, the second writes the start word at `0x161fc`; [decoded](miniport-restart-and-idle.md#2-0x18094-pick-the-next-thing-for-the-engine)); the start-word store in the stop handler itself is only on
+(to `0x18094` and `0x15e36`: the first picks the next node, the second writes the start word at `0x161fc` (Windows 2000 build; `0x169d6` in the NT 4.0 build); [decoded](miniport-restart-and-idle.md#2-0x18094-pick-the-next-thing-for-the-engine)); the start-word store in the stop handler itself is only on
 the path at `0x17965`. What the engine does at a link whose target's owner bit is not set (re-poll, how many times, timeout) is not
 documented by anything read: the idle count is a field the miniport writes and never reads back, and no published document names
 it ([the 1997 patent](../../devices/cobalt-graphics/family-comparison.md#7-sgi-patents-of-the-period) describes a polling engine that waits at the next packet, which agrees
