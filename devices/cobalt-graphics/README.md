@@ -163,12 +163,11 @@ Enough to show text and a desktop:
    right by 9, linear bit set, 8 MB at the top of RAM) or a tile list (NT: 64 KB tiles named by a list in memory).
    Both are needed. The pixel formats are 8-bit indexed through the colour map, 16-bit and 32-bit RGB. Both drivers
    leave the DID (per-pixel window ID) fetch disabled by writing zero; the enable bit is bit 16 in NT and in the
-   O2's GBE, and the Linux constant names bit 0, which looks like a slip. See [display-engine.md](display-engine.md).
+   O2's GBE, and the Linux header defines the DID DMA enable as bit 0 (`DBE_DID_CONTROL_DID_DMA_ENABLE_MSB` and `_LSB` in `include/video/sgivw.h`, Linux 3.0). The NT stop routine clears bit 16 and waits for it, so bit 16 is the enable and Linux's bit 0 is taken for a slip: Linux writes the word as 0 only, which does not discriminate (inferred). See [display-engine.md](display-engine.md).
 4. **A dot clock that reports stable.** NT and Linux program a PLL and wait fixed times (40 ms, 200 ms, and a one-second
    dance); they never poll a lock bit, so none is needed.
-5. **Interrupt pins 24 and 25** can stay idle for a Linux text console, which uses neither. The NT miniport connects
-   both handlers at attach, so the pins must exist for NT. Whether NT waits for an engine interrupt before the
-   first draw is not established.
+5. **Interrupt lines 24 and 25** on the Cobalt interrupt controller can stay idle for a Linux text console, which uses neither. The NT miniport connects
+   both handlers at attach, so the lines must exist for NT. NT needs no engine interrupt to start the first draw (a plain write of the start word), but the first wait for a finish, swap or readback sleeps on an event only the line 25 handler sets, so an emulator that runs the rendering engine must raise it ([Interrupts](graphics-engine.md#interrupts), inferred from the miniport's code).
 
 Enough to run the NT display driver's 2D and the OpenGL driver:
 
@@ -214,7 +213,7 @@ HAL's interrupt-controller, timer and inter-processor paths
 The unknowns are in [the open questions](../../questions/open-questions.md): the packet format and the rendering
 engine's unread register range, the cursor and video-capture programming, what the chip set's second interrupt
 register at `0xca000000` carries, the reset values of every register, and which ASIC hosts the display
-back end (Arsenic is inferred).
+back end (Arsenic is inferred; a board photograph with chip markings, the PROM's device tables or a boot log naming the resources would settle it, per [which ASIC](../../questions/open-questions.md)).
 
 ## Behaviour checklist
 
