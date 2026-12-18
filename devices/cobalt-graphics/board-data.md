@@ -1,6 +1,6 @@
 # Cobalt graphics: what SGI's white paper and a real machine's registry settle
 
-Two sources that were not in the first round. Back to the [overview](README.md).
+Two sources that carry facts the driver binaries do not: a vendor white paper and a real machine's registry. Back to the [overview](README.md).
 
 - **The white paper**: "The Silicon Graphics 320 and Silicon Graphics 540 Visual Workstation Graphics Subsystem",
   Silicon Graphics, form J10043 (2351 6/99), five pages, published copy at
@@ -22,13 +22,13 @@ Page numbers are the printed ones.
 | The Cobalt chip holds the rendering and geometry pipelines, the memory controller, and the interfaces to the P6 bus, the memory, the I/O subsystem and the display subsystem | 3 | The display back end is a separate part of the system ("display subsystem"); fits the three-ASIC reading in the overview |
 | Package: 1521-ball flip-chip, five layers, 0.25 micron, 13.6 mm square die, 10 million transistors | 3 | |
 | The engine takes primitives described by window-space vertex coordinates and attributes (normal, colour, texture coordinates, fog, z); it also takes connected line and triangle meshes | 3 | Matches the vertex packets and the strip and fan types ([draw-and-buffers.md](draw-and-buffers.md)) |
-| Vertex-attribute interface for point, line, line strip, triangle, triangle strip and rectangle primitives | 3 | The ICD's mode word has types for lines, line strips and loops, triangles, strips and fans; no rectangle type was seen. A rectangle is not a separate primitive in the driver |
+| Vertex-attribute interface for point, line, line strip, triangle, triangle strip and rectangle primitives | 3 | The OpenGL driver's mode word has types for lines, line strips and loops, triangles, strips and fans, and no rectangle type (its pixel transfers send a rectangle as two triangles, [opengl-pixel-transfers.md](../../software/windows/opengl-pixel-transfers.md)). The 2D display driver alone sends a span primitive (type 6), for monochrome-brush path fills ([rectangle-spans.md](rectangle-spans.md)) |
 | Engine does vertex transform object to window, view-frustum clip check, normal transform and normalisation, rasteriser and interpolation set-up, anti-aliased line set-up, front and back face culling, per-vertex lighting for up to four lights plus a host-supplied contribution | 3 | The ICD sends matrices, light and material blocks and a cull field ([packet-set.md](packet-set.md)), and also keeps host paths for transform, clipping and lighting. Which the driver uses when is not settled |
 | Rasterisation: Gouraud shading; depth buffering with 16-bit floating point and 24-bit fixed point formats; 8-bit stencil; nearest, bilinear and trilinear mip-mapped textures; anti-aliased points and lines; fog; scissor; line and polygon stipple; alpha and chroma test; alpha blend; logical operations; colour plane mask; dithering for 5-bit RGB components | 3 | Every one has a packet in the ICD except chroma test, which was not found |
 | Window clipping through screen masks and window clip IDs; linear framebuffer addressing; occlusion testing; post-texture specular highlights | 3 | The ICD has occlusion handling (`__glCoProcessOcclusion`); window parameters are built by the miniport |
 | Colour formats 8, 16 and 32 bits, and 16/16 and 32/32 double-buffer formats; pixel transfers through the pipeline with format conversion; subsampled YUV; a 4 by 4 colour matrix for colour-space conversion, scale and bias and component swizzle; clears at full memory bandwidth; framebuffers and textures up to 4k by 4k; memory-management hardware that allocates graphics buffers in system memory | 3 | Agreement: three colour sizes in the draw-buffer descriptor, the colour-matrix packet, the 4096 scissor limit, the rectangle clear |
 | Memory: one pool, up to 1 GB on the 320 and 2 GB on the 540, with up to about 900 MB and 1.9 GB for textures; 32-bit double-buffered colour, 24-bit z, 8-bit overlay, 8-bit stencil | 3 | The overlay is the 8-bit layer plane the ICD describes through `DESCRIBELAYERPLANE` |
-| Memory is allocated in tiled pages, and to avoid fragmentation and reduce DRAM page crossings "the pages are organized linearly (without tiles)" | 3 | Read literally the sentence contradicts itself. Unresolved; the miniport's tile lists and `0x8000` table are the software side ([graphics-engine.md](graphics-engine.md)) |
+| Memory is allocated in tiled pages, and to avoid fragmentation and reduce DRAM page crossings "the pages are organized linearly (without tiles)" | 3 | Read literally the sentence contradicts itself. Unknown; the miniport's tile lists and `0x8000` table are the software side ([graphics-engine.md](graphics-engine.md)). Would be settled by the memory controller's specification, or by how the engine indexes the `0x8000` table (not shown by any driver) |
 | Largest mode 1920 by 1200 at 66 Hz in 32-bit RGBA | 3 | Already in the overview |
 | Main memory: 288-bit bus (32 bits of it ECC), up to 3.2 GB/s, SDRAM; graphics to memory 3.2 GB/s, CPU to memory 800 MB/s peak | 2, 3 | 288 minus 32 is 256 data bits, one 32-byte memory row; the clear packet works in 32-byte rows ([draw-and-buffers.md](draw-and-buffers.md#clears)) |
 | Sustained rates (32-bit colour, 24-bit z, 500 MHz Pentium III): 180 M smooth-shaded z-buffered pixels/s; 150 M bilinear and 120 M trilinear textured; 7 M 10-pixel vectors/s (3.5 M anti-aliased); 3.5 M 25-pixel smooth triangles/s; 1.5 M textured; clear 2.7 GB/s | 2 | Performance claims; the clear figure is 84 percent of the stated peak bandwidth |
@@ -42,7 +42,7 @@ decodes `0xc8000000`; the engine's use of any header. Nothing in it contradicts 
 **Short answer.** The only throughput figures for a real 320 or 540 are SGI's own sustained rates and the SPEC ViewPerf result in the
 table below (180 M smooth-shaded z-buffered pixels/s, 3.5 M 25-pixel smooth triangles/s, a DX-05 composite of 36.21 on a 320 with a 550 MHz
 Pentium III). **Unknown:** a measured triangle or pixel rate and a Quake II demo1 frame rate on a real 320 or 540; none was found
-in the sources listed under "Not found" below (a later web search for Quake II timedemo figures on these machines found none either). Would be settled by a published timedemo or benchmark run on a real machine.
+in the sources listed under "Not found" below. Would be settled by a published timedemo or benchmark run on a real machine.
 
 Every figure here is a published number with its conditions. None was measured in this workspace, and no Quake II
 result was found.
@@ -65,9 +65,9 @@ The ten DX-05 tests run between 29.8 and 53.4 frames/s, weighted 2 to 40 percent
 **Not found in the sources checked.**
 
 - Quake II (demo1 or a timedemo) on a 320 or 540: none.
-- The trade-press figures the [overview](README.md) quoted were not read. "SGI Chip Set Powers NT Workstations" (Microprocessor Report,
-  15 February 1999) is listed in [the public-source index](../../references/documents/INDEX.md) but its text was not read, so its 176 M pixels/s figure is unverified. The white
-  paper has 180 M pixels/s, not 176 M.
+- The trade-press article "SGI Chip Set Powers NT Workstations" (Microprocessor Report, 15 February 1999) is listed in
+  [the public-source index](../../references/documents/INDEX.md) but its text was not read, so any figure attributed to it is unverified. The white
+  paper's fill rate is 180 M pixels/s. Would be settled by reading the article.
 - Usenet: the news archive service was unreachable when searched, so comp.sys.sgi.admin was not searched.
 - Web: the Nekonomicon forum thread on the 320 returned HTTP 404 when fetched. A search snippet from it gave GLQuake and
   Quake III frame rates on a 320; those are not Quake II figures and were not verified. The SGI Depot Quake II page
@@ -95,8 +95,8 @@ version, revision and descriptor count, then 16-byte descriptors).
 | Existing statement | Registry | Result |
 |---|---|---|
 | The Cobalt CPU block's revision register (`0xc2000008`) has high nibble `0xa`; NT names the part "Cobalt Graphics ChipSet A0" to "AF" ([README](README.md#physical-map-graphics-related-windows-only)) | `Cobalt:a4` | **A real machine carries Cobalt revision A4.** |
-| The display back end (Arsenic) exposes an ID register that reads `0x666` and NT refuses to attach otherwise | `Display Engine: 002` | The firmware names the display back end a "Display Engine", revision 2. A relation between that revision and anything the driver reads is not known. |
-| The NT miniport claims `0xd0000000` to `0xd008001f` and maps `0x80020` bytes (inferred) | the resource list of the device the miniport owns: one memory range, start `0xd0000000`, length `0x80020`, interface type "processor internal", raw and translated alike (`RESOURCEMAP\PnP Manager\PnpManager`, the `\Device\Resource…` value) | **The claim is established for this install**, so the extent `0x80020` is now more than an inference for the driver that this install ran (the export is not from NT 4.0; the NT 4.0 miniport's own claim was read in the binary). The engine window at `0xc8000000` is not in the list: the miniport maps it without claiming it, as the first round read. |
+| The display back end (Arsenic) exposes an ID register that reads `0x666` and NT refuses to attach otherwise | `Display Engine: 002` | The firmware names the display back end a "Display Engine", revision 2. The only register that could carry it is the low nibble of `ctrlstat` (`+0x000`), which the firmware reads as a chip revision before writing anything; that the registry value comes from it is an assumption (inferred), and no driver tests the nibble. Would be settled by the PROM routine that builds the "SGI REV INFO" text showing where its display engine number comes from, or by the Arsenic specification. |
+| The NT miniport claims `0xd0000000` to `0xd008001f` and maps `0x80020` bytes (inferred) | the resource list of the device the miniport owns: one memory range, start `0xd0000000`, length `0x80020`, interface type "processor internal", raw and translated alike (`RESOURCEMAP\PnP Manager\PnpManager`, the `\Device\Resource…` value) | **The claim is established for this install** (the export is not from NT 4.0; the NT 4.0 miniport's own claim was read in the binary, [display-engine.md](display-engine.md#colour-map-gamma-cursor-video-capture)). The engine window at `0xc8000000` is not in the list: the miniport maps it without claiming it. |
 | The graphics is in the chip set, not on a PCI card | `DESCRIPTION\System\MultifunctionAdapter\1` is `Internal` with `DisplayController` "Cobalt Graphics" and a monitor peripheral `1024x 768`; the PCI adapters (`2`, `3`) list only the network controller; no PCI display device appears in the resource map | Established as listed; inferred as a statement about the wiring. The only graphics resource is the internal-bus one above. |
 | One video device | `DEVICEMAP\VIDEO`: `\Device\Video0` is service `Sgcomp` (the SGI miniport) and `\Device\Video1` is service `mnmdd`; the second claims only the legacy VGA ranges (ports `0x3b0` to `0x3bb`, `0x3c0` to `0x3df`, `0x1ce`, `0x1cf`, `0x2e8` to `0x2ef`, memory `0xa0000` to `0xbffff`) | A second video device exists on this install and is not SGI's. It does not tell anything about the Cobalt hardware. |
 
