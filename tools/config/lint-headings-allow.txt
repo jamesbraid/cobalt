@@ -1,0 +1,11 @@
+# Old findings of lint-headings. PATH<TAB>RULE<TAB>COUNT<TAB>REASON; fix the page and lower the count.
+devices/cobalt-graphics/framebuffer-driver-floor.md	label-line	1	existing when the check was added
+devices/cobalt-graphics/graphics-engine.md	heading-check-record	1	existing when the check was added
+questions/open-questions.md	heading-dated	1	existing when the check was added
+software/windows/display-driver-8bpp.md	label-line	1	existing when the check was added
+software/windows/icd-completion-points.md	heading-corrections	1	existing when the check was added
+software/windows/opengl-texture-levels.md	label-line	1	existing when the check was added
+software/windows/w2k-icd-packet-wait.md	label-line	1	existing when the check was added
+software/windows/w2k-opengl-driver-comparison.md	heading-dated	1	existing when the check was added
+software/windows/w2k-swap-path.md	heading-corrections	1	existing when the check was added
+software/windows/w2k-xp-compatibility.md	heading-dated	2	existing when the check was added
