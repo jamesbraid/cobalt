@@ -2,5 +2,5 @@
 AGENTS.md	partial-list	1	existing when the check was added
 devices/cobalt-graphics/display-engine.md	table-cell	2	existing when the check was added
 devices/cobalt-graphics/draw-and-buffers.md	table-cell	1	existing when the check was added
-devices/cobalt-graphics/family-comparison.md	table-cell	9	existing when the check was added
+devices/cobalt-graphics/family-comparison.md	table-cell	8	existing when the check was added
 devices/cobalt-graphics/packet-set.md	table-cell	3	existing when the check was added
