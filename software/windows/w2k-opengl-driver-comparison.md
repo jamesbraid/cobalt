@@ -184,7 +184,7 @@ Follow the NT 4.0 file for reading and the Windows 2000 file for the shape of th
   The NT 4.0 build's call-site hack would not survive a different `opengl32`.
 - For a reference run on XP only the Windows 2000 pack applies ([XP check](w2k-xp-compatibility.md)).
 
-## Routine by routine, by the vendor's own names. Established (2026-11-29)
+## Routine by routine, by the vendor's own names. Established
 
 The Windows 2000 pack's program databases (PDB 2.00, debug stream 19960307) hold the vendor's procedure names with section and offset, and match the images by build
 time stamp (`sgcoicd` 2001-12-12 22:25:26 UTC, `sgcodd` and `sgcomp` 2001-12-13 01:42 UTC). Reading the procedure records (symbol types `0x100a` and `0x100b`:

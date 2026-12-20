@@ -128,7 +128,7 @@ driver. Written up in [2d-blit-video.md](../devices/cobalt-graphics/2d-blit-vide
 - **Engine side of every 2D word.** What the engine does with the descriptor, byte mask and columns of the rectangle clear when
   the window origin is non-zero; with primitive type 6 (`vFillRectSpans`, now read: [rectangle-spans.md](../devices/cobalt-graphics/rectangle-spans.md), engine side inferred); with the direction bits of a copy; with the
   third-of-pixel field of the styled-line repeat word; with mode-word bits 26, 5 and 4 of the pixel-transfer window packet. Settles it: a model
-  that chooses and documents a value, or a published description of the engine. Also open: the engine's side of the 32-bit gradient packets of the Windows 2000 display driver (`bGradientRect_H_32bpp` and `_V_32bpp`, [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29)).
+  that chooses and documents a value, or a published description of the engine. Also open: the engine's side of the 32-bit gradient packets of the Windows 2000 display driver (`bGradientRect_H_32bpp` and `_V_32bpp`, [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established)).
 - **What the engine does with span mode, a luminance draw buffer, and draws past a descriptor's tile columns.** Span mode (bit 18 of
   a colour-format word) is set only on the host-buffer row transfers; no shipped path shows a difference. Emulator choice: draw every
   textured pixel-transfer line as an end-exclusive span either way. A draw buffer of colour type 6 (text at 8 bpp) takes its index from bits
@@ -238,7 +238,7 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   and display drivers and the miniport's window packet builders. Emulator choices: no window clip on flat destinations and mask 0
   unclipped; draw nothing for a degenerate fan and log it; a horizontal line with integer ends covers `x0` to `x1 - 1`.
 - **Windows 2000 builds, routine by routine.** Partly answered 2026-11-29: the routine names of all three binaries, by vendor name from the Windows 2000 program databases (PDB 2.00 procedure records read with an own
-  reader): [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established-2026-11-29). Left: the operands of the 85 OpenGL and 38 display-driver pairs that differ,
+  reader): [the comparison](../software/windows/w2k-opengl-driver-comparison.md#routine-by-routine-by-the-vendors-own-names-established). Left: the operands of the 85 OpenGL and 38 display-driver pairs that differ,
   and a comparison that keeps three- and four-digit immediates.
 - **How NT 4.0's `opengl32.dll` reads the driver registration.** The NT 4.0 and Windows 2000 patches both write one `OpenGLDrivers` value (`SGI` = `sgcoicd.dll`); only the Windows 2000
   `opengl32.dll` is read here, so what NT 4.0's does with that layout (and whether it has any `Flags` notion) is inferred
@@ -247,7 +247,7 @@ and [opengl-expectations.md](../software/windows/opengl-expectations.md). A mode
   (none held; the NT 4.0 Server image held here is not a readable ISO 9660 volume to the tools tried).
 - **Escapes `0xcace`, `0xcaca` and the `0x11` group of the display driver.** Bodies read in full 2026-11-29 ([escapes](../software/windows/opengl-escapes.md)); no caller exists in any SGI executable of the NT 4.0,
   Windows 2000, digital media or Supplemental Software Kit packs (the control-panel applet, the flat-panel library and the screen saver send only miniport request codes). Left: the third-party program that calls them.
-- **Whether Windows XP's graphics stack accepts the Windows 2000 pack.** Narrowed 2026-11-29 ([the XP page](../software/windows/w2k-xp-compatibility.md#windows-xp-sp1-win32k-and-video-port-read-for-the-loader-tests-2026-11-29)):
+- **Whether Windows XP's graphics stack accepts the Windows 2000 pack.** Narrowed 2026-11-29 ([the XP page](../software/windows/w2k-xp-compatibility.md#windows-xp-sp1-win32k-and-video-port-read-for-the-loader-tests)):
   XP SP1's `win32k` loader accepts display drivers reporting `0x20000` to `0x30101`, which includes ours. Left: the hooks past the version test, the video port's rejections and resource arbitration. An emulator author assumes it loads and observes. HAL side, 2026-11-29: the build 2223 pre-release XP HAL for this machine exports what the pack imports and keeps the graphics-memory hand-over ([the XP page](../software/windows/w2k-xp-compatibility.md#the-windows-xp-build-2223-hal-pre-release-2026-11-29)); its `win32k.sys` and `videoprt.sys` were not read, so the win32k and video port questions stay open.
 - **Why the NT 4.0 display driver at 8 bits per pixel can draw only black, teal and grey for colour icons.** The 8 bits per pixel routing, packets, palette tables (black is 0, dark cyan 6, light grey 7) and the `DrvSetPalette` start-index rule are in [display-driver-8bpp.md](../software/windows/display-driver-8bpp.md); the open part is GDI's translation and the engine's type 0 texture reads. A model run of the
   installed April 1999 driver at 640 by 480 shows every opaque icon pixel, the Display Properties monitor picture and the Internet
@@ -289,7 +289,7 @@ Next: the Windows 2000 build of the OpenGL driver, by header constants, only rep
 - **Diffuse block instance 1.** The generator's selector is traced (two-sided lighting off and a front or back colour-material face; [triangle path](../software/windows/opengl-triangle-path.md)); what the
   engine does with instance 1 stays inferred (also sets the ambient colour of that side). Settles it: the engine description.
 
-## Cross-repo items and blocked rows (2026-12-09)
+## Cross-repo items and blocked rows
 
 Found while answering peer questions on the HAL, the clock and the escapes. The facts below live in the sibling chips repository or in no checked source, so they stay open here.
 

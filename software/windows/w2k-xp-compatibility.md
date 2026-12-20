@@ -53,7 +53,7 @@ the registry values `GraphicsMemory` and `GraphicsMemorySize` plus the bank list
 `BankSizeNN`) under `SGICtrl\Memory` that the HAL writes, the CPU block revision read at `0xc2000008`, the display back end
 at `0xd0000000` and the engine window at `0xc8000000`. None is operating-system specific.
 
-## Windows XP SP1 `win32k` and video port, read for the loader tests (2026-11-29)
+## Windows XP SP1 `win32k` and video port, read for the loader tests
 
 The Windows XP Professional SP1 install CD (5.1.2600.1106; `win32k.sys` and `videoprt.sys` dated 29 August 2002) was unpacked and the two files disassembled (no symbols; linear sweep for the constants).
 
