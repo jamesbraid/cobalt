@@ -62,7 +62,7 @@ for cache coherence, a frame-buffer-only driver does not call them (inferred).
 | Mapped ranges | `MmMapIoSpace` (uncached) of `0xd0000000` `0x80020`; `0xc8000000` `0x19000` (engine); `0xca000000` 4; `0xc0000020` 4 (both only after the ID check); `0xc2000008` 8 (revision, mapped and released in `CobaltFindAdapter`) | `CobaltInitialize`, `CobaltFindAdapter` |
 | Resource claim | `IoAssignResources` for `0xd0000000` to `0xd008001f`, only when `PsGetVersion` reports a major version above 4 | `CobaltFindAdapter` |
 | Revision check | high nibble `0xa`, low nibble neither 0 nor 8; the register is read once, in `CobaltFindAdapter`, and the copy kept at `+0x1180` of the device extension is read in `CobaltInitialize` (`0x11f5c`) to build the `HardwareInformation.ChipType` string; no routine reads the register after an interrupt handler | `CobaltFindAdapter` |
-| Memory | the registry key `SGICtrl\Memory` under `Control`: `NumberOfBanks`, `BankAddr00`..`31`, `BankSize00`..`31`; fewer than two banks and the driver prints "GRAPHICS: no preallocated memory" and bug-checks (`0x5a`). The HAL writes them ([the HAL's side](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md)). A Windows 2000 `sglfb` needs only `GraphicsMemory` and `GraphicsMemorySize` | `pCoBankLoadBanks`; [w2k-display-drivers.md](../../software/windows/w2k-display-drivers.md) |
+| Memory | the registry key `SGICtrl\Memory` under `Control`: `NumberOfBanks`, `BankAddr00`..`31`, `BankSize00`..`31`; fewer than two banks and the driver prints "GRAPHICS: no preallocated memory" and bug-checks (`0x5a`). The HAL writes them ([the HAL's side](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md)). A Windows 2000 `sglfb` needs only `GraphicsMemory` and `GraphicsMemorySize` | `pCoBankLoadBanks`; [w2k-display-drivers.md](../../software/windows/w2k-display-drivers.md) |
 | Persisting the memory profile | `HalSetEnvironmentVariable("cogfxmem", "count,pages,...")` from a private IOCTL (`0x232094`) | `CobaltStartIO` |
 | Aperture and physical memory | the pool and surfaces are mapped with `MmMapIoSpace` at `0x80000000`, `0x82000000`, `0x85000000`, `0x86000000` (April 1999 build; the 5.2.4 builds map `0x87000000` instead of the last; 16 MB each; descriptor ids 0, 2, 5, 6, or 0, 2, 5, 7; the id 2 window is the frame buffer the video port returns, [format and reading](graphics-engine.md#cpu-aperture-windows-at-0x80000000)), and the miniport opens `\Device\PhysicalMemory` with `ZwOpenSection` and `ZwMapViewOfSection` to map packet buffers into the calling process | `pCoInitializePacketPool`, `pCoMapPktMem` |
 | Memory for tile lists | `MmAllocateNonCachedMemory` of `0xbff` bytes, carved into five 512-byte lists, `MmGetPhysicalAddress` for each | `CobaltInitialize` |
@@ -300,7 +300,7 @@ Binary addresses in the table: `sgcomp.sys@0x1bbcc` (`asSetConfigAndTiming`), `s
 does with each difference is inferred.
 
 Display firmware context: the PROM's legacy BIOS placement is described in
-[the chips firmware console-path page](https://github.com/jamesbraid/chips/blob/main/software/visws/prom-console-path.md).
+[the chips firmware console-path page](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/prom-console-path.md).
 The 1.1005 image carries the strings "Enable VGA Mode" (a boot-menu entry) and "Monitor, Mini DB15 VGA with DDC2B Control" (a
 device name table entry), neither of which touches the display back end's registers.
 

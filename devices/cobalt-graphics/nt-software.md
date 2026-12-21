@@ -53,13 +53,13 @@ tree, the values `NumberOfBanks` and `BankSize00` to `BankSize31` and `BankAddr0
 fewer than two are present it prints "GRAPHICS: no preallocated memory" through the HAL's display routine and bug-checks
 (`0x5a`); a second start-up check prints "not enough preallocated memory" and bug-checks too ([completion points](../../software/windows/icd-completion-points.md#4-a-slow-engine) lists both; its condition is not recorded here). The list is not the loader's own: the HAL builds it from the loader block's graphics-memory descriptors (type `0x16`) and
 publishes it under `SGICtrl\Memory` (`HalpSpliceGfxMemory` and `HalpAddGbeDisplayToRegistry`, read in
-[the boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md) and [the HAL page](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#boot-display-and-graphics-memory) of the chips repository,
+[the boot path](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md) and [the HAL page](https://github.com/jamesbraid/chips/blob/main/software/visws/nt-hal.md#boot-display-and-graphics-memory) of the chips repository,
 which also give the 4 MiB alignment rule and the "You need an updated PROM!" fallback). The graphics memory is
 carved out of RAM ahead of the OS, as it is for Linux. The extent is a static split, as the trade
 press says. The profile the user picks is kept in the HAL's environment variable `cogfxmem`: video IOCTL `0x232094`
 (`VIDEO_SET_MEMUSE`, a bank count of at most 12 and a byte count per bank) turns the byte counts into 4 KB page counts, formats
 `count,pages,pages,...` and calls `HalSetEnvironmentVariable("cogfxmem", ...)`, logging an error when that fails. Established for the IOCTL routine (read in the typed decompile).
-How the firmware turns the variable into the graphics descriptors at the next boot is not read here and is unknown; the PROM's environment handling in the [boot path page](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md) in chips, or the PROM image itself, would settle it.
+How the firmware turns the variable into the graphics descriptors at the next boot is not read here and is unknown; the PROM's environment handling in the [boot path page](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md) in chips, or the PROM image itself, would settle it.
 
 ### What is programmed where
 

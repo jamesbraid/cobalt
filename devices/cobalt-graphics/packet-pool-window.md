@@ -43,7 +43,7 @@ memory descriptors, the HAL's bank list, MTRRs) is in the [chips repository](htt
 **The pool is bank 0 of the bank list, up to 16 MiB. Established** (`pCoInitializePacketPool`, `sgcomp.sys@0x14fd8`, read
 in full). The miniport reads the bank list from the registry at attach ([nt-software.md](nt-software.md#memory-banks-the-uma-carve-out);
 the HAL builds it from the loader's type `0x16` descriptors, which the PROM carves from RAM in 4 MiB-aligned pieces:
-[boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md#memory-controller-and-graphics-memory)).
+[boot path](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md#memory-controller-and-graphics-memory)).
 The routine copies record 0 (device extension `+0x2a0`: base, high base, size in 4 KiB pages), caps the size at `0x1000` pages
 (`@0x15008`..`0x15016`) and makes one pool tile per 256 pages (1 MiB), so a 4 MiB bank, the default first piece, gives four.
 It then:
@@ -127,7 +127,7 @@ the display driver's own context (type `0x10`) the miniport reuses its permanent
 the flush view with `MmMapIoSpace` uncached (`@0x14a1b`..`0x14a46`).
 
 **What the hardware makes of the protections is not known.** The PROM leaves write-back MTRRs over RAM below 2 GiB only
-([boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md#memory-controller-and-graphics-memory)),
+([boot path](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md#memory-controller-and-graphics-memory)),
 so `0x80000000` and `0xc0000000` are outside every range it sets. Whether Windows 2000 turns the write-combine request into
 a real write-combining type on a Pentium II, and with what ordering, is the kernel's and the processor's, not read here.
 The pack's drivers write no MTRR or page-attribute register, and the HAL's only direct MSR write is to the time-stamp counter.

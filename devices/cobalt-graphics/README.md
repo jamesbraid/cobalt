@@ -203,8 +203,8 @@ Not needed to show a console: video capture and video out, the cursor (the minip
 Questions that belong to the platform, not the graphics, and are answered in the [chips repository](https://github.com/jamesbraid/chips):
 how the PROM wakes the other processors, its boot devices and loader hand-off, the V86 BIOS skip test, the P6 backside-cache test
 registers, `hinv -v` on the 540 monitor, the second serial port and PS/2 controller, power-off after "safe to turn off"
-([PROM pages](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md),
-[legacy I/O, power and `hinv`](https://github.com/jamesbraid/chips/blob/main/software/visws/prom-super-io-power-l2-hinv.md)); the
+([PROM pages](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md),
+[legacy I/O, power and `hinv`](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/prom-super-io-power-l2-hinv.md)); the
 HAL's interrupt-controller, timer and inter-processor paths
 ([HAL hot paths](https://github.com/jamesbraid/chips/blob/main/software/visws/hal-hot-path.md)); the AD1843 audio codec and Lithium audio
 ([audio](https://github.com/jamesbraid/chips/blob/main/devices/lithium/audio.md)); video input and output formats

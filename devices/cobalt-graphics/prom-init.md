@@ -8,7 +8,7 @@ frame buffer that sets the block up from nothing, so the values are a third, ind
 
 Grades here are the repository's three: **established** (the whole routine or table read in the shipped image, cited by
 address), **inferred** (a reading, with its reasoning), **unknown**. The images are not committed; how they are laid out and
-how addresses are cited is in [the firmware page](https://github.com/jamesbraid/chips/blob/main/software/visws/firmware.md):
+how addresses are cited is in [the firmware page](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/firmware.md):
 `1.0006@0xf3ec30` is a virtual address in the main module of 1.0006 (loaded at `0xf00000`), `1.1005@0x1131949` the same
 routine in 1.1005 (loaded at `0x1100000`), and `1.0006:test+0x96f7` an offset in the firmware's self-test module.
 The routines were read in Ghidra (x86, 32-bit flat) and cross-checked with objdump. Nothing here was run on hardware or in a
@@ -17,8 +17,8 @@ model; a register value that the firmware writes is what the firmware writes, no
 ## Questions answered here
 
 The firmware's flash, boot and processor start-up belong to the platform and are written up in the chips repository
-([firmware](https://github.com/jamesbraid/chips/blob/main/software/visws/firmware.md),
-[boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md)); the short answers follow so a reader
+([firmware](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/firmware.md),
+[boot path](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md)); the short answers follow so a reader
 looking for them here finds them. This page holds the display half.
 
 **What are the PROM flash image's layout, size, checksum and reference release?** The flash is 512 KiB (`0x80000` bytes). The
@@ -36,7 +36,7 @@ environment sector are byte-identical. In 1.1005 the text console's frame buffer
 the first 32 MiB, not 16 MiB, are descriptor type 2; the bank step counts only 128 MiB banks; the graphics-memory allocator
 limits an entry to 12 MiB and aligns pieces to 4 MiB; the display mode table has 26 rows, not 24; an ACPI root and fixed table
 and board types 2 and 3 are added. The display register sequence, the panel probe and the flat-panel values are unchanged
-([the section at the end](#what-changed-between-the-two-releases) and the [chips comparison](https://github.com/jamesbraid/chips/blob/main/software/visws/firmware.md#from-10006-to-11005)). Established.
+([the section at the end](#what-changed-between-the-two-releases) and the [chips comparison](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/firmware.md#from-10006-to-11005)). Established.
 
 **Where is the flash mapped at reset, what is the first instruction sequence, and which registers, ports and PCI configuration reads
 happen before the console?** The processor fetches `0xfffffff0`, a near jump to flash offset `0x7c000`; the whole flash must read
@@ -50,7 +50,7 @@ with what each access must return, is in the chips boot-path page. Established f
 ## When it runs
 
 `1.0006@0xf3e9b0` (1.1005: `0x1131702`) is the display start-up. It reads the firmware environment variable `console`: a value
-starting with `g` or `G` (`1.1005@0x1131525`; the console-selection routine `0x1113ca1` is in [the PROM boot path](https://github.com/jamesbraid/chips/blob/main/software/visws/boot-path.md#console-selection-main-module): a serial console needs a lowercase `d`, an unset or any other value, including `D`, still gets `video()` but with the display frozen; the empty-flash default is `g`) selects the graphics console and runs the full sequence below; anything else only stops the display
+starting with `g` or `G` (`1.1005@0x1131525`; the console-selection routine `0x1113ca1` is in [the PROM boot path](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/boot-path.md#console-selection-main-module): a serial console needs a lowercase `d`, an unset or any other value, including `D`, still gets `video()` but with the display frozen; the empty-flash default is `g`) selects the graphics console and runs the full sequence below; anything else only stops the display
 (below) and writes `+0x10000 = 0x80000000`, which freezes the timing counter (the `FREEZE` bit of `vt_xy`).
 Every path first writes `ctrlstat` (`+0x000`) = `0x20000000`.
 
