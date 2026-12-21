@@ -42,19 +42,22 @@ audio and video ports; the Windows drivers are `sgcomp.sys`, `sgcodd.dll` and `s
 
 ## Grades
 
-Every fact carries one of the repository's three ratings ([AGENTS.md](../../AGENTS.md)). Nothing is unlabelled.
+Every fact carries one of the repository's six ratings ([AGENTS.md](../../AGENTS.md)). Nothing is unlabelled.
 
 - **established**: read in full from a shipped binary (the whole function, table or code path, cited as file and
   address), or stated in a published SGI document or a public driver.
+- **observed**: what a published capture or dump from real hardware shows, for that machine only.
+- **software expectation**: what shipped software or a public driver, read in full, expects the chip to do; it says the code is established, not the silicon.
 - **inferred**: a reasoned reading, with the reasoning given. What a driver does is established; what the hardware does
   in response is inferred, because the driver is the only witness. A reading from call lists, a name, trade press, a
   sibling chip or a partial read is inferred. So is anything another project's model says.
+- **approximation**: a simplification with its limit stated.
 - **unknown**: nothing published or shipped decides it. The route that would settle it is given, and it is listed in
   [the open questions](../../questions/open-questions.md).
 
 These pages were first written with five grades. The two extra ones were *software expectation* (what one shipped
-driver does) and *observed* (what trade press, a public post or a registry export reports). Round 2 regraded them to the
-three above, and this page and the two unit pages now use only those three: both became **inferred** unless the entry says otherwise, and a statement of what a named routine does that
+driver does) and *observed* (what trade press, a public post or a registry export reports). Round 2 regraded them to three
+grades, and this page and the two unit pages still use only those three: both became **inferred** unless the entry says otherwise, and a statement of what a named routine does that
 cites a routine read in full is **established**. The regrade is by mapping, not a fresh reading of every row; a row that
 was **established** before is as it was.
 

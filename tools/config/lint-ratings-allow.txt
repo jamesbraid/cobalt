@@ -1,5 +1,4 @@
 # Old findings of lint-ratings. PATH<TAB>RULE<TAB>COUNT<TAB>REASON; fix the page and lower the count.
-AGENTS.md	partial-list	1	existing when the check was added
 devices/cobalt-graphics/display-engine.md	table-cell	2	existing when the check was added
 devices/cobalt-graphics/draw-and-buffers.md	table-cell	1	existing when the check was added
 devices/cobalt-graphics/family-comparison.md	table-cell	8	existing when the check was added
