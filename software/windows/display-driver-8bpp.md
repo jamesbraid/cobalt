@@ -8,8 +8,7 @@ display-driver page. Reuses their settled facts (cobalt `2b8ed85`, `4f2ff15`).
 
 Sources: `sgcodd.dll` of the 5.2.4 NT 4.0 pack (addresses are image virtual addresses, base `0x10000`; routine names are the
 vendor's, from its symbol file) and, where it differs, of the April 1999 OEM NT 4.0 disc; the Windows
-2000 5.2.4 build for the one place it matters. Grades as in [AGENTS.md](../../AGENTS.md): **established** is a routine read in
-full or an immediate checked in the disassembly; **inferred** is a reasoned reading; **unknown** is what nothing shipped decides.
+2000 5.2.4 build for the one place it matters. Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown.
 
 **Correction to earlier pages.** [The 2D page](../../devices/cobalt-graphics/2d-blit-video.md#2-surfaces-formats-and-the-descriptor-ids)
 gives `bInitializeModeFields` as `0x24c70` to `0x25359` of the 5.2.4 build. Those addresses belong to the April 1999 build. In
