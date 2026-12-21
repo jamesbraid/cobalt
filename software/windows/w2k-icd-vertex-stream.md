@@ -156,8 +156,7 @@ texture's bind packet up for this context (`@0x6901e1bf`) and, when the bind rec
 leaves without dispatching (`@0x6901dd34`..`0x6901dd3e`, `0x6901dd91`..`0x6901ddc9`). So a bind closes a node when the
 bound texture changes, not on every call. Inferred (control flow of a routine read in part).
 
-**Why a drain.** The link into the table node carries the sync flag, and the ICD's closing chain packet ends with a flush marker (`0x6901e425`); the table node the miniport builds has none ([completion points](../windows/icd-completion-points.md#the-flush-marker-and-the-sync-flag)). Software
-expectation, read as: the engine finishes earlier work before running the table writes. The entries retarget pages that earlier
+**Why a drain.** The link into the table node carries the sync flag, and the ICD's closing chain packet ends with a flush marker (`0x6901e425`); the table node the miniport builds has none ([completion points](../windows/icd-completion-points.md#the-flush-marker-and-the-sync-flag)). Established, read as: the engine finishes earlier work before running the table writes. The entries retarget pages that earlier
 draws may still sample, so the contract the driver relies on is that a table or descriptor write applies to the draws after it
 in stream order and not to those before. Inferred (the flags and marker are established; their meaning is not documented).
 

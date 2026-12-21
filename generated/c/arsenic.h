@@ -2,7 +2,7 @@
  * change the source */
 /* SPDX-License-Identifier: BSD-3-Clause */
 /* defs-gen 5 */
-/* input sha256 ff1b1f93b08f1f501b8f284d5870cdc728763604ee9996cf6535885ae2a8b77d */
+/* input sha256 ed7bb1f789314a0ebe8bac29f3a40e693239a45fde0a85c4d4b945423aa5c56d */
 /* Arsenic display back end register block */
 #ifndef ARS_GEN_H
 #define ARS_GEN_H
@@ -141,8 +141,8 @@
  * Device id. The NT miniport compares the whole dword with the value in the ID
  * constant and does not attach otherwise; the Windows 2000 drivers compare the
  * low 16 bits; the firmware self-test compares the whole dword. A read of that
- * value passes every reader (software expectation as the check; what the value
- * means is inferred).
+ * value passes every reader (established as the check; what the value means is
+ * inferred).
  */
 /* id: r32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0,
  * display miniport, adapter attach check; the firmware self-test */
@@ -355,13 +355,13 @@
  * less one, and line 1 at the height plus one (plus two with the flat-panel
  * timing flag of the mode record). The allowance is (field rate / 1000) *
  * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640
- * by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (software
- * expectation). The firmware's hand-over routine parks both and writes 0x1fff.
- * The only shipped consumer is the miniport's retrace handler, which sees the
- * interrupts through retrace_status; no routine reads these lines back except
- * the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what
- * set bits 0 and 1 of retrace_status is inferred from the order and position of
- * the two lines.
+ * by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (established).
+ * The firmware's hand-over routine parks both and writes 0x1fff. The only
+ * shipped consumer is the miniport's retrace handler, which sees the interrupts
+ * through retrace_status; no routine reads these lines back except the writer's
+ * own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0
+ * and 1 of retrace_status is inferred from the order and position of the two
+ * lines.
  */
 /* vt_intr01: rw32, reset unknown; SGI Cobalt Graphics Driver 5.2.4 for Windows
  * NT 4.0, display miniport, interrupt routines; SGI Visual Workstation PROM
@@ -1093,8 +1093,8 @@
  * counter is 1) and queues the whole word, not only the bits it counted: it
  * takes a record from the free list, stores the word in it and links it behind
  * the pending ones, and queues the deferred routine; if a record is already
- * pending, the word is dropped and only a counter grows (software expectation).
- * The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no
+ * pending, the word is dropped and only a counter grows (established). The
+ * deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no
  * other bit; what the other bits are is unknown. The firmware's hand-over
  * routine writes the complement of the word the same way. The name is ours: the
  * register has no public name.

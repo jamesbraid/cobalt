@@ -16,7 +16,7 @@ A block that answers a byte load by returning the byte of the 32-bit register at
 is not shown by any code and unknown (would be settled by the Arsenic specification). Offsets below are from `0xd0000000`.
 
 Evidence per row: **L** = Linux `sgivwfb.c` and `sgivw.h` (public); **N** = the routine in NT `sgcomp.sys` v5.2.4 that
-writes it (read in full); both agree where both are named. Grades are the overview's. "Software expectation" in a row
+writes it (read in full); both agree where both are named. Grades are the overview's. "Established" in a row
 or paragraph names what a shipped routine writes or waits for; the grade of what the hardware does with it is inferred,
 as in [the register definitions](../arsenic/registers.md). No reset value is established for
 any register: neither driver reads one to learn it (the identity word is a fixed identifier), and both only ever see a post-firmware state.
@@ -31,13 +31,13 @@ string is a boot-menu entry that touches none of the block's registers, and the 
 live-copy words following the shadow words, a linear (`frm_control` bit 1) or tile-list fetch with `frm_size_tile` and
 `frm_size_pixel`, the timing windows, and for 8 bits per pixel a colour map whose FIFO word reports free entries
 ([README](README.md#what-an-emulator-needs-for-a-console-and-for-the-nt-or-linux-display),
-[the floor page](framebuffer-driver-floor.md#1-registers-a-frame-buffer-driver-needs)). Software expectation for what the drivers need; the
+[the floor page](framebuffer-driver-floor.md#1-registers-a-frame-buffer-driver-needs)). Established for what the drivers need; the
 hardware's reading is inferred.
 
 **What is the 16 and 32 bpp byte order, and how is a 15-bit pixel widened to eight bits at scan-out?** 16 bit: a little-endian word
 with red at the top, agreed by every writer. 32 bit: NT's pixel-format table and the Windows 2000 frame buffer driver (GDI
 composing under masks red `0xff000000`, green `0x00ff0000`, blue `0x0000ff00`) put red in the top byte; Linux's declaration puts
-it in the low byte. Software expectation for the drivers' expectation, inferred for the hardware (red in the top byte). No shipped
+it in the low byte. Established for the drivers' expectation, inferred for the hardware (red in the top byte). No shipped
 routine, table or document states the 15-bit widening. Inferred by analogy with the O2 display chip, whose specification ("GBE ASIC spec for REV1.1", 18 July 1996, no document number printed; page 17 and its diagram 1 on page 18) states bit
 replication before the colour map: replicate the top bits (white `0xfffe` shows `0xffffff`). Would be settled by the Arsenic
 specification, or a published screenshot of the Windows 2000 desktop at 32 bits
@@ -48,19 +48,19 @@ specification, or a published screenshot of the Windows 2000 desktop at 32 bits
 640 and 800 pixels are both two 512-byte tile columns (1024 bytes) apart per line, and the PROM's 640 by 480 mode writes 640
 active pixels against a 1024-byte stride. The visible rectangle is set by the pixel-enable windows `vt_hpixen` and `vt_vpixen`
 (active width is `(OFF - ON) mod total + 2`), not by the tile registers; the frame starts at its first byte at the first active
-pixel and there is no pan or offset register ([below](#overlay-normal-plane-did), the paragraph on frame width). Software expectation for
+pixel and there is no pan or offset register ([below](#overlay-normal-plane-did), the paragraph on frame width). Established for
 what each writer programs; inferred that fetch pitch and shown width are independent.
 
 **Does sgibvid boot-video drawing step rows by the mode width (a 640-byte pitch at 640 by 480 by 8) or by the 1024-byte stride, and which
 reading is right?** `sgibvid.dll` steps every row by the mode width, 640 bytes at 640 by 480 by 8 and 1600 at the flat panel's
 1600 by 1024 (the two row-indexing instructions are at `0x80010d78` and `0x80010e09`); it allocates the frame rounded up to whole
 columns (1024 bytes a row at 640) but does not use that as its pitch. It writes the width register with remainder 0.
-Software expectation for the driver. That the hardware's pitch with remainder 0 is the visible width is inferred from the rule below; no
+Established for the driver. That the hardware's pitch with remainder 0 is the visible width is inferred from the rule below; no
 document states it.
 
 **Is the width-register rounding rule "whole tile columns apart when the register has a remainder, the visible width when it has none"?**
 It is the one rule that fits every shipped writer (the firmware, `sglfb.sys` and `sglfb.dll` write a remainder and lay lines out
-whole columns apart; `sgibvid.dll` and Linux write none and lay lines out the visible width apart). Software expectation for each writer;
+whole columns apart; `sgibvid.dll` and Linux write none and lay lines out the visible width apart). Established for each writer;
 inferred as the hardware's rule. **Unknown:** the mechanism, that is where the hardware takes the visible width from when the
 remainder is 0 (the only per-mode width in the block is the `vt_hpixen` window), and whether the shipped Windows 2000 boot video
 and Linux console displayed correctly on a real machine. Would be settled by the Arsenic specification, or a report of
@@ -78,7 +78,7 @@ meaning and the unit are unknown. Would be settled by the panel's design descrip
 **What is the DDC behaviour on the CRT bus, and what are the mode timings and pixel clocks?** The CRT's bus is the `i2c` register
 (`+0x08`: bit 0 SDA, bit 1 SCL, a 1 pulls the line low). The miniport reads the EDID from device `0xa2` (256 bytes), then `0xa6`
 (256), then `0xa0` (128), writing the start offset first and reading after a repeated start, three tries each, and re-reads it
-when the `EnableDDCSupport` registry value changes; the mode table is not filtered by what the monitor reports. Software expectation. The
+when the `EnableDDCSupport` registry value changes; the mode table is not filtered by what the monitor reports. Established. The
 mode table (27 rows, clocks, totals and PLL values) is [below](#mode-table); the dot clock is inferred to be 27 MHz times
 `M/N` divided by `2^P`, which fits 26 of the 27 rows to 1.4 percent. **Unknown:** PLL lock time and what the `RUN` bit does to
 scan-out; would be settled by the Arsenic specification or a published register dump from a running machine.
@@ -86,7 +86,7 @@ scan-out; would be settled by the Arsenic specification or a published register 
 **Which SGI flat-panel EDID dumps exist (1600SW and other panels), with IDs and detailed timings; does the 1600SW report 1600 by 1024
 at 60 Hz?** No dump read from a panel's own EDID store is held for any SGI flat panel. One public dump exists for the 1600SW read
 through the Multi-Link Adapter, which has its own microcontroller and was probably in analog mode, so it describes the adapter
-and not the panel (observed, as published; [source](../../references/documents/INDEX.md#panel-and-owner-documentation)): manufacturer
+and not the panel (established, as published; [source](../../references/documents/INDEX.md#panel-and-owner-documentation)): manufacturer
 `SGI` (bytes 8 and 9 `0x4c 0xe9`), product `0x1600`, EDID version 1.3, analog input, 16 by 10 cm, a first detailed timing of
 1600 by 1024 at 60 Hz with a 108 MHz clock (1704 by 1056 total, active 1600 by 1024, horizontal front porch 16 and sync 48,
 vertical front porch 1 and sync 3, both syncs negative), a second of 1280 by 1024 at 74 Hz, and the monitor name "SGI Multilink". So yes, the
@@ -100,9 +100,9 @@ found. Would be settled by an EDID read from a panel's store over the panel conn
 |---|---|---|---|---|
 | `0x000` | ctrlstat | chip revision in `[3:0]` (the firmware reads it before it writes anything; Linux declares it as a constant field; that the registry's "Display Engine: 002" is this nibble is an assumption, [board data](board-data.md#the-registry-export)), `SENSE_N` `[4]`, `PCLKSEL` `[29:28]`. NT writes `0x30000000` as the last step of every mode set; Linux writes `0x20000000` before programming and `0x30000000` afterwards if bit 25 reads set. Linux treats `PCLKSEL` below 2 as "not scanning out from the internal dot clock". Meaning of bit 25 unknown | L, N | inferred |
 | `0x004` | dotclock | PLL: `M` `[7:0]`, `N` `[13:8]`, `P` `[15:14]`, `RUN` `[20]`. Both drivers write `M-1` and `N-1`. Output is 27 MHz times `M` over `N`, divided by 2 to the `P`; reproduces the clock column of 26 of the 27 NT table rows to within 1.4 percent (see below) | L, N | inferred (fields), inferred (formula) |
-| `0x008` | i2c | CRT I2C lines (DDC). NT's `CoDDC_GetEDID` reads an EDID over it, or over `i2cfp` when a flat panel answered the probe. Bit 0 SDA, bit 1 SCL, 1 pulls the line low (see below) | L, N | inferred (the NT routines are software expectation) |
+| `0x008` | i2c | CRT I2C lines (DDC). NT's `CoDDC_GetEDID` reads an EDID over it, or over `i2cfp` when a flat panel answered the probe. Bit 0 SDA, bit 1 SCL, 1 pulls the line low (see below) | L, N | inferred (the NT routines are established) |
 | `0x00c` | sysclk | system clock PLL. Neither driver touches it | L (name only) | unknown |
-| `0x010` | i2cfp | flat-panel I2C lines, bit-banged. See below | L, N | inferred (the NT routines are software expectation) |
+| `0x010` | i2cfp | flat-panel I2C lines, bit-banged. See below | L, N | inferred (the NT routines are established) |
 | `0x014` | id | NT refuses to attach unless it reads `0x666` | N | inferred |
 | `0x018` | config | see below | L, N | inferred |
 | `0x01c` | bist | internal self-test. Neither driver reads it; the PROM's self-test writes 0 and polls bit 31 for completion, then reports a failure when bits 27:24 are set ([prom-init.md](prom-init.md#the-id-check-and-the-register-self-test)) | L (name only), PROM | inferred |
@@ -113,7 +113,7 @@ the timing registers below, write the real value without `RUN`, wait 40 ms, set 
 read. What the driver does; the purpose of the one-second dance is unknown. Linux writes the real value
 with `RUN` and waits 11 ms.
 
-**`ctrlstat`, `dotclock` and `sysclk` across every writer (software expectation as writes, the readings are inferred).**
+**`ctrlstat`, `dotclock` and `sysclk` across every writer (established as writes, the readings are inferred).**
 
 - `ctrlstat` is written whole, never by read-modify-write. PROM 1.1005 writes `0x20000000` first (`1.1005@0x1131547`); then, after the whole mode set, writes `0x30000000` only if bit 25 reads set
   and no panel was found (`@0x1131d0a` to `0x1131d40`), and with a panel sets bit 26 (`|= 0x04000000`, `@0x1131d2f`) and leaves bits 29:28 at 2. Linux writes `0x20000000` first and `0x30000000` last only if bit 25 reads set (`sgivwfb.c`, `activate_par`,
@@ -140,7 +140,7 @@ boot option says so, always adds `0x08`, and clears `0x01` when a flat panel ans
 the "magic key" flag (`0x2000`). Linux defines a frame-buffer value of `0xa7` (`0x80`, `0x20`, `0x04`, `0x02`, `0x01`) but its mode-set code never
 writes the register; the PROM writes that value ([prom-init.md](prom-init.md)). Inferred (driver behaviour); a model should accept any value. Windows 2000's `sglfb.sys` writes `0xa5` (`0xad` with a flat panel, adding bit 3 and keeping the DAC on) and its boot video driver `0xad` with a CRT and `0xac` with a panel, so a third and fourth value are seen; neither Windows 2000 driver writes bit 6 (tile history) or bit 1.
 
-**What the two Windows 2000 drivers add (`sgibvid.dll`, `sglfb.sys`; software expectation as their code, inferred as hardware).** Both are described in
+**What the two Windows 2000 drivers add (`sgibvid.dll`, `sglfb.sys`; established as their code, inferred as hardware).** Both are described in
 [NT drivers](../../software/windows/w2k-display-drivers.md). They write the same timing, tile and PLL registers as the SGI
 5.2.4 miniport above, in a similar but not the same order (`sgibvid.dll` writes `ctrlstat` first, and both write `dotclock` with `RUN` set in one store, see [the clock writers](#general-block)), and both (and the earlier Linux driver) set the linear bit. Both find a flat panel by reading back what the firmware left in the panel drive registers:
 `fp_hdrv` low 12 bits `0x640` and `fp_vdrv` low 12 bits `0x401` (1600 columns, 1025 rows). That the PROM's mode set writes `0x640` and `0x1401` for panel id 5 is established ([prom-init.md](prom-init.md#flat-panel-registers)), so the two registers hold what these drivers test for unless something between the firmware and the OS rewrites them (no shipped code does; the hardware's behaviour is inferred). The SGI miniport writes the row end as `H + 1`, 1025, and so leaves the same `0x401` in the low 12 bits (the disassembly of `asSetConfigAndTiming` increments the row count before the mask). Both require `id` (`+0x14`) to read `0x666`. The boot video driver's own table has two timing records, 640 by 480 (800 by 525 total) and the 1600 by 1024 panel (1670 by 1080
@@ -193,7 +193,7 @@ instead clears bit 2 of the panel's status byte over I2C for states 2 to 6 and s
 | `0x20004` | ovr_inhwctrl | live copy; bit 0 is the DMA-enable that NT polls until it reads clear | inferred |
 | `0x20008` | ovr_control | shadow; bit 0 DMA enable, rest the overlay's tile-list pointer. The miniport's `asStartFrm` loads the list pointer without bit 0; the display driver's `vSetOvrFetch` writes the pointer with bit 0 set to start the fetch and the pointer alone to stop it | inferred |
 | `0x30000` | frm_size_tile | normal plane. `[12:5]` whole tile columns, `[4:0]` remainder in 32-byte units, `[14:13]` depth (0 = 8 bpp, 1 = 16, 2 = 32), `[15]` `FIFO_RESET` pulsed. A tile is 512 bytes by 128 lines, so a 32-bit mode has 128 pixels per tile column and a 16-bit mode 256. NT computes exactly this and writes the register twice around the reset pulse | inferred (Linux and NT agree, GBE page agrees) |
-| `0x30004` | frm_size_pixel | height in `[31:16]` | inferred (what the writers program is software expectation) |
+| `0x30004` | frm_size_pixel | height in `[31:16]` | inferred (what the writers program is established) |
 | `0x30008` | frm_inhwctrl | live copy; bit 0 live DMA enable, polled by NT | inferred |
 | `0x3000c` | frm_control | shadow. Bit 0 DMA enable, bit 1 "linear" (Linux and both Windows 2000 drivers set it, the SGI 5.2.4 miniport does not), `[31:9]` pointer: Linux gives the frame buffer's physical address shifted right 9, NT gives its tile list. Both stop DMA by clearing bit 0 and wait for the live copy to follow (the waits differ: [below](#overlay-normal-plane-did)) | inferred |
 | `0x40000` | did_inhwctrl | live copy; NT tests bit 16 (byte at `+0x40002`, bit 0) | inferred |
@@ -208,7 +208,7 @@ a software pointer is in use); The two position fields are 12-bit two's compleme
 pixels and three colours (the routine tests both limits at its top; the bodies of those tests are empty in the decompile and are read as a return
 to the software path), packing each pixel into 2 bits from the top of the dword, two dwords per row (0 for a transparent pixel, 1 to 3 for the
 colour list's entry), and writing the colours as `R<<24 | G<<16 | B<<8`. Any other pointer is drawn in software: the driver keeps three 32 by 32
-bitmaps (the pointer and two save-unders) and blits them into the 8-bit overlay plane. Software expectation (`vMovePointer`, `DrvSetPointerShape`,
+bitmaps (the pointer and two save-unders) and blits them into the 8-bit overlay plane. Established (`vMovePointer`, `DrvSetPointerShape`,
 `bEnablePointer` and `bCopyColorPointerIntoHardware` read in the typed decompile; the colour-list index that the 2-bit value selects, and what the
 hardware does with the hot-spot-adjusted position, are inferred from the GBE's cursor). The display driver also starts and stops the overlay plane
 itself: `vSetOvrFetch` writes `ovr_control` with the overlay's tile list and bit 0 to start the fetch (for a software pointer or an OpenGL window)
@@ -235,7 +235,7 @@ ways.
   `0x07800003` is linear (bit 1) and enabled (bit 0) at physical `0x07800000` (`0x07800000 >> 9` in `[31:9]`). The NT miniport
   (`sgcomp.sys@0x1be99` to `0x1bf1c`), the firmware (step 13 of [the PROM's display start-up](prom-init.md)) and `sglfb.sys`
   write the exact line length: whole columns plus `(bytes mod 512) / 32`. Linux (`sgivwfb_set_par`) and the Windows 2000 boot
-  video driver (`sgibvid.dll`) write the length rounded up to whole columns with remainder 0. Software expectation for what each writes.
+  video driver (`sgibvid.dll`) write the length rounded up to whole columns with remainder 0. Established for what each writes.
 - *The line pitch* in the linear form. The shipped writers lay their frames out in two ways, and which one goes with a writer
   follows the remainder field of the width register it writes.
   - With a remainder (the exact form), lines are whole tile columns apart. The firmware's console code stores
@@ -244,7 +244,7 @@ ways.
     `1.1005@0x1140295`). The register is built at `1.1005@0x11317f6` from the whole columns and the remainder floored to
     32-byte units. One copy path breaks the pattern (see the counter-witness below). `sglfb.sys` reports the same
     number as each mode's screen stride (`ceil(W / 512) * 512` at 8 bits and `ceil(W / 128) * 512` at 32: 1024 at 640 and 800,
-    1536 at 1280, 2048 at 1600), and `sglfb.dll` hands that stride unchanged to GDI (not the rendering engine) as the line delta of the bitmap that GDI's own software drawing writes into the frame buffer (`sglfb.dll@0x67e20876`). Software expectation
+    1536 at 1280, 2048 at 1600), and `sglfb.dll` hands that stride unchanged to GDI (not the rendering engine) as the line delta of the bitmap that GDI's own software drawing writes into the frame buffer (`sglfb.dll@0x67e20876`). Established
     for both (the stride computation, the mode record and the bitmap creation read in full).
   - With no remainder (the rounded form), lines are the visible width in bytes apart. `sgibvid.dll` steps every row by the mode
     width, 640 at 640 by 480 and 1600 at the flat panel's 1600 by 1024. The two instructions that index a row in memory are
@@ -255,7 +255,7 @@ ways.
     the centring offsets). Only the allocation is rounded up to whole 512-byte
     columns (1024 bytes a row at 640, 2048 at 1600), at `0x800107c9` to `0x800107da`. Linux lays its lines out at `xres_virtual * bytes per pixel`
     (`get_line_length`) and writes a register of whole columns, rounded up from the selected timing's width, with remainder 0.
-    Software expectation for both.
+    Established for both.
   - The two layouts are the same whenever the visible width in bytes is a multiple of 512, so only `sgibvid.dll` (at 640 and
     1600) and Linux (at 640, 800 and 1280 pixels at 8 bits) tell them apart. Every writer's frame fits the rule "remainder set: lines
     are whole columns apart; remainder clear: lines are the visible width apart": a single
@@ -324,7 +324,7 @@ SHA-256 `2084e3a5c4a6c52e...`) was read in full for the frame buffer path: `sgiv
 
 So at an 800 by 600 variable the kernel writes 600, and a frame height below the pixel-enable window is a state this kernel never creates. A height of 480 reaches the register only if a variable with `yres` 480 reaches `sgivwfb_set_var`,
 or if the value read was the firmware's own (its 640 by 480 mode leaves `0x01e00000`, which a read before `activate_par` or after a write that did not take would show). The code does not say which happened in the run, and nothing in the image or the
-source separates them. Software expectation for what the kernel writes; the cause of the 480 in that run is unknown, and so is what the hardware shows when the frame height is below the window (nothing shipped does it).
+source separates them. Established for what the kernel writes; the cause of the 480 in that run is unknown, and so is what the hardware shows when the frame height is below the window (nothing shipped does it).
 
 **Tile lists.** NT keeps its lists in main memory as arrays of 16-bit entries, one per 64 KB tile, built by copying a
 list of dwords from the memory manager shifted right 4. If those dwords are 4 KB page-frame numbers, the entry is the
@@ -370,7 +370,7 @@ the array sizes (declared by the vendor); what the registers do stays as above. 
 Two bit-banged buses, one per register: `i2c` (`+0x08`) is the CRT's DDC bus and `i2cfp` (`+0x10`) is the flat-panel
 connector's. Bit 0 is SDA and bit 1 is SCL on both; writing a bit as 1 pulls its line low and writing 0 lets it float high,
 and a read returns 1 while the line is low (open drain, inverted sense). The same register is both the write and the read-back
-location. Software expectation (`sgcomp.sys` 5.2.4: `i2cHWSetSCL@0x1cae6`, `i2cHWSetSDA@0x1cb1e`, `i2cHWGetSCL@0x1cb56`,
+location. Established (`sgcomp.sys` 5.2.4: `i2cHWSetSCL@0x1cae6`, `i2cHWSetSDA@0x1cb1e`, `i2cHWGetSCL@0x1cb56`,
 `i2cHWGetSDA@0x1cb7a`, and the two context builders `mli2cFlatPanelStatus@0x1cff0` and `CoDDC_GetEDID@0x1d182`, read in full).
 The panel's 36-pin connector carries the bus: pin 23 is the clock, pin 25 the data, pin 24 the bus supply and pin 26 its
 ground (540 Owner's Guide, Table B-14, PDF page 187, printed page 171; the 320 Owner's Guide Table B-14 has the same names with
@@ -387,7 +387,7 @@ flag clear leaves the bus open, so the next call's start is a repeated start. Th
 acknowledged). A read happens when bit 1 is clear and either bit 0 or the address's low bit is set. Each line change is a full
 dword store to the register, every step waits 40 microseconds, and a line that does not rise in 10,000 polls is a timeout.
 The result is an OR of one bit per failure: 1 clock never rose, 2 a byte was not acknowledged, 4 the data line was low at the
-start. Software expectation (`i2cTransfer`, `i2cSendStart@0x1cd9c`, `i2cSendByte@0x1ccfc`, `i2cReadByte@0x1cc4c`, `i2cReadBlock@0x1ced2`,
+start. Established (`i2cTransfer`, `i2cSendStart@0x1cd9c`, `i2cSendByte@0x1ccfc`, `i2cReadByte@0x1cc4c`, `i2cReadBlock@0x1ced2`,
 `i2cSendBlock@0x1cf24`, `i2cSyncClock@0x1ce08`, `i2cErrorRecovery@0x1ce9e`, `i2cSendStop@0x1ce4e`, all read in full).
 A model that implements an I2C slave on each bus needs exactly this bus behaviour and nothing finer: no routine measures a
 bit time or tests a lower bound.
@@ -397,7 +397,7 @@ The request and the reply are both `0x11c` bytes: dword 0 is the reply's status 
 as minus one); dword 1 the bus (0 the CRT register, 1 the panel register, anything else rejected); dword 2 the device address
 byte; dword 3 the byte count (at most `0x100`); dword 4 the stop flag; dword 5 the flags above; dword 6 the sub-address (minus
 one for none); the data starts at byte `0x1c` in both directions. The request is also refused when the device is `0x70` and the
-count is two or more, so the status device only ever takes one byte. Software expectation (the handler, the library's builders of
+count is two or more, so the status device only ever takes one byte. Established (the handler, the library's builders of
 the request, `sgiFP.dll@0x600010e8` and the other routines below, read in full in all three builds).
 
 ### The panel's four devices
@@ -407,14 +407,14 @@ same thirteen exports and the same device codes) is a thin library over that req
 except that `edidAPI_GetEDID` takes the bus as an argument (0 or 1) and `edidAPI_SetEDID` accepts only 1. The programs that load it are
 the control panel's ColorLock application (`ColorLock.exe`), its detector (`CLDetect.exe`) and the flat-panel power-saver
 screen saver (`PwrSave.exe` with `PwrSave.sgi`); `sgcotab.cpl` names the EDID-information call and the two gamma calls, and `PwrSave.exe` and `PwrSave.sgi` name the power-save call (all
-looked up by name). Software expectation for `sgiFP.dll`, `ColorLock.exe`, `CLDetect.exe` and `sgcotab.cpl` (import tables and strings; the first three read at their call sites); unverified for `PwrSave.exe` and `PwrSave.sgi`, which are not held (listed in [windows-files.md](../../references/windows-files.md#panel-programs-and-the-linux-kernels)).
+looked up by name). Established for `sgiFP.dll`, `ColorLock.exe`, `CLDetect.exe` and `sgcotab.cpl` (import tables and strings; the first three read at their call sites); unverified for `PwrSave.exe` and `PwrSave.sgi`, which are not held (listed in [windows-files.md](../../references/windows-files.md#panel-programs-and-the-linux-kernels)).
 
 | 8-bit address | What | Evidence | Grade |
 |---|---|---|---|
-| `0x70` write, `0x71` read | the status byte (below) | `mli2cFlatPanelStatus`, `mli2cFlatPanelSetStatus@0x1d062`, `sgiFP.dll@0x600010e8`, `@0x60001178`; PROM 1.1005 `0x113175c`; NT 4.0 HAL `halborg.dll@0x80016060` | software expectation |
+| `0x70` write, `0x71` read | the status byte (below) | `mli2cFlatPanelStatus`, `mli2cFlatPanelSetStatus@0x1d062`, `sgiFP.dll@0x600010e8`, `@0x60001178`; PROM 1.1005 `0x113175c`; NT 4.0 HAL `halborg.dll@0x80016060` | established |
 | `0x50` | two adjustable 6-bit levels, called brightness by the library and "the intensity of the backlight" by the ColorLock User's Guide (007-3939-001, Chapter 1, "Setting the Brightness"); two channels, 1 and 0 | `sgiFP.dll@0x600011f4` (`getPot`), `@0x60001288` (`setPot`), `@0x60001384`, `@0x60001416`, `@0x60001490` | established for what is sent; the protocol is an X9221-family part's (inferred identity, below); what each channel dims unknown |
-| `0xa2`, `0xa6`, `0xa0` | the panel's or monitor's EDID store; the miniport tries them in that order | `pCoDDC_GetEDID@0x1d0ea`, `CoDDC_GetEDID@0x1d182`; `sgiFP.dll@0x60001758`, `@0x600018c8`, `@0x60001a72` | software expectation for the reads, inferred for the write path |
-| `0x30` write, `0x31` read | the ColorLock colour sensor | `ColorLock.exe@0x416470` (measurement), `@0x4080e3` (presence test) | software expectation for the exchange (call sites read); the device unknown |
+| `0xa2`, `0xa6`, `0xa0` | the panel's or monitor's EDID store; the miniport tries them in that order | `pCoDDC_GetEDID@0x1d0ea`, `CoDDC_GetEDID@0x1d182`; `sgiFP.dll@0x60001758`, `@0x600018c8`, `@0x60001a72` | established for the reads, inferred for the write path |
+| `0x30` write, `0x31` read | the ColorLock colour sensor | `ColorLock.exe@0x416470` (measurement), `@0x4080e3` (presence test) | established for the exchange (call sites read); the device unknown |
 
 **Brightness device (`0x50`).** To read a channel `c` (1 or 0), the library writes the device address, then the command byte
 `(c | 0x24) << 2` (so `0x94` or `0x90`) as the sub-address, and then clocks one byte back without a repeated start, with the
@@ -422,7 +422,7 @@ byte acknowledged (flags 5). To set a channel it writes address, command `(c | 0
 is 0 to `0x3f`; then it writes a second, one-byte transaction containing `(c | 0xf8) << 2` truncated to a byte (`0xe4` or `0xe0`;
 `(c | 0x38) << 2` in the April 1999 build, the same byte). The library's brightness is `0x3f` minus the byte, so a higher
 brightness is a lower device value, and it retries each channel three times with a 10 millisecond sleep after a success.
-`sgiFP_AddBrightness` adds signed steps to both and, when asked to, refuses a result outside 0 to `0x3f`. Software expectation for all of that.
+`sgiFP_AddBrightness` adds signed steps to both and, when asked to, refuses a result outside 0 to `0x3f`. Established for all of that.
 The second write's meaning follows from the device's identity, below.
 
 **What the device is.** The three command bytes are those of a Xicor X9221 family part, a dual 64-position digitally controlled potentiometer (X9221A datasheet, FN8163 rev 2.00: slave address `0101 A3 A2 A1 A0`, instruction byte `I3 I2 I1 I0 0 P0 R1 R0`, 6-bit wiper counter). The library's `0x90` and `0x94` are Read WCR (`1001`) of
@@ -436,10 +436,10 @@ pages 3 to 5), so two lamp banks is a possible reading of the two channels (infe
 
 | Bits | Use | Grade |
 |---|---|---|
-| 7:5 | the panel id, read by `mli2cFlatPanelID@0x1d03a`, the PROM (`1.1005@0x113175c`), the NT 4.0 HAL and the Windows 2000 pair (which test fixed register contents instead) | software expectation |
+| 7:5 | the panel id, read by `mli2cFlatPanelID@0x1d03a`, the PROM (`1.1005@0x113175c`), the NT 4.0 HAL and the Windows 2000 pair (which test fixed register contents instead) | established |
 | 2 | **set means normal operation, clear means power save.** `mli2cFlatPanelPowerSave@0x1d0a8` sets it when its flag argument is 0, and `asSetPowerState@0x1ca7e` passes 0 for the normal state and 2, 8 or 10 for standby, suspend and off; `sgiFP_PowerSave@0x6000165c` also sets it for an argument of 0 (and `PwrSave.sgi` is reported to call it with 1 at `0x100165d` and with 0 at `0x1001667`; unverified: `PwrSave.exe` and `PwrSave.sgi` are not held, only the symbol file of `PwrSave.exe` and the Supplemental Software Kit's `sssgipwr.scr`, so those two call sites and which message each serves were not re-read). The code reads it as set for normal operation, not as a bit NT sets when the panel is to sleep. The PROM sets it for panel id 5 at start-up (prom-init.md), which fits "on". The shipped O2 kernel agrees from the other side: for the 1600SW its panel-on routine sets this bit and its panel-off routine clears it (`crime_i2c.o` in IRIX 6.3 patch SG0003443, `i2cfp_PanelOn@0x324c`, `i2cfp_PanelOff@0x34e8`, read in part), and the Owner's Guide (Table 3-2) lists a sleep mode of 2.5 watts with the backlight and LCD off against 30 watts normal. What the panel does with the clear state (backlight off, lamps dimmed, signal blanking) is unknown beyond that | established (code), inferred (meaning) |
-| 0 | cleared by `sgiFP_SetEDID` before the first EDID byte is written and forced to 1 after the last, restoring nothing else (`sgiFP.dll@0x600018c8`, April 1999 build `0x60001b40`): the panel's EDID store is writable only while it is clear | software expectation (code), inferred (meaning) |
-| 3 | the ColorLock application clears it for the whole of a calibration run and writes the saved byte back when it finishes (`ColorLock.exe@0x407c0c` to `0x407cb7`, restore `0x407de5`); the O2 kernel's backlight routine clears it and sets it again around timed waits in the same way (`i2cfp_DMI2_BkltFuncs`, stores near `0x30a4` and `0x310c`, read in part); what it gates is unknown | software expectation (code), unknown (meaning) |
+| 0 | cleared by `sgiFP_SetEDID` before the first EDID byte is written and forced to 1 after the last, restoring nothing else (`sgiFP.dll@0x600018c8`, April 1999 build `0x60001b40`): the panel's EDID store is writable only while it is clear | established (code), inferred (meaning) |
+| 3 | the ColorLock application clears it for the whole of a calibration run and writes the saved byte back when it finishes (`ColorLock.exe@0x407c0c` to `0x407cb7`, restore `0x407de5`); the O2 kernel's backlight routine clears it and sets it again around timed waits in the same way (`i2cfp_DMI2_BkltFuncs`, stores near `0x30a4` and `0x310c`, read in part); what it gates is unknown | established (code), unknown (meaning) |
 | 4 and 1 | no shipped code changes them, so they pass through each read-modify-write unchanged | unknown |
 
 Which bits a panel latches, the byte's reset value and whether bit 2 survives a panel reset are not visible to any code. The
@@ -460,7 +460,7 @@ fixed 8-byte header of a version 1 block, and counts only if the 128 or 256 byte
 device address that answered, the version, the width, height, gamma (the byte plus 100) and, from the feature byte (`0x18` in version 1,
 `0x51` in version 2), the power-management bits, followed by the raw bytes at offset `0x20` of the `0x120`-byte reply
 (`CobaltStartIO@0x13858`). ColorLock reads the second 128 bytes of the panel's store with `edidAPI_GetEDID(type, address, buffer, 0x80, 0x80)`, the type and address being the information request's panel-present flag and answering device
-and tries three times for a block whose checksum byte is right before it reports an error (`ColorLock.exe@0x407df9`). Software expectation for all of the above. **The panel's actual EDID bytes are
+and tries three times for a block whose checksum byte is right before it reports an error (`ColorLock.exe@0x407df9`). Established for all of the above. **The panel's actual EDID bytes are
 in no file held here**: the layout beyond the version, checksum and size fields (manufacturer, product, timing descriptors, whether the second block is an extension) is unknown for the 1600SW and for any other panel, and so is whether a DDC monitor on bus 0
 on a machine without the panel sits at `0xa0`; nothing in the Windows software depends on it. Routes tried: the fixed eight-byte EDID header was searched for in the extracted payload files of patches SG0003106, SG0003239 and SG0003443 on the IRIX 6.3 1600SW patch disc (the O2 PROM image, two X servers and the display driver, the kernel graphics objects, `setmon`, `gfxinit` and the OpenGL cores); its five matches are tables and fill patterns, not
 EDID blocks. The public EDID collections searched (a community EDID archive at its January 2026 state, and a web EDID gallery) hold no entry from this vendor. Two leads, neither a dump of the panel's own store. A public forum thread (3 March 2014) posts a full 128-byte EDID read through the 1600SW's Multi-Link Adapter, probably in analog mode; an adapter with its own microcontroller is the source of those bytes, not the panel's store, so it is observed output for the adapter and unknown for the panel (its fields are in the answer at the top of this page).
@@ -472,7 +472,7 @@ times with 10 millisecond sleeps. `sgiFP_TxSensor` and `sgiFP_RxSensor` pass the
 with a forced write or a forced read. The reading is a number that `ColorLock.exe@0x416470` divides into an application constant;
 the chip, the command's meaning and the unit are unknown. The sensor clips onto the monitor and plugs into a port on the monitor's back
 (ColorLock User's Guide, Chapter 1, "Running the Calibration Process"), and `SipCal32d.dll`, the third-party calibration
-library `ColorLock.exe` also loads, exports a USB open call, so the bus is not the only route to a sensor. Software expectation for the exchange.
+library `ColorLock.exe` also loads, exports a USB open call, so the bus is not the only route to a sensor. Established for the exchange.
 
 ### Panel ids
 
@@ -487,7 +487,7 @@ The id is bits 7:5 of the status byte. Three programs read it and they do not ag
 
 **What the ids name, from the O2 side.** The 1600SW option for the O2 shares the status device: the O2 PROM (IRIX 6.3 patch SG0003106, `ip32prom.image`, 429,312 bytes; the probe is at file offset `0x18e24`) reads device `0x70`, takes bits 7:5 as the id, and for 2 or 3, 4 and 5 prints one of three found-panel messages that each name the maker as Mitsubishi and a project name (so a flat-panel supplier for all three; the project names are not repeated here), returning 0x82, 0x83 and 0x84; any other id prints "unknown panel id"
 (strings at file offsets `0x53a94`, `0x53abc`, `0x53ae4`, `0x53b08`; the selection at `0x18ec8` to `0x18f94`). The kernel's panel-on routine then uses 0x82 for a 1024 by 768 record and 0x83 for a 1280 by 1024 one (`i2cfp_PanelOn@0x324c`, read in part), the same sizes the Cobalt PROM gives ids 3 and 4. The patch's release note adds 1600 by 1024 at 50 Hz for the 1600SW (the O2's own timing, not a Cobalt fact). The O2 X server's per-panel tables (patch SG0003239, `usr/lib/X11/dyDDX/crm.so`, `crmFlatPanelSizeTable` and `crmFlatPanelNameTable`, both five entries, `.data` `0x5cf3f004` and `0x5cf3f018`) list in order "Sharp Flatpanel", "NEC Flatpanel", "SGI Presenter", "SGI Presenter1280" and "SGI Flatpanel 1600SW" with sizes 246 by 184, 246 by 184, 246 by 184, 260 by 206 and 370 by 237 (inferred to be millimetres: 246 by 184 is a 12.1-inch XGA panel and 370 by 237 is the 1600SW's active area).
-Id 5 selects the 1600 by 1024 timing in both PROMs (software expectation for each); that the O2 PROM's third name is the 1600SW follows from that timing and the patch's release note (inferred). If the X server indexes by id minus one, ids 3 and 4 are the SGI Presenter (1024 by 768) and Presenter 1280 (1280 by 1024) panels, which is the PROM's own mapping of ids 3 and 4 to those sizes (inferred; the indexing was not read; it would be settled by reading the X server's lookup into that table in `crm.so`).
+Id 5 selects the 1600 by 1024 timing in both PROMs (established for each); that the O2 PROM's third name is the 1600SW follows from that timing and the patch's release note (inferred). If the X server indexes by id minus one, ids 3 and 4 are the SGI Presenter (1024 by 768) and Presenter 1280 (1280 by 1024) panels, which is the PROM's own mapping of ids 3 and 4 to those sizes (inferred; the indexing was not read; it would be settled by reading the X server's lookup into that table in `crm.so`).
 Ids 1 and 2 would then be the two earlier suppliers' panels; the O2 PROM treats id 2 like id 3. No id above 5 is named by any source.
 
 So ids 3 and 4 are acted on by the PROM alone and would put the 1600 by 1024 timing onto a smaller panel under NT's HAL and miniport; ids 1, 2, 6 and 7 are

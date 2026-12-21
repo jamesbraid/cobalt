@@ -1,7 +1,7 @@
 // @generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source
 // SPDX-License-Identifier: BSD-3-Clause
 // defs-gen 5
-// input sha256 ff1b1f93b08f1f501b8f284d5870cdc728763604ee9996cf6535885ae2a8b77d
+// input sha256 ed7bb1f789314a0ebe8bac29f3a40e693239a45fde0a85c4d4b945423aa5c56d
 // Arsenic display back end register block
 #![allow(dead_code)]
 #![allow(clippy::doc_markdown)]

@@ -1,7 +1,7 @@
 <!-- generated from devices/arsenic/registers.toml by defs-gen - do not edit, change the source -->
 <!-- SPDX-License-Identifier: BSD-3-Clause -->
 <!-- defs-gen 5 -->
-<!-- input sha256 ff1b1f93b08f1f501b8f284d5870cdc728763604ee9996cf6535885ae2a8b77d -->
+<!-- input sha256 ed7bb1f789314a0ebe8bac29f3a40e693239a45fde0a85c4d4b945423aa5c56d -->
 
 # Arsenic display back end register block
 
@@ -10,7 +10,7 @@ The display back end of the graphics subsystem: the register block the NT 4.0 mi
 Unit `arsenic`, macro prefix `ARS`, register block `ARS`.
 Default source: SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions).
 
-Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Address spaces
 
@@ -126,7 +126,7 @@ Flat-panel I2C lines, the same layout and sense as the CRT register. The flat-pa
 
 ### Register `id`
 
-Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (software expectation as the check; what the value means is inferred).
+Device id. The NT miniport compares the whole dword with the value in the ID constant and does not attach otherwise; the Windows 2000 drivers compare the low 16 bits; the firmware self-test compares the whole dword. A read of that value passes every reader (established as the check; what the value means is inferred).
 
 ### Register `config`
 
@@ -229,7 +229,7 @@ Frame-to-field and frame-lock line. The NT miniport writes the blank-start line 
 
 ### Register `vt_intr01`
 
-Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (software expectation). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines.
+Scan-line interrupt lines 1 (11:0) and 0 (23:12). The NT miniport parks both at 0xfff, then `CoSetMode` arms line 0 at the screen height less an allowance less one, and line 1 at the height plus one (plus two with the flat-panel timing flag of the mode record). The allowance is (field rate / 1000) * vertical total * 300 / 1,000,000, in integers: 9 lines for the built-in 640 by 480 mode at 59.94 Hz, so line 0 is 470 and line 1 is 481 (established). The firmware's hand-over routine parks both and writes 0x1fff. The only shipped consumer is the miniport's retrace handler, which sees the interrupts through retrace_status; no routine reads these lines back except the writer's own read-modify-write. That scan-line interrupt 0 and 1 are what set bits 0 and 1 of retrace_status is inferred from the order and position of the two lines.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
@@ -561,12 +561,12 @@ Video capture control word 8. Neither driver touches the capture block; the Linu
 
 ### Register `retrace_status`
 
-Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (software expectation). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name.
+Retrace latch in its own 32-bit window, wired to line 24 of the system interrupt controller (latched). The retrace handler reads it, writes back the bitwise complement of what it read and does not read it again. That only clears the bits if a written 0 clears a bit and a written 1 leaves it, so the register is write-0-to-clear (inferred). The handler counts a frame when bit 1 was set (in a stereo mode only on the fields where the low bit of its field counter is 1) and queues the whole word, not only the bits it counted: it takes a record from the free list, stores the word in it and links it behind the pending ones, and queues the deferred routine; if a record is already pending, the word is dropped and only a counter grows (established). The deferred routine tests bit 0 and, only when bit 0 is clear, bit 1, and no other bit; what the other bits are is unknown. The firmware's hand-over routine writes the complement of the word the same way. The name is ours: the register has no public name.
 
 | Bits | Field | Grade | Values | Source | Description |
 |---|---|---|---|---|---|
 | 1 | `frame_end` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, retrace interrupt routine; SGI Visual Workstation PROM 1.1005, display start-up code | a frame has ended; the deferred routine flips the display tile list (in a mono mode only while a swap copy is pending) and signals the vertical-blank wait event; tested only when bit 0 is clear |
-| 0 | `release_copies` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, retrace interrupt routine; SGI Visual Workstation PROM 1.1005, display start-up code | the deferred routine releases the held swap copies, only while the live line is in [line 0, height - 3) or the mode is stereo (software expectation); that the bit is the scan-line interrupt 0 latch is inferred |
+| 0 | `release_copies` | inferred |  | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport, retrace interrupt routine; SGI Visual Workstation PROM 1.1005, display start-up code | the deferred routine releases the held swap copies, only while the live line is in [line 0, height - 3) or the mode is stereo (established); that the bit is the scan-line interrupt 0 latch is inferred |
 
 ## Words
 
@@ -654,7 +654,7 @@ Pixel type of a window in the per-window mode table: the values the Linux header
 | `CURSOR_GLYPH_ROWS` | 0x20 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | rows in the cursor glyph |
 | `CURSOR_GLYPH_ROW_DWORDS` | 0x2 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | dwords per glyph row |
 | `CURSOR_PARK_POS` | 0xfe00fe0 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | value the display driver writes to the cursor position to hide it |
-| `ID_VALUE` | 0x666 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | value the id register must read; the check is a software expectation, what the value means is inferred |
+| `ID_VALUE` | 0x666 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | value the id register must read; the check is established, what the value means is inferred |
 | `NORMAL_TILE_LISTS` | 0x4 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | tile lists the NT miniport keeps for the normal plane |
 | `TILE_BYTES` | 0x10000 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | memory per tile, one list entry each |
 | `TILE_HEIGHT_LINES` | 0x80 | inferred | SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, display miniport and its program database (the gberegs structure); Linux frame buffer driver header (struct asregs and the DBE definitions) | tile height |

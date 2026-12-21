@@ -10,7 +10,7 @@ The registers of the rendering engine window that the Windows NT 4.0 kernel driv
 Unit `rendering_engine`, macro prefix `RENG`, register block `RENG`.
 Default source: SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0, kernel driver and display driver code, with the type declarations in the driver's program database.
 
-Every item has a grade: established, observed, software expectation, inferred, approximation or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
+Every item has a grade: established, inferred or unknown. A grade says how the item was derived from its source; it does not claim the item was measured on silicon.
 
 ## Registers
 

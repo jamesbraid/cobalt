@@ -468,7 +468,7 @@ initial state are in [the dither, 4:4:4:4 and polygon offset page](../../softwar
 
 **Emulator choice, until then:** at 32 bits leave pixels undithered; for the 15-bit and 12-bit formats apply any ordered pattern that
 depends on x and y and moves each component by at most one step, as section 4.1.7 allows; leave the index format alone or
-truncate; document the choice as an approximation.
+truncate; document the choice as inferred.
 
 ## Viewport and coordinate conventions
 

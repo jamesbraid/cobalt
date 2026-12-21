@@ -97,7 +97,7 @@ driver ships with it, which says nobody uses it; the model should not "fix" it. 
 the consequence is inferred.
 
 *Choice for an emulator:* encode on the depth-test and depth-write path only (z in 0..1 to a code by truncation), store raw words
-exactly as sent by clears and by type-9 transfers, decode with the table on reads. Approximation. A discriminating test is the
+exactly as sent by clears and by type-9 transfers, decode with the table on reads. Inferred. A discriminating test is the
 asymmetry itself: clear to 0.5, read back, and expect `0.9375` (`0xefff / 0xffff`); a truncating encode and the decode are
 identity at the codes the table produces.
 

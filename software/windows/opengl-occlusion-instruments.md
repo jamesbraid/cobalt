@@ -5,7 +5,7 @@ what it reads back and when, and what an engine has to do for the answers to com
 paragraphs of [the read-backs page](engine-readbacks.md#1-the-packet-nodes-first-dword) and
 [the completion points](icd-completion-points.md), and corrects one sentence of the first.
 
-Ratings follow [AGENTS.md](../../AGENTS.md): established, observed, software expectation, inferred, approximation, unknown. **Established**: read in the disassembly. **Inferred**: a
+Labels follow [AGENTS.md](../../AGENTS.md): established, inferred, unknown. **Established**: read in the disassembly. **Inferred**: a
 reasoned reading, with the reasoning. **Unknown**: nothing shipped or published decides it. Addresses are the NT 4.0 5.2.4
 build's unless marked `w2k` (Windows 2000 5.2.4); image base `0x69000000`. The two builds' routines have the same bodies
 (instruction by instruction, with the offsets and call targets shifted). The extension itself is described by SGI's programming

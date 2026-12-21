@@ -26,7 +26,7 @@ Checklist key `3861bf2790aa` (29 files in scope); cross-workspace check: crime c
 
 No register manual was ever published. What is here comes from SGI's own Windows graphics stack (the OpenGL driver,
 display driver and miniport, and the Windows 2000 frame buffer drivers), the public Linux frame buffer driver, and the
-published datasheet, product guide and trade press. Every fact notes where it came from and how firmly: established, observed, software expectation, inferred, approximation or unknown.
+published datasheet, product guide and trade press. Every fact notes where it came from and how firmly: established, inferred or unknown.
 
 ## What's covered
 
