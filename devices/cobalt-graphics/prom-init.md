@@ -7,7 +7,7 @@ frame buffer that sets the block up from nothing, so the values are a third, ind
 [display-engine.md](display-engine.md). Back to the [overview](README.md).
 
 Grades here are the repository's three: **established** (the whole routine or table read in the shipped image, cited by
-address), **inferred** (a reading, with its reasoning), **unknown**. **Established** are as in [AGENTS.md](../../AGENTS.md), and so is **inferred**. The images are not committed; how they are laid out and
+address), **inferred** (a reading, with its reasoning), **unknown**. The images are not committed; how they are laid out and
 how addresses are cited is in [the firmware page](https://github.com/jamesbraid/chips/blob/main/software/firmware/visws/firmware.md):
 `1.0006@0xf3ec30` is a virtual address in the main module of 1.0006 (loaded at `0xf00000`), `1.1005@0x1131949` the same
 routine in 1.1005 (loaded at `0x1100000`), and `1.0006:test+0x96f7` an offset in the firmware's self-test module.

@@ -185,7 +185,7 @@ routine, from the fill routines and, in the miniport, from `CoCopyRect`. Fields,
 
 | Bits | Meaning | Source |
 |---|---|---|
-| 31:29 | primitive type: 1 lines, 2 line strip and line loop, 3 triangles, 4 triangle strip and quad strip, 5 triangle fan, polygon and quads | the constants OR-ed in by `__glCoBeginLines`, `BeginLStrip`, `BeginLLoop`, `BeginTriangles`, `BeginTStrip`, `BeginQStrip`, `BeginTFan`, `BeginPolygon`, `RestartDispatchQuads` |
+| 31:29 | primitive type: 0 points (the display driver, and the ICD's point word below), 6 rectangle spans (display driver, [rectangle-spans.md](rectangle-spans.md)); in the ICD, 1 lines, 2 line strip and line loop, 3 triangles, 4 triangle strip and quad strip, 5 triangle fan, polygon and quads | the constants OR-ed in by `__glCoBeginLines`, `BeginLStrip`, `BeginLLoop`, `BeginTriangles`, `BeginTStrip`, `BeginQStrip`, `BeginTFan`, `BeginPolygon`, `RestartDispatchQuads` |
 | 14:13 | cull: `01` cull front faces (bit 13), `10` cull back faces (bit 14), `11` both | `__glCoPassCullFace` (GL front `0x404`, back `0x405`, front and back `0x408`) |
 | 26:15 (lines) | line width, 12 bits; the anti-aliased form ORs `0x3000` into the field. That value does not fit 12 bits; [packet-set.md](packet-set.md#the-vendors-register-word-types) puts the anti-aliased flag at bit 28, so the OR is probably applied after the shift by 15 (`0x3000 << 15` is bits 28:27). Unverified | `__glCoPickLineProcs` |
 | 15, 11 (points) | a point is `(0x10 or aa) * 0x800`: bit 15 set, bit 11 for anti-aliased | `__glCoRenderPoint` |

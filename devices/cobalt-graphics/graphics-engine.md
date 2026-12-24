@@ -20,8 +20,8 @@ is in the sections below and in the pages linked.
 **Is there a physical alias of main memory, or of the graphics carve-out, at `0x80000000`? Who decodes it, and who uses it?**
 No, not as a plain alias. The miniport maps four 16 MiB windows at `0x80000000 + (id << 24)`; each is a CPU view of an
 engine buffer ([section below](#cpu-aperture-windows-at-0x80000000)): id 0 is the packet pool, id 2 the front buffer and
-id 5 the 8-bit overlay; the fourth is id 6, the overlay's back buffer, in the April 1999 build and id 7, the stereo
-right-eye front buffer, in both 5.2.4 builds. Only
+id 5 the 8-bit overlay; the fourth is the stereo right-eye front buffer: id 6 in the April 1999 build and id 7
+in both 5.2.4 builds ([ids by build](2d-blit-video.md), inferred). Only
 `sgcomp.sys` uses the range. The two NT 4.0 HALs, the Windows 2000 HAL, the PROM and both Windows 2000 frame buffer
 drivers form no physical address in it: the `0x8xxxxxxx` operands in the HALs are kernel virtual addresses (the HAL's
 cache-disable helper edits the page tables of the virtual window `0x80000000` + physical address, so virtual `0x82000000`
@@ -45,7 +45,7 @@ values the HAL writes, or the descriptor list of the firmware in use.
 **Does the engine continue past a link word with the interrupt flag (link value 3)? What does sync (link value 7) do, stop or
 wait and continue?** The software expects a stop: after a node linked 3 or 7 the engine stops, raises the stop interrupt
 and leaves the position register at the next node; the miniport or the OpenGL driver then restarts it. Four independent
-drivers' behaviours need this ([link word flags](#link-word-flags-what-the-software-expects-of-the-engine)), so it is a
+drivers' behaviours need this ([link word flags](#link-word-flags-what-the-software-expects-of-the-engine)), so it is
 inferred. The sync flag alone (link 5) is a barrier that publishes bit 31 of the node's first dword
 and does not stop; link 7 adds the interrupt flag, so it stops, and either reading of "sync" is satisfied. **Unknown in
 hardware:** no document or shipped routine describes the engine's own reading, and a 1997 SGI packet-interface patent
@@ -184,8 +184,8 @@ display driver sets in `bInitializeModeFields` ([2d-blit-video.md](2d-blit-video
 | `0x80000000` | 0 | the packet pool (descriptor 0; the pool is bank 0 of the graphics memory, up to 16 tiles of 1 MiB) | pool record `+8` |
 | `0x82000000` | 2 | the front buffer and GDI's default draw target | device extension `+0xd4c`, reply word `+0x38` |
 | `0x85000000` | 5 | the 8-bit overlay plane | device extension `+0xd50`, reply word `+0x3c` |
-| `0x86000000` | 6 | the overlay plane's back buffer (April 1999 build only) | device extension `+0xd54`, reply word `+0x40` |
-| `0x87000000` | 7 | the stereo right-eye front buffer (both 5.2.4 builds, in place of id 6) | not recorded here |
+| `0x86000000` | 6 | the stereo right-eye front buffer (April 1999 build, whose right-eye ids sit one lower; inferred, [2d-blit-video.md](2d-blit-video.md)) | device extension `+0xd54`, reply word `+0x40` |
+| `0x87000000` | 7 | the stereo right-eye front buffer (both 5.2.4 builds) | not recorded here |
 
 The mapped virtual addresses of ids 2, 5 and the last window are copied into the miniport's global-information reply (`CobaltStartIO@0x13272`..`0x1328d`),
 which is how the display and OpenGL drivers get them. Id 3, the colour back buffer, is not mapped. The miniport itself addresses the
@@ -290,13 +290,12 @@ engine never needs the host's cache.
   headers, in order of position, are: `0x80003020` (index 0), `0x046400c0` (2), `0x05260480` (9), `0x09a900c0` to
   `0x09a900c3` (`0x2e`, `0x35`, `0x3c`, `0x43`: four packets seven dwords apart), `0x0ca96120` to `0x0ca96123` (`0x4a`, `0x54`,
   `0x5e`, `0x68`: four of ten dwords), `0x1129f020` to `0x1129f023` (`0x72` to `0x78`: four of two), `0x91aa0220` (`0x7a`),
-  `0x93cc0340` (`0x8c`), `0x00210440` (`0xa7`), end at `0xd0`. The four-times structure with the low two bits counting
-  0 to 3 matches the datasheet's four hardware lights; that is inferred, no source names the packets. Inferred for the table's contents.
+  `0x93cc0340` (`0x8c`), `0x00210440` (`0xa7`), end at `0xd0`. The four-copy packets are the light vectors, light colours and
+  light scalar, one per hardware light, as `LoadLightSource` writes them ([packet-set.md](packet-set.md)). Inferred for the table's contents.
 - **Header words seen elsewhere.** Packet builders in the driver and in the OpenGL driver store header dwords of the form
   `0x9880_4000`, `0x8000_3020`, `0x84e4_4040`, `0x99ce_00a0`, `0x9865_c020`, `0x9700_0020`, `0x9700_0040`, `0x9700_0060`,
-  `0x91aa_0020`, `0x91ea_2040`, `0x93cc_0080`. The low byte tracks the packet's length in 32-byte units times 32
-  (`0x20`, `0x40`, `0x60`, `0xa0`, `0x80` seen), and a family (`0x97...`, `0x98...`) repeats with different lengths. So the top
-  bits look like an opcode and the low bits a size. Inferred; the headers the ICD writes as constants are listed below, the computed ones are not.
+  `0x91aa_0020`, `0x91ea_2040`, `0x93cc_0080`. The fields (class, start address, register index, payload count, instance) are decoded in
+  [packet-set.md](packet-set.md#header-word-layout). Inferred.
 - **Texture-table packets.** `CoBuildTlbPacket` builds a packet that loads engine table entries (the `0x8000` window) from
   a list of memory pages for a texture; `CO_CREATE_TEXTLBPKT`, `CO_FREE_TEXTLBPKT` and `CO_SET_READY_TEXTLBPKT` are the
   commands the OpenGL driver uses to ask for one. Whether the table is walked by the engine or loaded by it from the
@@ -588,8 +587,7 @@ frames differ from run to run because the guest sends different light values, so
 ## What is not known
 
 The engine's use of every header in [packet-set.md](packet-set.md) (the register-file rows are tied to registers only by three matches); the contents of the offsets no routine touches (the first table above); what the `0x8000` entries
-and `0xc000` entries are in hardware terms; what the engine does on each interrupt cause; whether the engine reads the
-packet buffers by physical address or through the `0x8000` table; reset values; the Z and stencil buffer layout; how
+and `0xc000` entries are in hardware terms; what the engine does on each interrupt cause; reset values; the Z and stencil buffer layout; how
 the engine writes pixels into the display back end's tile lists (the miniport hands it the same lists it gives the
 display, see `pAllocateTilesForBuffer`). The OpenGL driver's packet emitters are read (see [packet-set.md](packet-set.md)), and nothing shipped
 states what the engine does with the packets; only the engine specification or a model of the engine's arithmetic from a published source would settle

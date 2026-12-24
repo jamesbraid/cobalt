@@ -80,10 +80,10 @@ type 2 and, if that returns null, type 0. Type 2 is `MmWriteCombined` and 0 is `
 `0x80000000 | id << 24` ([engine page](graphics-engine.md#cpu-aperture-windows-at-0x80000000)), so these are descriptor ids 0, 2, 5
 and 7.
 
-**The fourth window differs by build.** The April 1999 build maps `0x86000000` (id 6, the overlay's back buffer;
+**The fourth window differs by build.** The April 1999 build maps `0x86000000` (id 6, that build's stereo right-eye front buffer, inferred;
 `sgcomp.sys` `@0x15481`), which is what the [engine page](graphics-engine.md#cpu-aperture-windows-at-0x80000000) and the
 [driver-floor page](framebuffer-driver-floor.md) list. Both 5.2.4 builds map `0x87000000`
-(Windows 2000 `@0x15278`, NT 4.0 `@0x15a52`), the stereo right-eye front buffer's id in the display driver's table
+(Windows 2000 `@0x15278`, NT 4.0 `@0x15a52`), the same buffer's id in the 5.2.4 display driver's table
 ([2d-blit-video.md](2d-blit-video.md)), and no 5.2.4 build maps id 6. Established (the immediates, three builds).
 
 **How the pool window decodes. Inferred.** Offset `X` in the id 0 window selects table entry `X >> 20`, whose 24-bit value

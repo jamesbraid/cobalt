@@ -158,7 +158,7 @@ are `GraphicsMemory` and `GraphicsMemorySize` only (no bank list).
    path must supply two or more banks.
 4. HAL: an SGI HAL answering `HalQuerySystemInformation(0x8100001)`.
 5. Engine window `0xc8000000`, `0x19000` bytes: accept writes everywhere, return zero on reads except `+0x10000` (the
-   node position the engine is at; a write sets it), `+0x10018` (cause) and `+0x185c0`..`+0x185d0`, and keep what the driver writes to the chain
+   node position the engine is at; a write sets it), `+0x10018` (cause), `+0x18138` and `+0x18140` (the scissor, read back on a restart, [graphics-engine.md](graphics-engine.md#register-window-at-0xc8000000-0x19000-bytes)) and `+0x185c0`..`+0x185d0`, and keep what the driver writes to the chain
    registers and the texture id.
    That is enough for NT's miniport to attach, init, and schedule; it is not enough to draw.
 6. Interrupt pins 24 and 25 with the register at `0xca000000`.

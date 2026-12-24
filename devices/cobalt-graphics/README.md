@@ -3,7 +3,7 @@
 The Silicon Graphics 320 and 540 Visual Workstations (1999, Pentium II and Pentium II Xeon, Windows NT 4.0) have no
 graphics card. Their display, 3D rasteriser and video ports are part of SGI's "Cobalt" core-logic chip set and use the
 same 100 MHz main memory as the processors (a unified memory design, like the O2's). This page is the overview and the
-emulator brief. The registers and the software that drives them are in three companion pages:
+emulator brief. The registers and the software that drives them are in companion pages:
 
 - [display-engine.md](display-engine.md): the display back end (timing, frame buffer scan-out, palette, gamma, cursor,
   I2C) and the mode table.
@@ -45,21 +45,21 @@ audio and video ports; the Windows drivers are `sgcomp.sys`, `sgcodd.dll` and `s
 Every fact carries one of the repository's three labels ([AGENTS.md](../../AGENTS.md)). Nothing is unlabelled.
 
 - **established**: read in full from a shipped binary (the whole function, table or code path, cited as file and
-  address), or stated in a published SGI document or a public driver.
-- **established**: what a published capture or dump from real hardware shows, for that machine only.
-- **established**: what shipped software or a public driver, read in full, expects the chip to do; it says the code is established, not the silicon.
+  address), or stated in a published SGI document or a public driver; also what a published capture or dump from real
+  hardware shows, for that machine only. For shipped software or a public driver, it says the code is established, not
+  what the silicon does.
 - **inferred**: a reasoned reading, with the reasoning given. What a driver does is established; what the hardware does
   in response is inferred, because the driver is the only witness. A reading from call lists, a name, trade press, a
-  sibling chip or a partial read is inferred. So is anything another project's model says.
-- **inferred**: a simplification with its limit stated.
+  sibling chip or a partial read is inferred. So is anything another project's model says, and a simplification with its
+  limit stated.
 - **unknown**: nothing published or shipped decides it. The route that would settle it is given, and it is listed in
   [the open questions](../../questions/open-questions.md).
 
-These pages were first written with five grades. The two extra ones were *established* (what one shipped
-driver does) and *established* (what trade press, a public post or a registry export reports). Round 2 regraded them to three
-grades, and this page and the two unit pages still use only those three: both became **inferred** unless the entry says otherwise, and a statement of what a named routine does that
-cites a routine read in full is **established**. The regrade is by mapping, not a fresh reading of every row; a row that
-was **established** before is as it was.
+These pages were first written with five grades. The two extra ones marked what one shipped driver does and what trade
+press, a public post or a registry export reports. Round 2 regraded them to the three above, which this page and the two
+unit pages use: both became **inferred** unless the entry says otherwise, and a statement of what a named routine does
+that cites a routine read in full is **established**. The regrade is by mapping, not a fresh reading of every row; a row
+that was **established** before is as it was.
 
 ## Sources
 
@@ -69,7 +69,7 @@ was **established** before is as it was.
 | SGI 320 Visual Workstation Product Guide, Silicon Graphics 1999 | published brochure | architecture overview, chip names |
 | Microprocessor Report, 15 February 1999, "SGI Chip Set Powers NT Workstations" | trade press | bandwidth split, fill and triangle rates, UMA rationale |
 | Design News, "SGI reinvents NT workstations" (1999) | trade press | three-ASIC structure, static memory split |
-| SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0 (patch SG0020054, 12 December 2001): `sgcomp.sys`, `sgcodd.dll`, `sgcoicd.dll`, `sgcotab.cpl`, with the matching `.dbg` symbol files | shipped binaries | everything marked inferred |
+| SGI Cobalt Graphics Driver 5.2.4 for Windows NT 4.0 (patch SG0020054, 12 December 2001): `sgcomp.sys`, `sgcodd.dll`, `sgcoicd.dll`, `sgcotab.cpl`, with the matching `.dbg` symbol files | shipped binaries | everything read from the NT drivers |
 | Same driver for Windows 2000 (also v5.2.4; different binaries) | shipped binaries | the display driver's OpenGL escape table, read and identical; the OpenGL driver, display driver and miniport header scans, identical sets ([packet-set.md](packet-set.md#coverage)) |
 | Windows NT 4.0 OEM disc set, disc 1, and Silicon Graphics Recovery CD-1 v1.1: April 1999 `sgcodd.dll` and `sgcomp.sys` | shipped binaries | header scan only; same set as 5.2.4 |
 | Windows 2000 RTM `sgibvid.dll`, `sglfb.sys`, `sglfb.dll` | shipped binaries (the Windows 2000 CD) | the display back end as the OS's own drivers program it; the "Arsenic" naming |
@@ -124,7 +124,7 @@ Support Folio, the original host, is gone. The driver symbols ship in the packag
 | `0xc2000000` | Cobalt CPU block. Register `+0x08` is the revision (high nibble `0xa`). NT refuses the part if the low nibble is 0 or 8 and names it "Cobalt Graphics ChipSet A0" to "AF" from the low nibble. Also holds the timer (Linux). Described in [the Cobalt page](https://github.com/jamesbraid/chips/blob/main/devices/cobalt/README.md#cpu-block-revision-and-system-timer-established) | `sgcomp.sys` `CobaltFindAdapter`, Linux `cobalt.h` | inferred (revision and that a timer block exists) |
 | `0xc4000000` | Cobalt interrupt controller ("APIC" in Linux). Graphics pins below; registers and line assignments in [the Cobalt page](https://github.com/jamesbraid/chips/blob/main/devices/cobalt/README.md#interrupt-controller-the-cobalt-apic) and [the interrupt routing page](https://github.com/jamesbraid/chips/blob/main/platforms/visws/interrupts.md) | Linux `cobalt.h` | inferred (the driver's use; the block's registers are on the Cobalt page) |
 | `0xc8000000`, `0x19000` bytes | Rendering engine register window | `sgcomp.sys` `CobaltInitialize` maps exactly this length | inferred |
-| `0x80000000 + (id << 24)`, 16 MB each, ids 0, 2, 5, 6 (5.2.4 builds: 0, 2, 5, 7; [pool and windows](packet-pool-window.md)) | CPU apertures onto buffers named by the engine's descriptors: packet pool, front buffer, overlay plane and its back buffer. A line is 8192 bytes, the line number is address bits 23:13. Mapped by the NT 4.0 miniport and returned to the video port as the frame buffer; the screen windows are not RAM aliases (the id 0 pool window is a tile-indexed linear view of RAM), and nothing else in the stack uses them ([format](graphics-engine.md#cpu-aperture-windows-at-0x80000000)) | `sgcomp.sys` `pCoInitializePacketPool`, the map-video-memory handler | inferred (the driver's use, and what decodes them and how) |
+| `0x80000000 + (id << 24)`, 16 MB each, ids 0, 2, 5, 6 (5.2.4 builds: 0, 2, 5, 7; [pool and windows](packet-pool-window.md)) | CPU apertures onto buffers named by the engine's descriptors: packet pool, front buffer, overlay plane and the right-eye front buffer (ids 6 and 7 by build; role inferred). A line is 8192 bytes, the line number is address bits 23:13. Mapped by the NT 4.0 miniport and returned to the video port as the frame buffer; the screen windows are not RAM aliases (the id 0 pool window is a tile-indexed linear view of RAM), and nothing else in the stack uses them ([format](graphics-engine.md#cpu-aperture-windows-at-0x80000000)) | `sgcomp.sys` `pCoInitializePacketPool`, the map-video-memory handler | inferred (the driver's use, and what decodes them and how) |
 | `0xc0000000 + X` | the second ("flush") view of the packet pool at the same offsets as the id 0 window: the OpenGL driver stores each node's link word and owner bit through it, and `0xc0000020` below lies inside it ([pool and windows](packet-pool-window.md#the-two-views-the-opengl-driver-gets)) | `sgcomp.sys` pool allocator and buffer mapping | inferred (the driver's use, and that it reaches the pool's bytes) |
 | `0xca000000`, 4 bytes | Vertical-retrace interrupt register, read and then rewritten with its complement in the retrace handler. Mapped only if the display back end's ID register reads `0x666` | `sgcomp.sys` `CoVRetraceHandler` | inferred |
 | `0xc0000020`, 4 bytes | Mapped on the same condition. The mapped kernel address (`FlushKvAddr`) is returned to the display driver in word 15 of the global-information reply of `CobaltStartIO`, and the display driver stores it as `ulFlushAddr` in its shared device record; no routine read by name uses it afterwards. Purpose unknown: the NT 4.0 miniport maps the word, stores it in its device record and copies it into that reply, and reads it nowhere else ([pool and windows](packet-pool-window.md#the-two-views-the-opengl-driver-gets)); would be settled by the Cobalt engine specification or a trace of a real machine's engine on a store to it | `sgcomp.sys`, `sgcodd.dll` | unknown |
@@ -213,8 +213,8 @@ HAL's interrupt-controller, timer and inter-processor paths
 
 ## Open
 
-The unknowns are in [the open questions](../../questions/open-questions.md): the packet format and the rendering
-engine's unread register range, the cursor and video-capture programming, what the chip set's second interrupt
+The unknowns are in [the open questions](../../questions/open-questions.md): what the rendering engine does with the
+packets and its unread register range, the cursor hardware's behaviour and the video-capture words, what the chip set's second interrupt
 register at `0xca000000` carries, the reset values of every register, and which ASIC hosts the display
 back end (Arsenic is inferred; a board photograph with chip markings, the PROM's device tables or a boot log naming the resources would settle it, per [which ASIC](../../questions/open-questions.md)).
 
@@ -240,3 +240,25 @@ The subsystem is two units: the display back end ([arsenic](../arsenic/README.md
 | board wiring | [Physical map](#physical-map-graphics-related-windows-only) and [interrupt pins](graphics-engine.md#interrupts) |
 
 Checklist: complete
+
+## Cold read
+
+Last read at 67fb8df1f35c on 2026-12-24: 12 gaps fixed, 11 hardware-only, 17 model approximations listed below.
+
+- Display registers reset to 0 and the scan-line interrupt positions parked; reset values are unknown.
+- The display block decodes `0x81000` bytes and answers 32-bit and a few byte reads only.
+- Live words take their shadows' enable bit at once, not at vertical blank; the line counter and retrace run at the programmed mode, or 75 Hz.
+- Fixed readings: chip revision 2, bit 25 of `0x000` set, colour-map FIFO `0x3f`, self-test done with no error.
+- Retrace word bits 3:0 latch at the armed lines and each new bit re-raises line 24.
+- Scan-out draws the normal plane and cursor only: no overlay or window ID plane, first mode word for every pixel.
+- 16 and 32-bit pixels are read little-endian in the engine's channel order; the display's byte order is unknown.
+- CPU windows are mapped for ids 0, 2, 5 and 6 only, not id 7 (`0x87000000`), which both 5.2.4 miniports map.
+- Window bytes no buffer backs read 0; window CPU accesses do not wait for queued drawing.
+- The two stop causes, unowned-link waiting (100 microseconds backing off to 3.2 ms) and doorbell behaviour are chosen.
+- A context dump saves the 2D and geometry registers but not lighting, fog, blend, colour mask or stencil words.
+- The scissor registers are not applied to 2D operations, and clip IDs are not applied.
+- Rasterisation: integer sample points, 1/64 snap, top-left rule, no clipping, and screen-space colour and depth interpolation without perspective correction.
+- Depth, polygon offset, dither, occlusion latch and blend rounding follow model-chosen arithmetic.
+- 3D polygon stipple is not drawn.
+- Texture sampling, filtering, borders and pixel-transfer conversion arithmetic are model choices.
+- Type 6 spans are end-exclusive with the stipple anchored to pixel position.
